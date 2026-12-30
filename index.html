@@ -8950,7 +8950,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-77c39e", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-224a3a", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -9004,11 +9004,28 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 
   // ---------- kirish oynalari ----------
   const S = {
+    tanlov() {
+      open("tanlov", `${head("Byudjet Menejer", "Xarajat, byudjet va bozorlik ro'yxati · 1.2 versiya")}
+        <p class="bz-err" id="bzErr" role="alert" hidden></p>${btn("adminKir", "Admin")}${btn("obuna", "Obuna", "ghost")}${install()}`, true);
+      if (!online()) err("Birinchi marta kirish uchun internet kerak.");
+    },
+    adminKir(gate = true) {
+      open("adminKir", `${gate ? head("Admin kirishi", "Admin parolini kiriting.") : top("Admin: qayta kirish")}
+        <form><input type="text" autocomplete="username" value="egasi" hidden>${passF("bzP", "Parol", "current-password")}
+        <p class="bz-err" id="bzErr" role="alert" hidden></p><button type="submit" class="bz-btn">Kirish</button></form>
+        <p class="bz-p">Parol hali o'rnatilmagan yoki esdan chiqqan bo'lsa, Hisobot botiga <b>/kirish</b> yuboring.</p>${gate ? link("tanlov", "Orqaga") : ""}`, gate);
+      form(async () => {
+        const k = await BZ.key("egasi", val("bzP"));
+        try { await enter(await BZ.call("/login", { json: { login: "egasi", k }, auth: false })); }
+        catch (x) { if (x.code === "xato") throw new Error("Parol noto'g'ri."); throw x; }
+      });
+    },
     kirish(lg, gate = true) {
-      open("kirish", `${gate ? head("Byudjet Menejer", "Xarajat, byudjet va bozorlik ro'yxati · 1.2 versiya") : top("Qayta kirish")}
+      if (lg === "egasi") { S.adminKir(gate); return; }
+      open("kirish", `${gate ? head("Obuna", "Login va parolingiz bilan kiring yoki ro'yxatdan o'ting.") : top("Qayta kirish")}
         <form>${fld("bzL", "Login", LOGIN + ` value="${h(lg || "")}"`)}${passF("bzP", "Parol", "current-password")}
         <p class="bz-err" id="bzErr" role="alert" hidden></p><button type="submit" class="bz-btn">Kirish</button></form>
-        ${gate ? btn("royxat", "Ro'yxatdan o'tish", "ghost") : ""}${link("unut", "Parolni unutdim")}${gate ? install() : ""}`, gate);
+        ${gate ? btn("royxat", "Ro'yxatdan o'tish", "ghost") : ""}${link("unut", "Parolni unutdim")}${gate ? link("tanlov", "Orqaga") : ""}`, gate);
       if (gate && !online()) err("Birinchi marta kirish uchun internet kerak.");
       form(async () => { const l = loginOf("bzL"); await enter(await BZ.call("/login", { json: { login: l, k: await BZ.key(l, val("bzP")) }, auth: false })); });
     },
@@ -9059,13 +9076,14 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
         <div class="bz-card"><b>${h(u.name)}</b><span>Login: ${h(u.login)}</span></div>
         <div class="bz-card" id="bzSt"></div>
         ${install()}
-        <div class="bz-list">${row("eksport", "Eksport", "Hamma ma'lumotni faylga saqlash (JSON)")}${row("import", "Import", "Fayl yoki matndan qayta yuklash")}${row("parol", "Parolni almashtirish", "Boshqa qurilmalar qayta kiradi")}${row("ai", "AI va maxfiylik", bzLS.getItem("ai-rozi") === "1" ? "Yoqilgan" : "Birinchi ishlatganda so'raladi")}${row("yangila", "Yangilanishni tekshirish", "Versiya 1.1 · " + VER)}${row("chiq", "Chiqish", "Shu telefondan chiqish", "danger")}</div>`);
+        <div class="bz-list">${row("eksport", "Eksport", "Hamma ma'lumotni faylga saqlash (JSON)")}${row("import", "Import", "Fayl yoki matndan qayta yuklash")}${u.login === "egasi" ? row("parol", "Admin paroli", "Boshqa telefondan kirish uchun") : row("parol", "Parolni almashtirish", "Boshqa qurilmalar qayta kiradi")}${row("ai", "AI va maxfiylik", bzLS.getItem("ai-rozi") === "1" ? "Yoqilgan" : "Birinchi ishlatganda so'raladi")}${row("yangila", "Yangilanishni tekshirish", "Versiya 1.1 · " + VER)}${row("chiq", "Chiqish", "Shu telefondan chiqish", "danger")}</div>`);
       paintSt();
     },
     parol() {
-      open("parol", `${top("Parolni almashtirish", "akkaunt")}<form><input type="text" autocomplete="username" value="${h(BZ.sess.user.login)}" hidden>${passF("bzO", "Hozirgi parol", "current-password")}
-        ${passF("bzP", "Yangi parol (kamida 8 belgi)", "new-password")}${passF("bzP2", "Takrorlang", "new-password")}<p class="bz-err" id="bzErr" role="alert" hidden></p><button type="submit" class="bz-btn">Almashtirish</button></form>`);
-      form(async () => { const l = BZ.sess.user.login, p = newPass("bzP", "bzP2"); await BZ.call("/password", { json: { old: await BZ.key(l, val("bzO")), k: await BZ.key(l, p) } }); toast("Parol almashtirildi"); S.akkaunt(); });
+      const adm = BZ.sess.user.login === "egasi";
+      open("parol", `${top(adm ? "Admin paroli" : "Parolni almashtirish", "akkaunt")}${adm ? '<p class="bz-p">Birinchi marta o\'rnatayotgan bo\'lsangiz, «Hozirgi parol»ni bo\'sh qoldiring.</p>' : ""}<form><input type="text" autocomplete="username" value="${h(BZ.sess.user.login)}" hidden>${adm ? passF("bzO", "Hozirgi parol", "current-password").replace(" required", "") : passF("bzO", "Hozirgi parol", "current-password")}
+        ${passF("bzP", "Yangi parol (kamida 8 belgi)", "new-password")}${passF("bzP2", "Takrorlang", "new-password")}<p class="bz-err" id="bzErr" role="alert" hidden></p><button type="submit" class="bz-btn">${adm ? "Saqlash" : "Almashtirish"}</button></form>`);
+      form(async () => { const l = BZ.sess.user.login, p = newPass("bzP", "bzP2"); await BZ.call("/password", { json: { old: await BZ.key(l, val("bzO")), k: await BZ.key(l, p) } }); toast("Parol saqlandi"); S.akkaunt(); });
     },
     import() {
       open("import", `${top("Import", "akkaunt")}<p class="bz-p">Eksport qilingan <b>.json</b> faylni tanlang yoki uning matnini joylashtiring. Ko'rib chiqib, keyin tasdiqlaysiz.</p>
@@ -9084,7 +9102,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 
   // ---------- amallar ----------
   const acts = {
-    yop: close, kirish: () => started ? S.kirish(BZ.sess && BZ.sess.user.login, false) : S.kirish(), royxat: S.royxat,
+    yop: close, tanlov: S.tanlov, adminKir: () => S.adminKir(), obuna: () => S.kirish(), kirish: () => started ? S.kirish(BZ.sess && BZ.sess.user.login, false) : S.kirish(), royxat: S.royxat,
     unut: () => S.unut(($("bzL") || {}).value), kod: () => S.kod(($("bzL") || {}).value), akkaunt: S.akkaunt, parol: S.parol, import: S.import, ai: S.ai,
     koz: b => { const i = b.previousElementSibling, on = i.type === "password"; i.type = on ? "text" : "password"; b.textContent = on ? "Yashirish" : "Ko'rish"; },
     tekshir: () => me(true), qayta: () => location.reload(),
@@ -9270,7 +9288,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   async function boot() {
     const adm = /^#egasi=([0-9a-f]{32})$/.exec(location.hash); // botdagi bir martalik havola
     if (adm) { S.admin(adm[1]); return; }
-    if (!BZ.sess) { S.kirish(); return; }
+    if (!BZ.sess) { S.tanlov(); return; }
     const u = BZ.sess.user;
     if (u.status === "no") { S.rad(); me(false); return; }
     if (u.status !== "ok") { S.kutish(); me(false); return; }
