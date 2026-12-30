@@ -3924,9 +3924,8 @@ body.bz-lock{overflow:hidden}
 #txNote:focus,.tl-ename:focus,.tl-note-in input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent),0 0 18px color-mix(in srgb,var(--accent) 65%,transparent)!important}
 :is(.rc-f,.jl-in,.el-f .tl-in){transition:transform .16s ease,box-shadow .16s ease}
 :is(.rc-f,.jl-in,.el-f .tl-in):focus-within{transform:scale(1.07);z-index:2;position:relative}
-:is(.tx-amount,.rc-f,.jl-in,.el-f .tl-in):focus-within input,
+:is(.rc-f,.jl-in,.el-f .tl-in):focus-within input,
 :is(.add-form,.cat-add,.price-row,.acc-form,.conv,.rate-form,.cv-ed,.b-inp,.gr2-ed-in,.gte-f,.pd-form) input:focus{font-size:18px!important}
-.tx-amount:focus-within input{font-size:110%!important}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -8415,7 +8414,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-f547df", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-61c4a3", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
