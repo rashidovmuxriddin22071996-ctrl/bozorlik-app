@@ -5836,7 +5836,7 @@ function cbuKorsat(ozgardi){
 async function cbuYangila(majbur){
   if(!loaded||cbuBand||!cbuAvto()) return false;
   const eski=cbuKesh(), hozir=Date.now();
-  if(!majbur&&((eski&&hozir-eski.at<3*3600e3)||hozir-cbuSinov<60e3)){ cbuQoy(); return true; }
+  if(!majbur&&((eski&&hozir-eski.at<10*60e3)||hozir-cbuSinov<60e3)){ cbuQoy(); return true; }
   cbuBand=true; cbuSinov=hozir; let ok=false;
   try{
     const res=await fetch(CBU_URL,{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(15000)});
@@ -5883,7 +5883,7 @@ function bankRoyxat(){
 async function bankYangila(majbur){
   if(!loaded) return;
   const hozir=Date.now();
-  if(bankBand||(!majbur&&((bankKesh()&&hozir-banklar.olindi<3600e3)||hozir-bankSinov<60e3))) return;
+  if(bankBand||(!majbur&&((bankKesh()&&hozir-banklar.olindi<10*60e3)||hozir-bankSinov<60e3))) return;
   bankBand=true; bankSinov=hozir;
   try{
     const r=await BZ.call("/banklar",{auth:false,timeout:20000});
@@ -5921,7 +5921,7 @@ async function oltinYangila(majbur){
   if(!loaded) return;
   oltinKorsat();
   const hozir=Date.now();
-  if(oltinBand||(!majbur&&((oltin&&hozir-oltin.olindi<3*3600e3)||hozir-oltinSinov<60e3))) return;
+  if(oltinBand||(!majbur&&((oltin&&hozir-oltin.olindi<10*60e3)||hozir-oltinSinov<60e3))) return;
   oltinBand=true; oltinSinov=hozir;
   try{
     const r=await BZ.call("/oltin",{auth:false,timeout:20000});
@@ -6988,7 +6988,7 @@ const bzSync=(function(){
   setInterval(async()=>{ if(!meta.srv||busy||stop||!loaded||!calm()) return; busy=true; try{ await apply(false); set("ok"); }catch(_){} busy=false; if(again){ again=false; changed(); } },3000);
   setInterval(()=>{ if(document.visibilityState==="visible"&&!["auth","no"].includes(st.kind)) run(); },300000);
 
-  return { run,apply,changed,dirty,st,on:f=>{ subs.push(f); f(st); },halt:()=>{ stop=true; clearTimeout(timer); },
+  return { run,apply,changed,dirty,calm,st,on:f=>{ subs.push(f); f(st); },halt:()=>{ stop=true; clearTimeout(timer); },
     init:async()=>{ seed=pure({...snapshot(),theme:"zumrad"}); try{ const m=await BZ.get(KM); if(m) meta=m; }catch(_){} },
     takeSrv:s=>{ if(!meta.srv) return s; const n=s.next, m=BZM.merge3(base(),pure(s),JSON.parse(meta.srv)); m.next=n; meta={base:meta.srv,srv:null,ver:meta.ver}; return m; },
     persist };
@@ -8913,7 +8913,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-2691c7", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-ec1220", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -9146,15 +9146,15 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   window.bzMi = stText;
   let hidden = "";
   function paintBar() {
-    const k = !started ? "" : reg && reg.waiting ? "upd" : bzSync.st.kind === "auth" ? "auth" : bzSync.st.kind === "new" ? "new" : "";
+    const k = !started ? "" : bzSync.st.kind === "auth" ? "auth" : bzSync.st.kind === "new" ? "new" : "";
     if (k !== hidden) hidden = k === "" ? "" : hidden; const on = k && k !== hidden; bar.hidden = !on; if (!on) return;
-    const T = { upd: ["Yangi versiya tayyor", "Yangilash"], auth: ["Sinxron to'xtadi: qayta kiring", "Kirish"], new: ["Boshqa qurilmadan yangi ma'lumot", "Ko'rsatish"] }[k];
+    const T = { auth: ["Sinxron to'xtadi: qayta kiring", "Kirish"], new: ["Boshqa qurilmadan yangi ma'lumot", "Ko'rsatish"] }[k];
     bar.innerHTML = `<span>${T[0]}</span><button type="button" data-go="${k}">${T[1]}</button><button type="button" data-go="x" aria-label="Yopish">✕</button>`;
     bar.dataset.k = k;
   }
   bar.addEventListener("click", async e => {
     const b = e.target.closest("[data-go]"); if (!b) return; const g = b.dataset.go;
-    if (g === "x") { hidden = bar.dataset.k; paintBar(); } else if (g === "upd") update(); else if (g === "auth") S.kirish(BZ.sess.user.login, false); else { await saveNow(); await bzSync.apply(true); }
+    if (g === "x") { hidden = bar.dataset.k; paintBar(); } else if (g === "auth") S.kirish(BZ.sess.user.login, false); else { await saveNow(); await bzSync.apply(true); }
   });
 
   // ---------- AI roziligi ----------
@@ -9176,13 +9176,16 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   const repaintInst = () => { const o = box.querySelector(".bz-inst"); if (o) o.outerHTML = install() || "<i></i>"; };
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; repaintInst(); });
   addEventListener("appinstalled", () => { prompt = null; toast("Ilova o'rnatildi"); });
+  // Yangi versiya tugmasiz o'rnatiladi: faqat ilova endi ochilganda va hech narsa yozilmayotganda (aks holda keyingi ochilishda)
+  let fresh = Date.now();
+  function yangi() { if (reg && reg.waiting && started && !mine && Date.now() - fresh < 15000 && bzSync.calm()) update(); }
   async function update() { if (!reg || !reg.waiting) return; if (started) { await saveNow(); } mine = true; reg.waiting.postMessage("yangila"); }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (mine) location.reload(); });
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => {
-      reg = r; paintBar(); let last = Date.now();
-      r.addEventListener("updatefound", () => { const w = r.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) paintBar(); }); });
-      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - last > 3600e3 && online()) { last = Date.now(); r.update().catch(() => { }); } });
+      reg = r; yangi(); let last = Date.now();
+      r.addEventListener("updatefound", () => { const w = r.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) yangi(); }); });
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; fresh = Date.now(); yangi(); if (Date.now() - last > 600e3 && online()) { last = Date.now(); r.update().catch(() => { }); } });
     }).catch(() => { });
   }
 
@@ -9237,7 +9240,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     $("bzAv").textContent = [...(u.name || u.login)][0].toUpperCase(); $("bzName").textContent = u.name || u.login;
     await lock();
     try { await bzStart(); } catch (e) { loaded = false; bzSync.halt(); S.buzuq(e); return; }
-    started = true; done();
+    started = true; done(); yangi();
     bzSync.on(s => { if (s.kind === "no" && page !== "rad") { S.rad(s.msg); me(false); } paintSt(); paintBar(); });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
   }
