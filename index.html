@@ -4066,6 +4066,17 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 .bank-list button span{flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .bank-list button[aria-selected=true]{background:rgba(28,154,85,.28)}
 .bank-list p{margin:6px 10px 2px;font-size:11.5px;color:var(--muted);text-align:right}
+
+/* foydalanuvchilar tahlili */
+.pf-stats[hidden]{display:none}
+.pf-stats span[data-tahlil]{cursor:pointer}
+.th-list{grid-column:1/-1;max-height:260px;overflow:auto;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.09);color:#fff;text-align:left}
+.th-list p{margin:8px 0;font-size:12.5px;color:rgba(255,255,255,.7)}
+.th-u{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.th-u:last-child{border-bottom:0}
+.th-u strong{font-size:13.5px}
+.th-u i{font-style:normal;font-size:10.5px;color:#ffd27a}
+.th-u small{font-size:11px;color:rgba(255,255,255,.62)}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -5935,7 +5946,33 @@ setInterval(()=>cbuYangila(),15*60e3);
 addEventListener("online",()=>cbuYangila());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") cbuYangila(); });
 $("pfRates").addEventListener("click",()=>{ cbuKorsat(false); cbuYangila(); oltinYangila(); });
-$("navAccount").addEventListener("click",()=>cbuYangila());// ---- Qimmatli metal hisobi: gramm yoziladi, qiymati quyma oltin narxidan o'zi hisoblanadi ----
+$("navAccount").addEventListener("click",()=>cbuYangila());// ---- Profil tepasi: yozuv/hisob/kategoriya o'rniga ilova foydalanuvchilari tahlili (faqat egasida) ----
+let tahlil=null, tahlilBand=false, tahlilOchiq=false;
+const egasiMi=()=>BZ.sess?.user?.login==="egasi";
+function tahlilChiz(){
+  const el=$("pfStats"); el.hidden=!egasiMi(); if(el.hidden){ el.innerHTML=""; return; }
+  const u=tahlil&&tahlil.users, kun=t=>new Date(t+5*3600e3).toISOString().slice(0,10), sana=t=>t?new Date(t).toLocaleDateString("ru-RU"):"—";
+  const ok=u&&u.filter(x=>x.status==="ok");
+  const q=[[u?u.length:"—","foydalanuvchi"],[ok?ok.filter(x=>x.last&&kun(x.last)===kun(tahlil.now)).length:"—","bugun faol"],[ok?ok.filter(x=>tahlil.now-x.last<7*864e5).length:"—","7 kunda faol"]];
+  let h=q.map(([n,l],i)=>`<span style="--i:${i}" data-tahlil><b>${n}</b><em>${l}</em></span>`).join("");
+  if(tahlilOchiq){
+    const HOL={ok:"",pending:"ruxsat kutmoqda",no:"bloklangan"};
+    h+='<div class="th-list">'+(!u?`<p>${tahlilBand?"Yuklanmoqda…":"Ma'lumot olinmadi (internet kerak)"}</p>`:!u.length?"<p>Hali boshqa foydalanuvchi yo'q.</p>":
+      u.map(x=>`<div class="th-u"><strong>${esc(x.name||x.login)}${HOL[x.status]?` <i>${HOL[x.status]}</i>`:""}</strong><small>${esc(x.login)} · qo'shilgan ${sana(x.created)} · oxirgi ${sana(x.last)}</small></div>`).join(""))+'</div>';
+  }
+  el.innerHTML=h;
+}
+async function tahlilOl(){
+  if(tahlilBand||!egasiMi()) return;
+  tahlilBand=true;
+  try{ tahlil=await BZ.call("/stats",{timeout:20000}); }catch(_){}
+  tahlilBand=false; tahlilChiz();
+}
+const _profileFx=profileFx;
+profileFx=function(){ _profileFx(); tahlilChiz(); tahlilOl(); };
+$("pfStats").addEventListener("click",e=>{ e.stopPropagation(); if(e.target.closest("[data-tahlil]")){ tahlilOchiq=!tahlilOchiq; tahlilChiz(); if(tahlilOchiq) tahlilOl(); } });
+
+// ---- Qimmatli metal hisobi: gramm yoziladi, qiymati quyma oltin narxidan o'zi hisoblanadi ----
 // Qiymat = bankka sotish (bank qaytarib oladigan) narxi. Bunday hisobdan kirim/chiqim qilinmaydi.
 const TIP_QULF=["naqd","karta","bank","hamyon","jamgarma","metal"]; // tayyor tiplar: tahrirlanmaydi, o'chirilmaydi
 ACCI.metal=svg('<path d="M8.5 8h7l2 4.5h-11zM4 14.5h6.5l2 4.5H2zM13.5 14.5H20l2 4.5H11.5"/>');
@@ -8913,7 +8950,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-ec1220", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-77c39e", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
