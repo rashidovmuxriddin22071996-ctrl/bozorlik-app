@@ -4052,7 +4052,21 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 .am-narx b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--accent)}
 .am-narx small,.am-l{font-size:12px;color:var(--muted)}
 .cr-lock{flex:none;width:30px;height:30px;display:grid;place-items:center;color:var(--muted);opacity:.55}
-.cr-lock svg{width:15px;height:15px}</style></head><body class="bz-lock">
+.cr-lock svg{width:15px;height:15px}
+/* Kurs: bank tanlash */
+.bank-tan{margin:12px 0 0}
+.bank-btn{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:var(--chip);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bank-btn span{font-size:12px;color:var(--muted)}
+.bank-btn b{flex:1;font-size:15px}
+.bank-btn i{font-style:normal;color:var(--muted)}
+.bank-list{margin-top:6px;max-height:46vh;overflow-y:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:var(--chip);padding:4px}
+.bank-list[hidden]{display:none}
+.bank-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:11px 10px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bank-list button b{font-size:14px;font-weight:600}
+.bank-list button span{flex:none;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bank-list button[aria-selected=true]{background:rgba(28,154,85,.28)}
+.bank-list p{margin:6px 10px 2px;font-size:11.5px;color:var(--muted);text-align:right}
+</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -4427,9 +4441,10 @@ window.bzLS = BZ.LS;
       <select id="rfB" aria-label="Qaysi valyutada"></select>
       <button type="submit" class="rf-add">Qo'shish</button>
     </form>
+    <div class="bank-tan"><button type="button" class="bank-btn" id="bankBtn" aria-expanded="false"><span>Bank</span><b id="bankNom">Markaziy bank</b><i>▾</i></button><div class="bank-list" id="bankList" hidden></div></div>
     <div class="cbu-bar"><span id="cbuSana">Markaziy bank kursi</span><button type="button" class="avto" id="avtoBtn" role="switch" aria-checked="true">Avto<i></i></button><button type="button" class="sm" id="cbuBtn">&#8635; Yangilash</button></div>
     <div class="cat-list" id="rateList"></div>
-    <p class="cat-hint">Bu kurslar Hisob oynasining tepasida ko'rinadi va konvertatsiyada avtomatik qo'yiladi. Avto yoqilgan bo'lsa kurslar internetdan (cbu.uz) o'zi yangilanadi, o'chirilgan bo'lsa o'zingiz o'zgartirasiz.</p>
+    <p class="cat-hint">Bu kurslar Hisob oynasining tepasida ko'rinadi va konvertatsiyada avtomatik qo'yiladi. Avto yoqilgan bo'lsa kurslar internetdan o'zi yangilanadi (Markaziy bank: cbu.uz, banklar: bank.uz), o'chirilgan bo'lsa o'zingiz o'zgartirasiz.</p>
     <div class="oltin" id="oltinBox" hidden><h3>Quyma oltin</h3><p class="muted" id="oltinSana"></p><table><thead><tr><th>Vazni</th><th>Sotib olish</th><th>Bankka sotish</th></tr></thead><tbody id="oltinRows"></tbody></table></div>
   </div>
 
@@ -5701,7 +5716,7 @@ function renderRates(){
   $("rateList").innerHTML=rateList.map((x,i)=>{
     if(x.id===rateEdit) return `<div class="cr"><span class="rf-lbl">1 ${esc(x.a)} =</span><input id="rateEditInput" inputmode="decimal" value="${x.r}" aria-label="Kurs"><span class="rf-lbl">${esc(x.b)}</span><button class="sm" data-r="cancel">Bekor</button><button class="sm ok" data-r="save" data-id="${x.id}">Saqlash</button></div>`;
     if(x.id===rateDel) return `<div class="cr ask"><p>1 ${esc(x.a)} kursi o'chirilsinmi?</p><button class="sm" data-r="cancel">Yo'q</button><button class="sm danger" data-r="delok" data-id="${x.id}">O'chirish</button></div>`;
-    return `<div class="cr"><span class="cr-ic">${RATEI}</span><span class="cr-item"><span class="it-n">1 ${esc(x.a)} = ${fmtN(x.r)} ${esc(x.b)}</span><span class="it-p muted">${x.man?"Qo'lda yozilgan":cbuAvto()&&cbuKurs(x.a,x.b)?"Markaziy bank":money(1,x.a)+" → "+money(x.r,x.b)}</span></span>
+    return `<div class="cr"><span class="cr-ic">${RATEI}</span><span class="cr-item"><span class="it-n">1 ${esc(x.a)} = ${fmtN(x.r)} ${esc(x.b)}</span><span class="it-p muted">${x.man?"Qo'lda yozilgan":cbuAvto()&&cbuKurs(x.a,x.b)?esc(kursManba(x)):money(1,x.a)+" → "+money(x.r,x.b)}</span></span>
       <button class="cr-b" data-r="up" data-id="${x.id}" aria-label="Yuqoriga" ${i===0?"disabled":""}>${UP}</button>
       <button class="cr-b" data-r="edit" data-id="${x.id}" aria-label="Tahrirlash">${PEN}</button>
       <button class="cr-b x" data-r="del" data-id="${x.id}" aria-label="O'chirish">✕</button></div>`;
@@ -5795,7 +5810,7 @@ function cbuAvtoSaqla(v){ try{ bzLS.setItem("kursAvto",v?"1":"0"); }catch(_){} }
 function cbuQolda(){ if(!cbuAvto()) return; cbuAvtoSaqla(false); cbuKorsat(true); toast("Avto o'chirildi: kurs endi qo'lda o'zgaradi"); }
 function cbuKurs(a,b){ // 1 a necha b
   const k=cbu&&cbu.k; if(!k) return null;
-  const x=a==="UZS"?1:k[a], y=b==="UZS"?1:k[b];
+  const x=a==="UZS"?1:bankOlish(a)||k[a], y=b==="UZS"?1:bankOlish(b)||k[b];
   return x&&y?Number((x/y).toPrecision(8)):null;
 }
 function cbuQoy(){
@@ -5811,7 +5826,8 @@ function cbuQoy(){
 function cbuKorsat(ozgardi){
   const on=cbuAvto();
   $("avtoBtn").setAttribute("aria-checked",on); $("cbuBtn").hidden=!on;
-  $("cbuSana").textContent=!on?"Kurs qo'lda o'zgartiriladi":cbuKesh()?`Markaziy bank · ${cbu.sana}`:"Kurs hali olinmadi (internet kerak)";
+  $("cbuSana").textContent=!on?"Kurs qo'lda o'zgartiriladi":bankTanlangan()?`${bankTanlangan().name} · ${new Date(banklar.at).toLocaleDateString("ru-RU")}`:cbuKesh()?`Markaziy bank · ${cbu.sana}`:"Kurs hali olinmadi (internet kerak)";
+  $("bankNom").textContent=bankTanlangan()?.name||"Markaziy bank";
   if(!ozgardi) return;
   if(!$("viewRates").hidden&&rateEdit==null&&rateDel==null) renderRates();
   if(!$("viewWallet").hidden) renderWalletRates();
@@ -5837,7 +5853,7 @@ async function cbuYangila(majbur){
 $("cbuBtn").onclick=async()=>{
   if(cbuBand) return;
   cbuYoqSaqla([]); rateEdit=rateDel=null;
-  const ok=await cbuYangila(true); oltinYangila(true); renderRates();
+  const ok=await cbuYangila(true); oltinYangila(true); await bankYangila(true); renderRates();
   toast(ok?"Kurslar yangilandi":"Kursni olib bo'lmadi. Internetni tekshiring.");
 };
 $("avtoBtn").onclick=async()=>{
@@ -5847,6 +5863,50 @@ $("avtoBtn").onclick=async()=>{
   if(!on){ toast("Avto o'chirildi: kurs qo'lda o'zgaradi"); return; }
   toast("Avto yoqildi"); await cbuYangila(true); cbuQoy(); renderRates();
 };
+
+// ---- Bank tanlash: tanlangan bankning kursi (server bank.uz dan oladi). Hisobga bank SOTIB OLADIGAN narx yoziladi. ----
+let banklar=null, bankBand=false, bankSinov=0;
+function bankId(){ try{ return bzLS.getItem("kursBank")||""; }catch(_){ return ""; } }
+function bankKesh(){ if(!banklar) try{ banklar=JSON.parse(bzLS.getItem("banklar")||"null"); }catch(_){} return banklar; }
+function bankTanlangan(){ const id=bankId(); return id&&bankKesh()?banklar.banks.find(b=>b.id===id)||null:null; }
+function bankOlish(c){ const b=bankTanlangan(); return b&&b.k[c]&&b.k[c].olish||0; }
+function kursManba(x){
+  const b=bankTanlangan(), v=b&&x.b==="UZS"&&b.k[x.a];
+  if(v&&v.olish) return "Bank oladi"+(v.sotish?` · sotadi ${fmtN(v.sotish)}`:"");
+  return bankOlish(x.a)||bankOlish(x.b)?b.name:"Markaziy bank";
+}
+function bankRoyxat(){
+  const tan=bankTanlangan()?.id||"", n=v=>v?Number(v).toLocaleString("ru-RU"):"—";
+  const q=(id,nom,izoh)=>`<button type="button" data-bank="${esc(id)}" aria-selected="${id===tan}"><b>${esc(nom)}</b><span>${izoh}</span></button>`;
+  $("bankList").innerHTML=q("","Markaziy bank","rasmiy kurs")+(bankKesh()?'<p>Dollar: bank oladi / sotadi</p>'+banklar.banks.map(b=>q(b.id,b.name,b.k.USD?`${n(b.k.USD.olish)} / ${n(b.k.USD.sotish)}`:"dollar yo'q")).join(""):`<p>${bankBand?"Banklar yuklanmoqda…":"Banklar ro'yxati olinmadi (internet kerak)"}</p>`);
+}
+async function bankYangila(majbur){
+  if(!loaded) return;
+  const hozir=Date.now();
+  if(bankBand||(!majbur&&((bankKesh()&&hozir-banklar.olindi<3600e3)||hozir-bankSinov<60e3))) return;
+  bankBand=true; bankSinov=hozir;
+  try{
+    const r=await BZ.call("/banklar",{auth:false,timeout:20000});
+    if(r.banks&&r.banks.length){ banklar={at:r.at,olindi:hozir,banks:r.banks}; try{ bzLS.setItem("banklar",JSON.stringify(banklar)); }catch(_){} }
+  }catch(_){}
+  bankBand=false; cbuQoy(); cbuKorsat(false);
+  if(!$("viewRates").hidden&&rateEdit==null&&rateDel==null) renderRates();
+  if(!$("bankList").hidden) bankRoyxat();
+}
+function bankOch(on){ $("bankList").hidden=!on; $("bankBtn").setAttribute("aria-expanded",on); }
+$("bankBtn").onclick=()=>{ const on=$("bankList").hidden; bankOch(on); if(on){ bankYangila(); bankRoyxat(); } };
+$("bankList").addEventListener("click",async e=>{
+  const t=e.target.closest("[data-bank]"); if(!t) return;
+  try{ bzLS.setItem("kursBank",t.dataset.bank); }catch(_){}
+  bankOch(false); rateEdit=rateDel=null;
+  if(!cbuAvto()){ cbuAvtoSaqla(true); for(const x of rateList) delete x.man; cbuYoqSaqla([]); scheduleSave(); }
+  cbuQoy(); cbuKorsat(false); renderRates(); toast("Kurs: "+t.querySelector("b").textContent);
+  await cbuYangila();
+});
+setInterval(()=>{ if(bankId()) bankYangila(); },15*60e3);
+addEventListener("online",()=>{ if(bankId()) bankYangila(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&bankId()) bankYangila(); });
+$("pfRates").addEventListener("click",()=>{ bankOch(false); bankYangila(); });
 
 // ---- Quyma oltin: Markaziy bank narxi (sahifada CORS yo'q, shuning uchun server orqali) ----
 let oltin=null, oltinBand=false, oltinSinov=0;
@@ -5870,7 +5930,7 @@ async function oltinYangila(majbur){
   oltinBand=false; oltinKorsat();
 }
 
-const cbuBoshla=setInterval(()=>{ if(loaded){ clearInterval(cbuBoshla); cbuKorsat(false); cbuYangila(); } },500);
+const cbuBoshla=setInterval(()=>{ if(loaded){ clearInterval(cbuBoshla); cbuKorsat(false); cbuYangila(); if(bankId()) bankYangila(); } },500);
 setInterval(()=>cbuYangila(),15*60e3);
 addEventListener("online",()=>cbuYangila());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") cbuYangila(); });
@@ -8853,7 +8913,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-7b9174", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-2691c7", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
