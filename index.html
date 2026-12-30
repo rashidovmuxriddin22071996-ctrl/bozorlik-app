@@ -4008,7 +4008,25 @@ button.bm-card:active{transform:scale(.97)}
 #kbDock .tx-bar #txDateWrap,#kbDock .tx-bar #txAccWrap{flex:.85 1 0!important}
 #kbDock .tx-bar .tx-tabs{flex:4.2 1 0!important}
 #txCurDD{position:fixed!important;left:10px!important;right:10px!important;width:auto!important;z-index:300!important;max-height:min(56dvh,360px);overflow:auto}
-</style></head><body class="bz-lock">
+
+/* o'ng ustun: hech bir belgi tugmadan chiqmasin (balandlik mazmunga qarab bo'linadi) */
+body.kbdock #kbDock{padding:7px 6px calc(7px + env(safe-area-inset-bottom,0px))!important}
+body.kbdock #kbDock .tx-bar{gap:5px!important}
+body.kbdock #kbDock .tx-bar>#txDateWrap,body.kbdock #kbDock .tx-bar>#txAccWrap,body.kbdock #kbDock .tx-bar>#txCurWrap{flex:1 1 auto!important;min-height:min-content!important;border-radius:13px!important}
+body.kbdock #kbDock .tx-bar .tm-btn{gap:1px!important;padding:2px!important}
+body.kbdock #kbDock .tx-bar .tm-ic{display:grid;place-items:center;height:14px;flex:none}
+body.kbdock #kbDock .tx-bar .tm-ic svg{width:14px!important;height:14px!important}
+body.kbdock #kbDock .tx-bar .tm-v{gap:1px!important;line-height:1.1!important}
+body.kbdock #kbDock .tx-bar .tm-v em{line-height:1.1;padding:0 5px}
+body.kbdock #kbDock .tx-bar>.tx-tabs{flex:2.4 0 auto!important;min-height:min-content!important}
+body.kbdock #kbDock .tx-bar .tx-tabs .tt{display:flex!important;flex-direction:row!important;justify-content:flex-start;align-items:center;gap:4px!important;min-height:24px;padding:0 0 0 3px!important;white-space:nowrap;letter-spacing:-.1px}
+body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{flex:none;width:17px!important;height:17px!important}
+body.kbdock #kbDock .tx-bar>#dkSave{flex:1 0 auto!important;min-height:34px!important;gap:1px!important}
+body.kbdock #kbDock .tx-bar>#dkSave svg{width:15px;height:15px;flex:none}
+@media (max-height:820px){body.kbdock #kbDock .tx-bar>#txDateWrap .tm-ic{display:none!important}}
+body.kbdock #kbDock{padding-left:4px!important;padding-right:4px!important}
+body.kbdock #kbDock .tx-bar .tx-tabs .tt{gap:3px!important;padding:0 1px 0 2px!important;font-size:min(9.5px,2.55vw)!important;letter-spacing:-.2px}
+body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!important;font-size:12px!important}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -8630,7 +8648,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-aa25fc", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-3d455d", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
