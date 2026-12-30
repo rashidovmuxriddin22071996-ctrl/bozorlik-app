@@ -7707,7 +7707,8 @@ ${folders.map(f=>"- "+f).join("\n")||"(yo'q)"}
 
 Qoidalar:
 - Har bir chek qatori uchun "path" ga yuqoridagi mahsulot yo'llaridan ENG mosini AYNAN shu yozilishda qo'y (masalan "Pomidor 1kg" -> "... › Pomidor"). Ma'nosi bir xil bo'lsa (tilda farq, rus/o'zbek/ingliz, brend nomi) moslashtir.
-- Mos mahsulot bo'lmasa "path": null qilib, "parent" ga eng mos bo'lim yo'lini AYNAN yoz, "newName" ga qisqa o'zbekcha mahsulot nomini yoz. Mos bo'lim ham bo'lmasa "parent": null.
+- Mos mahsulot bo'lmasa "path": null qilib, "newName" ga mahsulotning qisqa umumiy o'zbekcha nomini yoz: brend, og'irlik, hajm va qadoq so'zlarisiz (masalan "QURT VAKUM. ASRT. 30GR BISYOR" -> "Qurt", "1.GAZLI ICHIMLIK 1L PEPSI" -> "Gazli ichimlik"). "parent" ga yuqoridagi eng mos bo'lim yo'lini AYNAN yoz. Mos bo'lim bo'lmasa "parent" ga yangi bo'lim nomini yoz (masalan "Ichimliklar", "Sut mahsulotlari", "Non mahsulotlari", "Shirinliklar", "Ziravorlar", "Uy-ro'zg'or", "Gigiyena", "Boshqa").
+- Hech bir qator toifasiz qolmasin: har birida yoki "path", yoki "newName" va "parent" albatta bo'lsin.
 - "qty": miqdor (son), "unit": chekdagi birlik (kg, dona, l...; "Кг"/"KG" bo'lsa "kg", "Шт" bo'lsa "dona"), "sum": shu qatorning umumiy summasi (so'mda, son, bo'shliqsiz). Chegirma bo'lsa summadan ayir.
 - Soliq, QQS, jami, qaytim, to'lov usuli qatorlarini mahsulot sifatida qo'shma.
 - "store": do'kon nomi. Agar chekdagi do'kon quyidagi saqlangan manzillardan biri bo'lsa, AYNAN shu yozilishda qaytar: ${places.length?places.map(p=>`"${p.name}"`).join(", "):"(saqlangan manzil yo'q)"}. "date": chek sanasi YYYY-MM-DD (bo'lmasa null), "total": chekdagi umumiy summa (son yoki null).
@@ -7725,8 +7726,8 @@ Faqat JSON qaytar: {"store":string|null,"date":string|null,"total":number|null,"
     const st0=(r.store||"").toString().trim().slice(0,60), stN=norm(st0);
     const plM=stN&&(places.find(p=>norm(p.name)===stN)||places.find(p=>norm(p.name).length>2&&(stN.includes(norm(p.name))||norm(p.name).includes(stN))));
     rc={ store:plM?plM.name:st0, date:lastQR&&lastQR.date?lastQR.date:(/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:todayISO()), qr:lastQR&&lastQR.soliq?lastQR:null, total:Number(r.total)||null, acc:acc.id,
-      items:r.items.map(it=>{ const path=L.has(it.path)?it.path:null; const parent=!path&&F.has(it.parent)?it.parent:null;
-        return { on:true, raw:String(it.raw||it.newName||"").slice(0,80), path, parent, newName:String(it.newName||it.raw||"").trim().slice(0,40), qty:Number(it.qty)||null, unit:normUnit(it.unit), sum:Math.round(Number(it.sum)||0) }; }) };
+      items:r.items.map(it=>{ const nn=String(it.newName||"").trim().toLowerCase(); const same=nn?leaves.find(l=>l.path.split(" › ").pop().toLowerCase()===nn):null; const path=L.has(it.path)?it.path:(same?same.path:null); let parent=null; if(!path){ const p=String(it.parent||"").trim(); const top=p.split("›").pop().trim().slice(0,40)||"Boshqa"; const old=folders.find(f=>f===p)||folders.find(f=>f.split(" › ").pop().toLowerCase()===top.toLowerCase()); parent=old||top; }
+        return { on:true, raw:String(it.raw||it.newName||"").slice(0,80), path, parent, newName:String(it.newName||it.raw||"Mahsulot").trim().slice(0,40), qty:Number(it.qty)||null, unit:normUnit(it.unit), sum:Math.round(Number(it.sum)||0) }; }) };
     rc.items.forEach(it=>{ if(!it.path&&!(it.parent&&it.newName)) it.sel=""; else it.sel=it.path||("new:"+it.parent); });
     review();
   }
@@ -7881,7 +7882,7 @@ Faqat JSON qaytar: {"store":string|null,"date":string|null,"total":number|null,"
     if(amt>(acc.bals[cur]||0)){ rcErr(`«${acc.name}» hisobida yetarli mablag' yo'q (${money(acc.bals[cur]||0,cur)}). Boshqa hisob tanlang.`); return; }
     const lines=sel.map(it=>{
       let path=it.sel;
-      if(path.startsWith("new:")){ const par=nodeOfPath(path.slice(4),"chiqim"); if(par){ let ex=kids(par).find(x=>x.name.toLowerCase()===it.newName.toLowerCase()); if(!ex){ ex={name:it.newName,price:null,unit:it.unit||"dona",items:[],prod:true}; kids(par).push(ex); } path=path.slice(4)+" › "+ex.name; } else path=path.slice(4); }
+      if(path.startsWith("new:")){ let par=nodeOfPath(path.slice(4),"chiqim"); if(!par){ par={id:nextCat++,name:path.slice(4),icon:"tag",items:[],kind:"chiqim"}; cats.push(par); } if(par){ let ex=kids(par).find(x=>x.name.toLowerCase()===it.newName.toLowerCase()); if(!ex){ ex={name:it.newName,price:null,unit:it.unit||"dona",items:[],prod:true}; kids(par).push(ex); } path=path.slice(4)+" › "+ex.name; } else path=path.slice(4); }
       const u=unitOfPath(path,"chiqim"), name=path.split(" › ").pop();
       return {name,path,unit:u,qty:u?(it.qty||0):0,sum:it.sum,note:it.raw&&it.raw.toLowerCase()!==name.toLowerCase()?it.raw:""};
     });
@@ -8392,7 +8393,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-a038a7", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-f36541", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
