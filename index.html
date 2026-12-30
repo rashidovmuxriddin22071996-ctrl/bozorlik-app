@@ -8389,7 +8389,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-8621b6", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-fda460", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -8470,6 +8470,14 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
         ${passF("bzP", "Yangi parol (kamida 8 belgi)", "new-password")}${passF("bzP2", "Takrorlang", "new-password")}
         <p class="bz-err" id="bzErr" role="alert" hidden></p><button type="submit" class="bz-btn">Parolni saqlash</button></form>${link("kirish", "Orqaga")}`, !started);
       form(async () => { const l = loginOf("bzL"), p = newPass("bzP", "bzP2"); await enter(await BZ.call("/reset", { json: { login: l, code: val("bzC"), k: await BZ.key(l, p) }, auth: false })); });
+    },
+    admin(code) {
+      open("admin", `${head("Admin kirishi", "Telegram ichida ochilgan bo'lsa, avval ⋮ → «Chrome'da ochish»ni bosing, keyin kiring.")}
+        <form><p class="bz-err" id="bzErr" role="alert" hidden></p><button type="submit" class="bz-btn">Kirish</button></form>`, true);
+      form(async () => {
+        const r = await BZ.call("/owner", { json: { code }, auth: false });
+        history.replaceState(null, "", location.pathname); await enter(r);
+      });
     },
     kutish() {
       open("kutish", `${head("Ruxsat kutilmoqda", `<b>${h(BZ.sess.user.name)}</b>, so'rovingiz ilova egasiga yuborildi. Ruxsat berilishi bilan ilova o'zi ochiladi.`)}
@@ -8683,6 +8691,8 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     return new Promise(res => { const t = setTimeout(S.band, 1500); navigator.locks.request("bapp-" + BZ.uid, () => { clearTimeout(t); res(); return new Promise(() => { }); }).catch(() => { clearTimeout(t); res(); }); });
   }
   async function boot() {
+    const adm = /^#egasi=([0-9a-f]{32})$/.exec(location.hash); // botdagi bir martalik havola
+    if (adm) { S.admin(adm[1]); return; }
     if (!BZ.sess) { S.kirish(); return; }
     const u = BZ.sess.user;
     if (u.status === "no") { S.rad(); me(false); return; }
