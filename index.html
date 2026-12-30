@@ -3999,14 +3999,15 @@ button.bm-card:active{transform:scale(.97)}
 @keyframes bm-yalt{0%,55%{left:-40%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.bm-btn::after{display:none}}
 
-/* Kirim/Chiqim: valyuta tugmalari */
-#txSheet #txForm:not([data-kind="tranzit"]) #txCurs:not(:empty){display:block!important;position:relative;margin:0 0 6px;padding:0;background:none;border:0;flex:none;align-self:flex-start;z-index:5}
-#txCurs .cur-btn{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:13px}
-#txCurs .cur-btn b{margin-left:2px}
-#txCurs .cur-btn i{font-style:normal;margin-left:4px;opacity:.7}
-#txCurs .cur-list{margin-top:4px;min-width:170px;width:max-content;padding:6px;display:flex;flex-direction:column;gap:2px;border-radius:14px;background:#1c2220;color:#fff;border:1px solid rgba(127,127,127,.35);box-shadow:0 12px 30px rgba(0,0,0,.5)}
-#txCurs .cur-list button{min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;font-weight:700;text-align:left}
-#txCurs .cur-list button[aria-pressed="true"]{background:#5ecb8a;color:#06210f}
+/* Kirim/Chiqim: valyuta tugmasi (Hisob tugmasi uslubida) */
+#kbDock #txCurWrap[hidden]{display:flex!important;opacity:.32;filter:grayscale(1);pointer-events:none}
+#txCurDD .ad-ic{font-weight:800;font-size:17px}
+#txForm .tx-bar #txCurWrap{flex:0 0 auto}
+#txForm .tx-bar #txCurWrap .tm-ic{display:none}
+#kbDock .tx-bar #txCurWrap{flex:.85 1 0!important}
+#kbDock .tx-bar #txDateWrap,#kbDock .tx-bar #txAccWrap{flex:.85 1 0!important}
+#kbDock .tx-bar .tx-tabs{flex:4.2 1 0!important}
+#txCurDD{position:fixed!important;left:10px!important;right:10px!important;width:auto!important;z-index:300!important;max-height:min(56dvh,360px);overflow:auto}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -5982,7 +5983,7 @@ function renderTx(){
   const acc=txSrcAcc();
   const curs=acc?acc.curs:[];
   const erkin=txKind!=="tranzit"; if(erkin?!CURS.some(c=>c.v===txCur):!curs.includes(txCur)) txCur=curs[0]||null;
-  const nom=c=>c.v==="UZS"?"So'm":c.s+" "+c.v; $("txCurs").innerHTML=erkin?`<button type="button" class="cur-btn" data-curo aria-expanded="${txCurOpen}">Valyuta: <b>${nom(CURS.find(c=>c.v===txCur)||CURS[0])}</b> <i>▾</i></button>`+(txCurOpen?`<div class="cur-list">${CURS.map(c=>`<button type="button" data-c="${c.v}" aria-pressed="${c.v===txCur}">${nom(c)}</button>`).join("")}</div>`:""):"";
+  $("txCurs").innerHTML=curs.length>1?curs.map(c=>`<button type="button" class="sg" data-c="${c}" aria-pressed="${c===txCur}">${esc(c)}</button>`).join(""):"";
   $("txCurSym").textContent=txCur?curSym(txCur):"so'm";
   if(txKind!=="tranzit"){
     renderLevels(); renderLines();
@@ -6008,10 +6009,7 @@ function closeTx(){
 }
 $("btnAdd").onclick=openTx;
 $("txTabs").addEventListener("click",e=>{ const t=e.target.closest("[data-tx]"); if(t){ if(t.dataset.tx!==txKind){ txSel=[null,null,null,null]; txLines=[]; $("txSearch").value=""; $("txRes").hidden=true; } txKind=t.dataset.tx; renderTx(); } });
-$("txCurs").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b){ syncLines(); txCur=b.dataset.c; txCurOpen=false; renderTx(); } else if(e.target.closest("[data-curo]")){ syncLines(); txCurOpen=!txCurOpen; renderTx(); } });
-let txCurOpen=false;
-document.addEventListener("click",e=>{ if(txCurOpen&&!e.composedPath().includes($("txCurs"))){ txCurOpen=false; syncLines(); renderTx(); } });
-["mousedown","pointerdown"].forEach(ev=>$("txCurs").addEventListener(ev,e=>e.preventDefault()));
+$("txCurs").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b){ txCur=b.dataset.c; renderTx(); } });
 [0,1,2,3].forEach(l=>$("txL"+l)&&$("txL"+l).addEventListener("change",e=>{
   const v=e.target.value; txSel[l]=v===""?null:+v;
   for(let k=l+1;k<4;k++) txSel[k]=null;
@@ -6396,6 +6394,34 @@ const _accDD2=accDD; accDD=function(open){ _accDD2(open); if(open) placeAbove($(
 const _renderAccDD=renderAccDD; renderAccDD=function(){ _renderAccDD(); if(!$("txAccDD").hidden) placeAbove($("txAccDD"),$("txAccWrap"),false); };
 $("txForm").addEventListener("scroll",()=>{ if(!$("txCal").hidden) calOpen(false); if(!$("txAccDD").hidden) accDD(false); },{passive:true});
 addEventListener("resize",()=>{ placeAbove($("txCal"),$("txDateWrap"),true); placeAbove($("txAccDD"),$("txAccWrap"),false); });
+// ===== Valyuta tanlash: Hisob tugmasi bilan bir xil ko'rinishdagi tugma va ro'yxat =====
+(function(){
+  const NOM=c=>c==="UZS"?"So'm":c;
+  const w=document.createElement("div"); w.className="tm tm-acc"; w.id="txCurWrap";
+  w.innerHTML='<button type="button" class="tm-btn" id="txCurBtn" aria-haspopup="listbox" aria-expanded="false"><span class="tm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.5 5.8 4.3 0 1.300-1.300 2.100-3 2.100-1.300 0-2.500-.5-3-1.500M12 6v1.800M12 16.300V18"/></svg></span><span class="tm-b"><span class="tm-l">Valyuta</span><span class="tm-v" id="txCurVal"></span></span></button><div class="acc-dd" id="txCurDD" role="listbox" aria-label="Valyuta" hidden></div>';
+  $("txAccWrap").after(w);
+  const list=w.querySelector("#txCurDD"); document.body.appendChild(list);
+  ["pointerdown","mousedown"].forEach(ev=>list.addEventListener(ev,e=>e.preventDefault()));
+  const dd=()=>$("txCurDD");
+  function ochish(on){
+    dd().hidden=!on; $("txCurBtn").setAttribute("aria-expanded",on);
+    if(!on) return;
+    accDD(false); calOpen(false);
+    const a=txSrcAcc();
+    dd().innerHTML='<div class="add-h">Valyutani tanlang</div>'+CURS.map(c=>{ const on=c.v===txCur; return `<button type="button" class="ad-opt" role="option" data-vc="${c.v}" aria-selected="${on}"><span class="ad-ic">${esc(c.v==="UZS"?"S":c.s)}</span><span class="ad-t"><b>${esc(NOM(c.v))}</b></span><span class="add-bal">${money(a&&a.bals[c.v]||0,c.v)}</span><span class="ad-radio${on?" on":""}"></span></button>`; }).join("");
+    // ro'yxat oynadan tashqarida (body'da): klaviatura ochiq bo'lsa uning ustida, aks holda tugma tagida
+    const s=dd().style, kb=document.body.classList.contains("kbdock");
+    s.top=kb?"auto":(w.getBoundingClientRect().bottom+8)+"px";
+    s.bottom=kb?(innerHeight-$("kbDock").getBoundingClientRect().top+8)+"px":"auto";
+  }
+  $("txCurBtn").onclick=e=>{ e.stopPropagation(); ochish(dd().hidden); };
+  dd().addEventListener("click",e=>{ e.stopPropagation(); const b=e.target.closest("[data-vc]"); if(!b) return; syncLines(); txCur=b.dataset.vc; ochish(false); renderTx(); });
+  document.addEventListener("click",e=>{ if(!dd().hidden&&!e.composedPath().includes(w)) ochish(false); });
+  const r=renderTx; renderTx=function(){ r(); w.hidden=txKind==="tranzit"; $("txCurVal").textContent=NOM(txCur||"UZS"); };
+  const c=closeTx; closeTx=function(){ ochish(false); c(); };
+  const a0=accDD; accDD=function(o){ if(o) ochish(false); a0(o); };
+  const k0=calOpen; calOpen=function(o){ if(o) ochish(false); k0(o); };
+})();
 // ================= ZAPIS: kirim / chiqim / tranzit jurnali =================
 let jFilter="all", jOpen=null, jDel=null;
 const KIND_UI={chiqim:{sign:"−",cls:"out",t:"Chiqim"},kirim:{sign:"+",cls:"in",t:"Kirim"},tranzit:{sign:"⇄",cls:"tr",t:"Tranzit"}};
@@ -8212,7 +8238,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
   const foot=document.querySelector("#txForm .tx-foot"); if(!foot) return;
   const bar=document.createElement("div"); bar.className="tx-bar";
   const tabs=$("txTabs"), acc=$("txAccWrap"), date=$("txDateWrap"), loc=document.querySelector("#txForm .tx-loc-w");
-  [date,acc,tabs].forEach(x=>{ if(x) bar.appendChild(x); });
+  [date,acc,$("txCurWrap"),tabs].forEach(x=>{ if(x) bar.appendChild(x); });
   if(loc){ loc.classList.add("loc-top"); $("txForm").insertBefore(loc,$("txForm").firstChild); }
   foot.insertBefore(bar,foot.firstChild);
   const meta=document.querySelector("#txForm .tx-meta"); if(meta) meta.style.display="none";
@@ -8598,7 +8624,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-313db8", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-b87530", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -8876,7 +8902,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   function back() {
     if (seen(ov)) { if (!onClose) return false; const b = box.querySelector(".bz-x"); if (b) b.click(); else close(); return true; }
     if (seen($("modal"))) { $("mdNo").click(); return true; }
-    const cl = document.querySelector("#txCurs .cur-list"); if (seen(cl)) { document.querySelector("#txCurs .cur-btn").click(); return true; }
+    if (seen($("txCurDD"))) { $("txCurBtn").click(); return true; }
     if ($("ymPop")) { ymClose(); return true; }
     const a = document.activeElement;
     if (a && a.matches && a.matches("input,textarea") && ((seen($("tkb")) || seen($("kpad"))))) { a.blur(); return true; }
