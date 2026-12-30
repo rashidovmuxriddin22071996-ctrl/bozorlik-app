@@ -4084,6 +4084,40 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 .th-u strong{font-size:13.5px}
 .th-u i{font-style:normal;font-size:10.5px;color:#ffd27a}
 .th-u small{font-size:11px;color:rgba(255,255,255,.62)}
+
+/* Grafika: «Oraliq» va hamma valyutalar */
+.or-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border:0;border-radius:8px;background:var(--surface-2);color:var(--fg);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.or-btn svg{width:14px;height:14px}
+.or-btn.on{background:var(--fg);color:var(--bg)}
+.or-curs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.or-curs em{font-style:normal;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#viewGraph .g-total .or-note{font-size:11px;color:var(--muted)}
+.or-card{margin:0 0 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.or-row{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.or-row:last-child{border-bottom:0}
+.or-row.on{background:rgba(var(--ov),.07)}
+.or-row i{flex:none;width:8px;height:8px;border-radius:50%;background:#d9b45a}
+.or-row.kirim i{background:var(--pos)}.or-row.chiqim i{background:var(--neg)}
+.or-row>span{display:flex;flex-direction:column;min-width:0}
+.or-row b{font-size:13px}.or-row small{font-size:11px;color:var(--muted)}
+.or-row .or-amts{margin-left:auto;align-items:flex-end}
+.or-amts em{font-style:normal;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.or-row.kirim .or-amts em{color:var(--pos)}.or-row.chiqim .or-amts em{color:var(--neg)}
+.or-trs{max-height:190px;overflow:auto;padding:2px 12px 6px}
+.or-tr{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px;border-top:1px dashed var(--line)}
+.or-tr:first-child{border-top:0}
+.or-tr small{flex:none;width:66px;color:var(--muted)}
+.or-tr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.or-tr b{flex:none;font-variant-numeric:tabular-nums}
+#orPop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}
+.or-box{width:100%;max-width:340px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.or-box h3{margin:0 0 12px;font-size:17px}
+.or-in{display:flex;gap:8px}
+.or-in label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.or-in input{width:100%;min-width:0;box-sizing:border-box;height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;font-size:13px;font-weight:700}
+.or-q{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.or-q button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.or-b{display:flex;gap:8px;justify-content:flex-end}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -4363,6 +4397,7 @@ window.bzLS = BZ.LS;
       </span>
       <span class="g-tools"><span class="g-cur" id="gCurW"></span><span id="gFiltW"></span><span id="gModeW"></span></span>
     </div>
+    <div id="gOraliq"></div>
     <div class="g-total" id="gTotal"></div>
     <div id="gFList"></div>
     <div class="g-row2" id="gRow2"><div class="g-chart" id="gChart"></div><div id="gLineSlot"></div></div>
@@ -6059,6 +6094,92 @@ addEventListener("online",()=>oltinYangila());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") oltinYangila(); });
 $("navAccount").addEventListener("click",()=>oltinYangila());
 
+// --- Grafika: «Oraliq» (istalgan sanalar) va hamma valyutalar birga ---
+var gRange=null; // {a:"2026-12-01", b:"2026-12-31"}; faqat gPer==="oraliq" paytida ishlaydi
+
+// Grafik bitta valyutada chiziladi: hammasi bir valyutada bo'lsa o'sha, aralash bo'lsa so'm (joriy kursda).
+function gMainCur(){ const s=new Set(txs.filter(t=>t.kind!=="tranzit").map(t=>t.cur)); return s.size===1?[...s][0]:"UZS"; }
+function gV(v,c){ if(!c||c===gCur) return v; const x=toMain(v,c,gCur); return x==null?0:x; }
+const gR2=v=>Math.round(v*100)/100;
+function gByCur(list){ const o={}; list.forEach(t=>{ o[t.cur]=(o[t.cur]||0)+(t.amt||0); }); return Object.entries(o).sort((a,b)=>(a[0]!=="UZS")-(b[0]!=="UZS")||a[0].localeCompare(b[0])); }
+const gAmts=list=>{ const e=gByCur(list); return e.length?e.map(([c,v])=>`<em>${money(gR2(v),c)}</em>`).join(""):"<em>—</em>"; };
+
+// «Jami» ostida: har valyutadagi aniq summa
+function orCurLines(list){
+  const e=gByCur(list); if(!e.length||(e.length===1&&e[0][0]===gCur)) return "";
+  const yoq=e.filter(([c])=>c!==gCur&&toMain(1,c,gCur)==null).map(([c])=>c);
+  return `<span class="or-curs">${gAmts(list)}</span><small class="or-note">Jami va grafik ${gCur==="UZS"?"so'mga":gCur+" ga"} joriy kursda hisoblandi${yoq.length?`. ${yoq.join(", ")} kursi yo'q — jamiga qo'shilmadi`:""}</small>`;
+}
+
+const orDay=v=>{ const d=fromIso(v); return `${d.getDate()}-${OY[d.getMonth()]}`; };
+function orLabel(){ const {a,b}=gRange, y=fromIso(a).getFullYear(), y2=fromIso(b).getFullYear(), now=new Date().getFullYear();
+  const t=y===y2?`${orDay(a)} — ${orDay(b)}${y===now?"":" "+y}`:`${orDay(a)} ${y} — ${orDay(b)} ${y2}`;
+  return a===b?orDay(a)+(y===now?"":" "+y):t; }
+const orDays=()=>Math.round((fromIso(gRange.b)-fromIso(gRange.a))/864e5)+1;
+const orMonthly=()=>gPer==="oraliq"&&orDays()>62;
+
+// 62 kungacha — kunlik ustunlar, undan uzun bo'lsa oylik
+function orBuckets(){
+  const out=[], {a,b}=gRange, today=iso(new Date());
+  if(!orMonthly()){
+    const n=orDays(), step=Math.max(1,Math.round(n/6));
+    for(let i=0,d=fromIso(a);i<n;i++,d.setDate(d.getDate()+1)){ const v=iso(d); out.push({key:v,match:t=>t.date===v,lbl:i%step===0?String(d.getDate()):"",full:orDay(v),cur:v===today}); }
+  } else {
+    const s=fromIso(a), e=fromIso(b), n=(e.getFullYear()-s.getFullYear())*12+e.getMonth()-s.getMonth()+1, step=Math.max(1,Math.ceil(n/12));
+    for(let i=0;i<n;i++){ const d=new Date(s.getFullYear(),s.getMonth()+i,1), m=d.getMonth(), y=d.getFullYear(), pre=iso(d).slice(0,7);
+      out.push({key:pre,match:t=>t.date>=a&&t.date<=b&&t.date.startsWith(pre),lbl:i%step===0?OYQ[m]:"",full:`${capM(m)} ${y}`,cur:today.startsWith(pre)}); }
+  }
+  return out;
+}
+
+const OR_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const orBtnHtml=()=>`<button type="button" class="or-btn${gPer==="oraliq"?" on":""}" data-orab>${OR_CAL}<span>Oraliq</span></button>`;
+const orNav=()=>`<span class="ym-nav"><button type="button" class="ym-btn" data-orab>${orLabel()}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="ym-ar" data-orx aria-label="Oraliqni yopish">✕</button></span>`;
+
+// Oraliq tanlanganda: kirim, chiqim va tranzit bir joyda
+function orCard(pool){
+  const box=$("gOraliq"); if(gPer!=="oraliq"){ box.innerHTML=""; return; }
+  const tr=txs.filter(t=>t.kind==="tranzit"&&t.date>=gRange.a&&t.date<=gRange.b).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+  const row=(k,nm,list,n)=>`<button type="button" class="or-row ${k}${gKind===k?" on":""}" ${k==="tranzit"?"data-ortr":`data-ork="${k}"`}><i></i><span><b>${nm}</b><small>${n} ta yozuv</small></span><span class="or-amts">${gAmts(list)}</span></button>`;
+  const of=k=>pool.filter(t=>t.kind===k);
+  box.innerHTML=`<div class="or-card">${row("kirim","Kirim",of("kirim"),of("kirim").length)}${row("chiqim","Chiqim",of("chiqim"),of("chiqim").length)}${row("tranzit","Tranzit",tr,tr.length)}
+    ${tr.length?`<div class="or-trs">${tr.map(t=>`<div class="or-tr"><small>${orDay(t.date)}</small><span>${esc(accName(t.from))} → ${esc(accName(t.to))}</span><b>${money(t.amt,t.cur)}</b></div>`).join("")}</div>`:""}</div>`;
+}
+
+// Sana tanlash oynasi
+function orClose(){ const p=$("orPop"); if(p) p.remove(); }
+function orOpen(){
+  orClose();
+  const d=new Date(), r=gPer==="oraliq"&&gRange?gRange:{a:iso(new Date(d.getFullYear(),d.getMonth(),1)),b:iso(d)};
+  const p=document.createElement("div"); p.id="orPop";
+  p.innerHTML=`<div class="or-box" role="dialog" aria-label="Oraliq"><h3>Oraliq</h3>
+    <div class="or-in"><label><span>Dan</span><input type="date" id="orA" value="${r.a}"></label><label><span>Gacha</span><input type="date" id="orB" value="${r.b}"></label></div>
+    <div class="or-q">${[["oy","Bu oy"],["otgan","O'tgan oy"],["uch","3 oy"],["yil","Bu yil"]].map(([k,n])=>`<button type="button" data-orq="${k}">${n}</button>`).join("")}</div>
+    <div class="or-b"><button type="button" class="sm" data-orno>Bekor</button><button type="button" class="sm ok" data-orok>Ko'rsatish</button></div></div>`;
+  document.body.appendChild(p);
+  p.addEventListener("click",e=>{
+    e.stopPropagation();
+    if(e.target===p||e.target.closest("[data-orno]")){ orClose(); return; }
+    const q=e.target.closest("[data-orq]");
+    if(q){ const n=new Date(), y=n.getFullYear(), m=n.getMonth(), k=q.dataset.orq;
+      const [a,b]=k==="oy"?[new Date(y,m,1),n]:k==="otgan"?[new Date(y,m-1,1),new Date(y,m,0)]:k==="uch"?[new Date(y,m-2,1),n]:[new Date(y,0,1),n];
+      orSet(iso(a),iso(b)); return; }
+    if(e.target.closest("[data-orok]")) orSet($("orA").value,$("orB").value);
+  });
+}
+function orSet(a,b){
+  if(!a||!b){ toast("Ikkala sanani tanlang"); return; }
+  if(a>b) [a,b]=[b,a];
+  if((fromIso(b)-fromIso(a))/864e5>3660){ toast("Oraliq 10 yildan oshmasin"); return; }
+  gRange={a,b}; gPer="oraliq"; gSel=null; orClose(); renderGraph();
+}
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#viewGraph")) return;
+  if(e.target.closest("[data-orab]")){ e.stopPropagation(); orOpen(); }
+  else if(e.target.closest("[data-orx]")){ e.stopPropagation(); gPer="oy"; gSel=null; renderGraph(); }
+  else if(e.target.closest("[data-ork]")){ e.stopPropagation(); gKind=e.target.closest("[data-ork]").dataset.ork; gSel=null; renderGraph(); }
+},true);
+
 // --- + tugmasi: Chiqim / Kirim / Tranzit ---
 const txs=[];
 let txKind="chiqim", txCur=null, txCat=null, txSel=[null,null,null,null];
@@ -7095,16 +7216,19 @@ $("gTotal").addEventListener("click",e=>{ const a=e.target.closest("[data-gsh]")
 let gY=new Date().getFullYear(), gM=new Date().getMonth();
 function gShift(dir){ if(gPer==="yil"){ gY+=dir; } else { gM+=dir; if(gM<0){ gM=11; gY--; } if(gM>11){ gM=0; gY++; } } const n=NOWD(); if(gY>n.getFullYear()||(gPer!=="yil"&&ymFuture(gY,gM))){ gY=n.getFullYear(); gM=n.getMonth(); } gSel=null; renderGraph(); }
 function gPerLabel(){
+  if(gPer==="oraliq") return orLabel();
   const n=NOWD(), isCurM=gY===n.getFullYear()&&gM===n.getMonth();
   if(gPer==="yil") return gY===n.getFullYear()?`${gY} yil (shu yil)`:`${gY} yil`;
   if(gPer==="hafta") return isCurM?"so'nggi 7 kun":`${capM(gM)} ${gY}, oxirgi hafta`;
   return `${capM(gM)} ${gY}`;
 }
 function gPerNav(){
+  if(gPer==="oraliq") return orNav();
   const n=NOWD(), atNow=gPer==="yil"?gY>=n.getFullYear():(gY===n.getFullYear()&&gM>=n.getMonth());
   return `<span class="ym-nav"><button type="button" class="ym-ar" data-gsh="-1" aria-label="Oldingi">‹</button><button type="button" class="ym-btn" data-ymg data-ym-anchor>${gPerLabel()}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="ym-ar" data-gsh="1" aria-label="Keyingi" ${atNow?"disabled":""}>›</button></span>`;
 }
 function gBuckets(){
+  if(gPer==="oraliq") return orBuckets();
   const now=new Date(), out=[], isCurM=gY===now.getFullYear()&&gM===now.getMonth();
   if(gPer==="hafta"){ const end=isCurM?new Date(now):new Date(gY,gM+1,0); for(let i=6;i>=0;i--){ const d=new Date(end); d.setDate(end.getDate()-i); const v=iso(d); out.push({key:v,match:t=>t.date===v,lbl:HAFTA[(d.getDay()+6)%7],full:`${d.getDate()}-${OY[d.getMonth()]}`,cur:isCurM&&i===0}); } }
   else if(gPer==="oy"){ const y=gY, m=gM, n=new Date(y,m+1,0).getDate(); for(let d=1;d<=n;d++){ const v=iso(new Date(y,m,d)); out.push({key:v,match:t=>t.date===v,lbl:(d===1||d%10===0)?String(d):"",full:`${d}-${OY[m]}`,cur:isCurM&&d===now.getDate()}); } }
@@ -7209,25 +7333,25 @@ function renderGraph(anim=true){
   $("gChart").classList.toggle("anim",anim); if(anim) gDonut=0;
   document.querySelectorAll("#gKind .gk").forEach(b=>b.setAttribute("aria-selected",b.dataset.gk===gKind));
   document.querySelectorAll("#gPer [data-gp]").forEach(b=>b.setAttribute("aria-selected",b.dataset.gp===gPer));
-  const curs=gCurrencies(); if(!curs.includes(gCur)) gCur=curs.includes("UZS")?"UZS":curs[0]||"UZS";
-  $("gCurW").innerHTML=curs.length>1?`<select id="gCur" aria-label="Valyuta">${curs.map(c=>`<option${c===gCur?" selected":""}>${c}</option>`).join("")}</select>`:"";
+  gCur=gMainCur(); $("gCurW").innerHTML=orBtnHtml();
   const B=gBuckets(), inRange=t=>B.some(b=>b.match(t));
-  const pool=applyGFilter(txs.filter(t=>t.cur===gCur&&t.kind!=="tranzit"&&inRange(t)));
-  const sumOf=k=>pool.filter(t=>t.kind===k).reduce((a,t)=>a+t.amt,0);
+  const pool=applyGFilter(txs.filter(t=>t.kind!=="tranzit"&&inRange(t)));
+  const sumOf=k=>pool.filter(t=>t.kind===k).reduce((a,t)=>a+gV(t.amt,t.cur),0);
   const kir=sumOf("kirim"), chq=sumOf("chiqim"), mine=gKind==="kirim"?kir:chq;
-  $("gTotal").innerHTML=`<span class="gt-top"><span class="gt-k"><i></i>Jami ${gKind}</span>${gPerNav()}</span><b class="${gKind==="kirim"?"in":"out"}">${money(Math.round(mine*100)/100,gCur)}</b>`;
+  $("gTotal").innerHTML=`<span class="gt-top"><span class="gt-k"><i></i>Jami ${gKind}</span>${gPerNav()}</span><b class="${gKind==="kirim"?"in":"out"}">${money(Math.round(mine*100)/100,gCur)}</b>${orCurLines(pool.filter(t=>t.kind===gKind))}`;
+  orCard(pool);
   // ustunli grafik
-  const vals=B.map(b=>pool.filter(t=>t.kind===gKind&&b.match(t)).reduce((a,t)=>a+t.amt,0));
+  const vals=B.map(b=>pool.filter(t=>t.kind===gKind&&b.match(t)).reduce((a,t)=>a+gV(t.amt,t.cur),0));
   const max=Math.max(...vals,0), W=160, H=70, top=4, bot=11, ch=H-top-bot, n=B.length, gap=n>14?1:4, bw=(W-gap*(n-1))/n;
   const col=gKind==="kirim"?"var(--accent)":"var(--danger)";
   const bars=B.map((b,i)=>{ const h=max?Math.max(vals[i]?3:0,vals[i]/max*ch):0, x=i*(bw+gap), y=top+ch-h, on=gSel===i;
     return `<g class="gb${b.cur?" now":""}${on?" on":""}${vals[i]?" has":""}" data-gb="${i}"><rect class="gtrack" x="${x}" y="${top}" width="${bw}" height="${ch}" rx="${Math.min(6,bw/2)}"/><rect class="gbar" x="${x}" y="${y}" width="${bw}" height="${h}" rx="${Math.min(6,bw/2)}" fill="url(#gbGrad)" style="--d:${i*14}ms"/>${b.cur?`<circle cx="${x+bw/2}" cy="${top+ch+5}" r="1.8" class="gnow"/>`:""}${on&&vals[i]?`<text class="gval" x="${x+bw/2}" y="${y-5}" text-anchor="middle">${shortN(vals[i])}</text>`:""}${b.lbl?`<text x="${x+bw/2}" y="${H-3}" text-anchor="middle">${b.lbl}</text>`:""}</g>`; }).join("");
   const grid=[0,.5,1].map(f=>`<line x1="0" x2="${W}" y1="${top+ch-f*ch}" y2="${top+ch-f*ch}" class="gl"/>`).join("")
     +`<defs><linearGradient id="gbGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col}"/><stop offset="1" style="stop-color:${col};stop-opacity:.35"/></linearGradient></defs>`;
-  const curIx=Math.max(0,B.findIndex(b=>b.cur)), uptoNow=vals.slice(0,(curIx>=0?curIx:vals.length-1)+1);
+  const curIx=B.findIndex(b=>b.cur), uptoNow=vals.slice(0,(curIx>=0?curIx:vals.length-1)+1);
   const avg=uptoNow.length?uptoNow.reduce((a,v)=>a+v,0)/uptoNow.length:0;
   const avgLine=max&&avg?`<line x1="0" x2="${W}" y1="${top+ch-avg/max*ch}" y2="${top+ch-avg/max*ch}" class="gavg"/><text class="gavg-t" x="${W}" y="${top+ch-avg/max*ch-3}" text-anchor="end">o'rt. ${shortN(avg)}</text>`:"";
-  const barTitle=gPer==="yil"?"Oylik":"Kunlik";
+  const barTitle=gPer==="yil"||orMonthly()?"Oylik":"Kunlik";
   const selV=gSel!=null&&B[gSel]?`<div class="gm-v">${shortN(vals[gSel])}<small>${B[gSel].full}</small></div>`:`<div class="gm-v">${max?shortN(max):"0"}<small>eng ko'p</small></div>`;
   const sel=`<div class="gm-h"><i class="gx-ico" style="--c:${col}">${svg('<path d="M5 20V12M12 20V5M19 20v-9"/>')}</i><span>${barTitle}</span></div>${selV}`;
   const BAR_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>';
@@ -7246,7 +7370,7 @@ function renderGraph(anim=true){
     const tree={};
     pool.filter(t=>t.kind===gKind).forEach(t=>(t.lines||[]).forEach(l=>{
       const parts=(l.path||l.name).split(" › ").filter(Boolean); let lvl=tree;
-      parts.forEach((nm,ix)=>{ const n=lvl[nm]||(lvl[nm]={sum:0,cnt:0,qty:0,unit:"",kids:{}}); n.sum+=l.sum||0; n.cnt++; if(ix===parts.length-1){ n.qty+=l.qty||0; n.unit=l.unit||n.unit; } lvl=n.kids; });
+      parts.forEach((nm,ix)=>{ const n=lvl[nm]||(lvl[nm]={sum:0,cnt:0,qty:0,unit:"",kids:{}}); n.sum+=gV(l.sum||0,t.cur); n.cnt++; if(ix===parts.length-1){ n.qty+=l.qty||0; n.unit=l.unit||n.unit; } lvl=n.kids; });
     }));
     const lvl=tree;
     const ent=Object.entries(lvl).sort((a,b)=>b[1].sum-a[1].sum), ltot=ent.reduce((a,e)=>a+e[1].sum,0);
@@ -7263,7 +7387,7 @@ function renderGraph(anim=true){
     <div class="gc-diff ${diff<0?"neg":"pos"}">Farq: ${diff<0?"−":"+"}${money(Math.abs(Math.round(diff*100)/100),gCur)}</div>`;
   // kategoriyalar
   const byCat={};
-  pool.filter(t=>t.kind===gKind).forEach(t=>(t.lines||[]).forEach(l=>{ const k=l.path.split(" › ")[0]||"Boshqa"; byCat[k]=(byCat[k]||0)+(l.sum||0); }));
+  pool.filter(t=>t.kind===gKind).forEach(t=>(t.lines||[]).forEach(l=>{ const k=l.path.split(" › ")[0]||"Boshqa"; byCat[k]=(byCat[k]||0)+gV(l.sum||0,t.cur); }));
   const rows=Object.entries(byCat).sort((a,b)=>b[1]-a[1]), all=rows.reduce((a,r)=>a+r[1],0);
   if(!rows.length){ $("gCats").innerHTML=`<div class="g-none">Bu davrda ${gKind} yo'q</div>`; return; }
   let off=0; const R=42, C=2*Math.PI*R;
@@ -7676,12 +7800,12 @@ function gtClick(e){
   return false;
 }
 function gtRerender(){ if(!$("viewGDet").hidden) renderGDet(); else renderGraph(false); }
-function gPool(){ const B=gBuckets(); return applyGFilter(txs.filter(t=>t.cur===gCur&&t.kind===gKind&&B.some(b=>b.match(t)))); }
+function gPool(){ const B=gBuckets(); return applyGFilter(txs.filter(t=>t.kind===gKind&&B.some(b=>b.match(t)))); }
 function gTreeOf(pool){
   const tree={};
   pool.forEach(t=>(t.lines||[]).forEach(l=>{
     const parts=(l.path||l.name).split(" › ").filter(Boolean); let lvl=tree;
-    parts.forEach((nm,ix)=>{ const n=lvl[nm]||(lvl[nm]={sum:0,cnt:0,qty:0,unit:"",qb:{},kids:{}}); n.sum+=l.sum||0; n.cnt++; if(l.qty){ const u=l.unit||"dona"; n.qb[u]=(n.qb[u]||0)+l.qty; } if(ix===parts.length-1){ n.qty+=l.qty||0; n.unit=l.unit||n.unit; } lvl=n.kids; });
+    parts.forEach((nm,ix)=>{ const n=lvl[nm]||(lvl[nm]={sum:0,cnt:0,qty:0,unit:"",qb:{},kids:{}}); n.sum+=gV(l.sum||0,t.cur); n.cnt++; if(l.qty){ const u=l.unit||"dona"; n.qb[u]=(n.qb[u]||0)+l.qty; } if(ix===parts.length-1){ n.qty+=l.qty||0; n.unit=l.unit||n.unit; } lvl=n.kids; });
   }));
   return tree;
 }
@@ -7806,7 +7930,7 @@ function renderGExtra(B,vals,pool,col){
   const card2=all>0?catCard(rows,all):"";
   // 3) eng katta kunlar
   const top3=B.map((b,i)=>({b,v:vals[i]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,3);
-  const card3=top3.length?`<div class="gx-card"><div class="gx-h"><span class="gx-t"><i class="gx-ico" style="--c:#e3c15a">${svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')}</i>${gPer==="yil"?"Eng katta oylar":"Eng katta kunlar"}</span></div><div class="gx-top">${top3.map((x,i)=>`<div class="gx-tp"><span class="gx-rank">${i+1}</span><span class="gx-tn">${x.b.full}</span><span class="gx-tb"><i style="width:${x.v/top3[0].v*100}%;background:${col}"></i></span><b>${money(Math.round(x.v*100)/100,gCur)}</b></div>`).join("")}</div></div>`:"";
+  const card3=top3.length?`<div class="gx-card"><div class="gx-h"><span class="gx-t"><i class="gx-ico" style="--c:#e3c15a">${svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')}</i>${gPer==="yil"||orMonthly()?"Eng katta oylar":"Eng katta kunlar"}</span></div><div class="gx-top">${top3.map((x,i)=>`<div class="gx-tp"><span class="gx-rank">${i+1}</span><span class="gx-tn">${x.b.full}</span><span class="gx-tb"><i style="width:${x.v/top3[0].v*100}%;background:${col}"></i></span><b>${money(Math.round(x.v*100)/100,gCur)}</b></div>`).join("")}</div></div>`:"";
   $("gLineSlot").innerHTML=card1; box.innerHTML=card2+card3;
 }
 $("gExtra").addEventListener("click",e=>{ const d=e.target.closest("[data-gd]"); if(!d) return; const nv=+d.dataset.gd; infPick=nv!==gDonut; gDonut=nv; renderGraph(false); infPick=false; });
@@ -8980,7 +9104,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-eb9b95", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-57c8ee", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -9281,6 +9405,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     if (seen($("modal"))) { $("mdNo").click(); return true; }
     if (seen($("txCurDD"))) { $("txCurBtn").click(); return true; }
     if ($("ymPop")) { ymClose(); return true; }
+    if ($("orPop")) { orClose(); return true; }
     const a = document.activeElement;
     if (a && a.matches && a.matches("input,textarea") && ((seen($("tkb")) || seen($("kpad"))))) { if (window.__kbTush) window.__kbTush(); a.blur(); return true; }
     if (seen($("fsheet"))) { $("fsDone").click(); return true; }
