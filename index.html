@@ -6550,7 +6550,7 @@ async function bzStart(){
   bzSync.run(); return had;
 }
 // ================= GRAFIKA: kirim / chiqim =================
-let gKind="chiqim", gPer="oy", gCur=null, gSel=null, gMode="chart", gPath=[], gDonut=0;
+let gKind="chiqim", gPer="oy", gCur=null, gSel=null, gMode=(()=>{ try{ return localStorage.getItem("bz_gmode")==="list"?"list":"chart"; }catch(_){ return "chart"; } })(), gPath=[], gDonut=0;
 const PAL=["#5ec383","#e8735a","#6ea8e8","#e3c15a","#b38cf0","#4fc7c0","#f08fb8","#c9a27a","#9aa49e"];
 const OYQ=["Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","Dek"];
 // ===== Oy / yil tanlagich (umumiy) =====
@@ -6772,7 +6772,7 @@ function renderGraph(anim=true){
 $("gKind").addEventListener("click",e=>{ const b=e.target.closest("[data-gk]"); if(b){ gKind=b.dataset.gk; gSel=null; renderGraph(); } });
 $("gPer").addEventListener("click",e=>{ const b=e.target.closest("[data-gp]"); if(b){ gPer=b.dataset.gp; gSel=null; renderGraph(); } });
 $("gPer").addEventListener("change",e=>{ if(e.target.id==="gCur"){ gCur=e.target.value; gSel=null; renderGraph(); } });
-$("gModeW").addEventListener("click",e=>{ const m=e.target.closest("[data-gm]"); if(m){ gMode=m.dataset.gm; gSel=null; renderGraph(true); } });
+$("gModeW").addEventListener("click",e=>{ const m=e.target.closest("[data-gm]"); if(m){ gMode=m.dataset.gm; try{ localStorage.setItem("bz_gmode",gMode); }catch(_){} gSel=null; renderGraph(true); } });
 $("gChart").addEventListener("click",e=>{
   if(gtClick(e)) return;
   const t=e.target.closest("[data-gt]"); if(t){ gtEdit=gtDel=null; gPath=[t.dataset.gt]; renderGDet(); show("gdet"); return; }
@@ -8393,7 +8393,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-f36541", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-ef3cde", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
