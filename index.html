@@ -8499,9 +8499,9 @@ Faqat JSON qaytar: {"store":string|null,"date":string|null,"total":number|null,"
 function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").matches){ done&&done(); return; } el.classList.add("kb-out"); clearTimeout(el.__ko); el.__ko=setTimeout(()=>{ el.classList.remove("kb-out"); done&&done(); },300); }
 // ===== Ilovaning o'z harf klaviaturasi (qidiruv va izoh uchun) =====
 (function(){
-  const tk=$("tkb"); let lang="lat", shift=false, sym=false, target=null, hideT=null, rep=null;
-  const L={lat:["1234567890","qwertyuiop","asdfghjkl","zxcvbnm"],en:["1234567890","qwertyuiop","asdfghjkl","zxcvbnm"],cyr:["1234567890","йцукенгшўз","фқвапролдж","яғчсмитхъ"]};
-  const LN={lat:{b:"UZ",sp:"Oʻzbek"},en:{b:"EN",sp:"English"},cyr:{b:"RU",sp:"Кирилл"}};
+  const tk=$("tkb"); let lang=(()=>{ try{ return localStorage.getItem("bz_kblang")==="cyr"?"cyr":"en"; }catch(_){ return "en"; } })(), shift=false, sym=false, target=null, hideT=null, rep=null;
+  const L={lat:["1234567890","qwertyuiop","asdfghjkl","zxcvbnm"],en:["1234567890","qwertyuiop","asdfghjkl","zxcvbnm"],cyr:["1234567890","йцукенгшщзхъ","фывапролджэ","ячсмитьбю"]};
+  const LN={lat:{b:"UZ",sp:"Oʻzbek"},en:{b:"EN",sp:"English"},cyr:{b:"RU",sp:"Русский"}};
   const SYM=["1234567890","-/:;()&@\"'",".,?!%#*+=","_<>$€№"];
   const BS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9.5l-5 5M12 9.5l5 5"/></svg>';
   const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8 8h-4.5v7h-7v-7H4z"/></svg>';
@@ -8509,7 +8509,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
   function keysRow(str){ return [...str].map(c=>{ const ch=shift?c.toUpperCase():c; return `<button type="button" class="tk-k" data-t="${esc(ch)}">${esc(ch)}</button>`; }).join(""); }
   function draw(){
     const R=sym?SYM:L[lang];
-    let extra3=lang==="lat"&&!sym?`<button type="button" class="tk-k tk-x" data-t="${shift?"Oʻ":"oʻ"}">${shift?"Oʻ":"oʻ"}</button><button type="button" class="tk-k tk-x" data-t="${shift?"Gʻ":"gʻ"}">${shift?"Gʻ":"gʻ"}</button>`:(lang==="cyr"&&!sym?`<button type="button" class="tk-k" data-t="${shift?"Ҳ":"ҳ"}">${shift?"Ҳ":"ҳ"}</button><button type="button" class="tk-k" data-t="${shift?"Э":"э"}">${shift?"Э":"э"}</button>`:"");
+    let extra3=lang==="lat"&&!sym?`<button type="button" class="tk-k tk-x" data-t="${shift?"Oʻ":"oʻ"}">${shift?"Oʻ":"oʻ"}</button><button type="button" class="tk-k tk-x" data-t="${shift?"Gʻ":"gʻ"}">${shift?"Gʻ":"gʻ"}</button>`:"";
     tk.innerHTML=`<div class="tk-r tk-num">${keysRow(R[0])}</div>
       <div class="tk-r">${keysRow(R[1])}</div>
       <div class="tk-r tk-r3">${keysRow(R[2])}${lang==="cyr"&&!sym?"":""}</div>
@@ -8546,7 +8546,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
     if(a==="bs"){ const v=el.value, s0=el.selectionStart??v.length, e0=el.selectionEnd??v.length; if(s0!==e0){ el.value=v.slice(0,s0)+v.slice(e0); try{ el.setSelectionRange(s0,s0); }catch(_){} } else if(s0>0){ const cut=/[ʻʼ]/.test(v[s0-1])&&s0>1?2:1; el.value=v.slice(0,s0-cut)+v.slice(s0); try{ el.setSelectionRange(s0-cut,s0-cut); }catch(_){} } el.dispatchEvent(new Event("input",{bubbles:true})); return; }
     if(a==="shift"){ shift=!shift; draw(); return; }
     if(a==="sym"){ sym=!sym; shift=false; draw(); return; }
-    if(a==="lang"){ lang={lat:"en",en:"cyr",cyr:"lat"}[lang]; sym=false; draw(); return; }
+    if(a==="lang"){ lang=lang==="en"?"cyr":"en"; try{ localStorage.setItem("bz_kblang",lang); }catch(_){} sym=false; draw(); return; }
     if(a==="enter"){ el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true})); return; }
     if((a==="up"||a==="down")&&isOut(el)){ const scope=el.closest(".pd-form,#itemForm,#catForm,.cr")||document.body, list=[...scope.querySelectorAll(OUT_SEL)].filter(x=>x.offsetParent!==null), i=list.indexOf(el), n=list[i+(a==="up"?-1:1)]; if(n){ n.focus(); try{ n.setSelectionRange(n.value.length,n.value.length); }catch(_){} } return; }
     if(a==="up"||a==="down"){ const box=$("txRes");
@@ -8980,7 +8980,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-59e8bc", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-eb9b95", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
