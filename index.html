@@ -4043,7 +4043,16 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 .oltin th,.oltin td{padding:8px 2px;text-align:right;white-space:nowrap}
 .oltin th:first-child{text-align:left}
 .oltin thead th{font-size:11.5px;font-weight:500;color:#a9c9b4}
-.oltin tbody tr{border-top:1px solid rgba(214,170,60,.2)}</style></head><body class="bz-lock">
+.oltin tbody tr{border-top:1px solid rgba(214,170,60,.2)}
+/* Qimmatli metal hisobi */
+#accForm.metal .afpul,#accForm.metal #afCurAdd{display:none!important}
+#afMetal{display:flex;flex-direction:column;gap:6px}
+#afMetal[hidden],#viewAcc.metal .cv-open,#viewAcc.metal .conv,#viewAcc.metal .cv-h,#viewAcc.metal #cvHist{display:none!important}
+.am-narx{display:flex;flex-direction:column;gap:2px;padding:4px 2px 2px}
+.am-narx b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.am-narx small,.am-l{font-size:12px;color:var(--muted)}
+.cr-lock{flex:none;width:30px;height:30px;display:grid;place-items:center;color:var(--muted);opacity:.55}
+.cr-lock svg{width:15px;height:15px}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -4380,6 +4389,7 @@ window.bzLS = BZ.LS;
     </div>
     <div class="ad-bals" id="adBals"></div>
     <p class="ad-note" id="adNote" hidden></p>
+    <p class="ad-note" id="adMetal" hidden></p>
 
     <button type="button" class="cv-open" id="cvOpen"><span class="cv-open-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></svg></span><span>Konvertatsiya</span><svg class="cv-open-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <section class="conv" id="convBox" hidden>
@@ -4489,7 +4499,7 @@ window.bzLS = BZ.LS;
         <button type="submit">Qo'shish</button>
       </form>
       <div class="cat-list" id="typeList"></div>
-      <p class="cat-hint">Hisob qo'shayotganda shu tiplardan tanlanadi. Hisobda ishlatilayotgan tipni o'chirib bo'lmaydi.</p>
+      <p class="cat-hint">Hisob qo'shayotganda shu tiplardan tanlanadi. Tayyor tiplar o'zgartirilmaydi va o'chirilmaydi. O'zingiz qo'shgan, ishlatilayotgan tipni ham o'chirib bo'lmaydi.</p>
     </div>
     <div id="accPaneCurs" hidden>
       <form class="cat-add" id="curForm">
@@ -4705,8 +4715,8 @@ window.bzLS = BZ.LS;
       <input id="afTypeNew" type="text" placeholder="Yangi tip nomi" maxlength="30" autocomplete="off">
       <button type="button" class="ok" id="afTypeOk">Qo'shish</button>
     </div>
-    <span class="fl">Valyuta</span>
-    <div class="fbox-wrap">
+    <span class="fl afpul">Valyuta</span>
+    <div class="fbox-wrap afpul">
       <div class="fbox multi" id="afCurBox"><span class="chips-in" id="afCurChips"></span><button type="button" class="fbox-plus" id="afCurPlus" aria-label="Valyuta qo'shish" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
       <div class="dd" id="afCurDD" hidden></div>
     </div>
@@ -4715,8 +4725,9 @@ window.bzLS = BZ.LS;
       <input id="afCurNewSym" type="text" placeholder="Belgi: ₸" maxlength="6" autocomplete="off" class="cur-sym">
       <button type="button" class="ok" id="afCurOk">Qo'shish</button>
     </div>
-    <span class="fl">Summa</span>
-    <div class="sums" id="afSums"></div>
+    <span class="fl afpul">Summa</span>
+    <div class="sums afpul" id="afSums"></div>
+    <div id="afMetal" hidden><label class="fl" for="afGram">Necha gramm</label><div class="sum-row"><span class="sum-code">Au</span><input id="afGram" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><span>g</span></div><div class="am-narx" id="afNarx"></div></div>
     <label class="fl" for="afNote">Izoh</label>
     <textarea id="afNote" rows="2" maxlength="200" placeholder="Ixtiyoriy, masalan: oylik maosh kartasi"></textarea>
     <div class="af-btns"><button type="button" id="afCancel">Bekor qilish</button><button type="submit" class="primary" id="afSave">Qo'shish</button></div>
@@ -5273,7 +5284,7 @@ $("fsForm").addEventListener("submit",e=>{
 $("fsDone").onclick=closeSheet;
 $("fsheet").addEventListener("click",e=>{ if(e.target.id==="fsheet") closeSheet(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
-const ACC_TYPES=[{v:"naqd",t:"Naqd"},{v:"karta",t:"Karta"},{v:"bank",t:"Bank hisobi"},{v:"hamyon",t:"E-hamyon"},{v:"jamgarma",t:"Jamg'arma"}];
+const ACC_TYPES=[{v:"naqd",t:"Naqd"},{v:"karta",t:"Karta"},{v:"bank",t:"Bank hisobi"},{v:"hamyon",t:"E-hamyon"},{v:"jamgarma",t:"Jamg'arma"},{v:"metal",t:"Qimmatli metal"}];
 const CURS=[{v:"UZS",s:"so'm"},{v:"USD",s:"$"},{v:"EUR",s:"€"},{v:"RUB",s:"₽"}];
 const curSym=c=>(CURS.find(x=>x.v===c)||CURS[0]).s;
 const typeName=v=>(ACC_TYPES.find(x=>x.v===v)||{t:v}).t;
@@ -5295,7 +5306,7 @@ function renderAccounts(){
   if(!accounts.length){ $("accList").innerHTML='<div class="empty">Hozircha hisob yo\'q. «Qo\'shish» tugmasini bosing.</div>'; return; }
   $("accList").innerHTML=accounts.map((a,i)=>{
     if(a.id===accDel) return `<div class="cr ask"><p>«${esc(a.name)}» o'chirilsinmi?</p><button class="sm" data-a="cancel">Yo'q</button><button class="sm danger" data-a="delok" data-id="${a.id}">O'chirish</button></div>`;
-    return `<div class="cr"><span class="cr-ic">${ACCI[a.type]||ACCI.karta}</span><span class="cr-item"><span class="it-n">${esc(a.name)}</span><span class="it-p">${a.curs.map(c=>money(a.bals[c]||0,c)).join(" · ")}</span><span class="it-meta">${esc(typeName(a.type))} · ${a.curs.join(", ")}${a.note?` · ${esc(a.note)}`:""}</span></span>
+    return `<div class="cr"><span class="cr-ic">${ACCI[a.type]||ACCI.karta}</span><span class="cr-item"><span class="it-n">${esc(a.name)}</span><span class="it-p">${a.curs.map(c=>money(a.bals[c]||0,c)).join(" · ")}</span><span class="it-meta">${esc(turYozuv(a))} · ${a.curs.join(", ")}${a.note?` · ${esc(a.note)}`:""}</span></span>
       <button class="cr-b" data-a="up" data-id="${a.id}" aria-label="Yuqoriga" ${i===0?"disabled":""}>${UP}</button>
       <button class="cr-b" data-a="edit" data-id="${a.id}" aria-label="Tahrirlash">${PEN}</button>
       <button class="cr-b x" data-a="del" data-id="${a.id}" aria-label="O'chirish">✕</button></div>`;
@@ -5393,10 +5404,11 @@ $("accForm").addEventListener("submit",e=>{
   const n=$("afName").value.trim();
   if(!n){ toast("Hisob nomini yozing"); $("afName").focus(); return; }
   if(!afType){ toast("Turini tanlang"); return; }
-  if(!afCurs.length){ toast("Kamida bitta valyuta tanlang"); return; }
+  if(!afCurs.length&&afType!=="metal"){ toast("Kamida bitta valyuta tanlang"); return; }
   collectVals();
   const bals={}; afCurs.forEach(c=>bals[c]=parseSum(afVals[c]||""));
   const data={name:n,type:afType,curs:[...afCurs],bals,note:$("afNote").value.trim()};
+  if(!metalYoz(data)) return;
   if(afEditId){ Object.assign(accounts.find(a=>a.id===afEditId),data); toast("Saqlandi"); }
   else { accounts.push({id:nextAcc++,...data}); toast("Hisob qo'shildi"); }
   closeAccSheet(); renderAccounts();
@@ -5510,7 +5522,7 @@ function renderWallet(){
   $("wCount").textContent=`${accounts.length} ta hisob`;
   $("wList").innerHTML=accounts.length?accounts.map((a,k)=>{ const c0=a.curs[0], rest=a.curs.slice(1), pc=sum?Math.round(vals[k]/sum*100):0, col=PAL[k%PAL.length];
     return `<div class="w-card" data-w="${a.id}" role="button" tabindex="0" aria-label="${esc(a.name)} hisobini ochish" style="--i:${k};--ac:${col}">
-      <span class="w-top"><span class="cr-ic">${ACCI[a.type]||ACCI.karta}</span><span class="w-nm"><span class="w-name">${esc(a.name)}</span><span class="w-type">${esc(typeName(a.type))}</span></span><button class="w-edit" data-we="${a.id}" aria-label="Tahrirlash">${PEN}</button></span>
+      <span class="w-top"><span class="cr-ic">${ACCI[a.type]||ACCI.karta}</span><span class="w-nm"><span class="w-name">${esc(a.name)}</span><span class="w-type">${esc(turYozuv(a))}</span></span><button class="w-edit" data-we="${a.id}" aria-label="Tahrirlash">${PEN}</button></span>
       <span class="w-bals">${(a.curs.length?a.curs:["UZS"]).map((c,j)=>`<span class="w-cb" style="--j:${j}"><em>${esc(c)}</em><b>${cuSpan(Math.round((a.bals[c]||0)*100)/100,c)}</b></span>`).join("")}</span>
       ${a.note?`<span class="w-note">${esc(a.note)}</span>`:""}
       <span class="w-share"><i style="--w:${pc}%"></i></span><span class="w-pc">${pc}% ulush</span>
@@ -5863,11 +5875,91 @@ setInterval(()=>cbuYangila(),15*60e3);
 addEventListener("online",()=>cbuYangila());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") cbuYangila(); });
 $("pfRates").addEventListener("click",()=>{ cbuKorsat(false); cbuYangila(); oltinYangila(); });
-$("navAccount").addEventListener("click",()=>cbuYangila());// --- + tugmasi: Chiqim / Kirim / Tranzit ---
+$("navAccount").addEventListener("click",()=>cbuYangila());// ---- Qimmatli metal hisobi: gramm yoziladi, qiymati quyma oltin narxidan o'zi hisoblanadi ----
+// Qiymat = bankka sotish (bank qaytarib oladigan) narxi. Bunday hisobdan kirim/chiqim qilinmaydi.
+const TIP_QULF=["naqd","karta","bank","hamyon","jamgarma","metal"]; // tayyor tiplar: tahrirlanmaydi, o'chirilmaydi
+ACCI.metal=svg('<path d="M8.5 8h7l2 4.5h-11zM4 14.5h6.5l2 4.5H2zM13.5 14.5H20l2 4.5H11.5"/>');
+// eski saqlangan ma'lumotda bu tip yo'q: qo'shib qo'yiladi
+function metalTip(){
+  if(!ACC_TYPES.some(t=>t.v==="metal")){ const id=Math.max(0,...ACC_TYPES.map(t=>t.id||0))+1; ACC_TYPES.push({id,v:"metal",t:"Qimmatli metal"}); if(nextT<=id) nextT=id+1; }
+}
+function pulli(){ return accounts.filter(a=>a.type!=="metal"); } // pul hisoblari
+const gr=g=>Number(g).toLocaleString("ru-RU",{maximumFractionDigits:3});
+function turYozuv(a){ return a.type==="metal"&&a.gram?`Oltin · ${gr(a.gram)} g`:typeName(a.type); }
+// g grammga mos quyma: undan katta bo'lmagan eng katta vazn (5 g dan kam bo'lsa eng kichigi)
+function metalNarx(g){
+  if(!oltin) try{ oltin=JSON.parse(bzLS.getItem("oltin")||"null"); }catch(_){}
+  const q=oltin&&oltin.q&&[...oltin.q].sort((x,y)=>x.g-y.g); if(!q||!q.length||!(g>0)) return null;
+  const b=q.filter(x=>x.g<=g).pop()||q[0];
+  return {olish:Math.round(g*b.olish/b.g), sotish:Math.round(g*b.sotish/b.g), sana:new Date(oltin.at).toLocaleDateString("ru-RU")};
+}
+function metalQoy(){ // narx yangilansa hisoblar qiymati ham yangilanadi
+  if(!loaded) return;
+  let ozgardi=false;
+  for(const a of accounts){ if(a.type!=="metal") continue; const n=metalNarx(a.gram); if(n&&a.bals.UZS!==n.olish){ a.bals.UZS=n.olish; ozgardi=true; } }
+  if(ozgardi){ renderAccounts(); scheduleSave(); }
+}
+const _oltinKorsat=oltinKorsat;
+oltinKorsat=function(){ _oltinKorsat(); metalForma(); metalQoy(); };
+
+// --- Hisob oynasi ---
+function metalForma(){
+  const m=afType==="metal";
+  $("accForm").classList.toggle("metal",m); $("afMetal").hidden=!m; if(!m) return;
+  const g=parseSum($("afGram").value), n=metalNarx(g);
+  $("afNarx").innerHTML=n?`<span class="am-l">Hozirgi qiymati (bankka sotish)</span><b>${money(n.olish,"UZS")}</b><small>Sotib olish narxi: ${money(n.sotish,"UZS")} · oltin quyma, ${n.sana}</small>`
+    :`<small>${g>0?"Narx hali olinmadi (internet kerak). Olingach o'zi hisoblanadi.":"Grammni yozing, narxi o'zi chiqadi."}</small>`;
+}
+const _renderSeg=renderSeg;
+renderSeg=function(){ _renderSeg(); metalForma(); if(afType==="metal") oltinYangila(); };
+const _openAccSheet=openAccSheet;
+openAccSheet=function(acc){ $("afGram").value=acc&&acc.gram?String(acc.gram):""; _openAccSheet(acc); };
+$("afGram").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,]/g,""); metalForma(); });
+function metalYoz(data){
+  const eski=afEditId?accounts.find(a=>a.id===afEditId):null;
+  if(data.type!=="metal"){ if(eski&&eski.gram) data.gram=undefined; return true; }
+  const g=parseSum($("afGram").value);
+  if(!(g>0)){ toast("Necha gramm ekanini yozing"); $("afGram").focus(); return false; }
+  if(eski&&eski.type!=="metal"&&((eski.hist||[]).length||txs.some(t=>t.acc===eski.id||t.from===eski.id||t.to===eski.id))){ toast("Bu hisobda yozuvlar bor. Metal uchun yangi hisob oching."); return false; }
+  const n=metalNarx(g);
+  data.gram=g; data.curs=["UZS"]; data.bals={UZS:n?n.olish:(eski&&eski.gram===g?eski.bals.UZS||0:0)};
+  return true;
+}
+
+// --- Hisob ichi: konvertatsiya o'rniga metal ma'lumoti ---
+const _renderAccIchi=renderAcc;
+renderAcc=function(resetSel){
+  _renderAccIchi(resetSel);
+  const a=curAcc, m=a.type==="metal";
+  $("viewAcc").classList.toggle("metal",m); $("adType").textContent=turYozuv(a);
+  $("adMetal").hidden=!m; if(!m) return;
+  const n=metalNarx(a.gram);
+  $("adMetal").innerHTML=n?`Qiymati bankka sotish narxida (${n.sana}). Sotib olish narxida: <b>${money(n.sotish,"UZS")}</b>`:"Oltin narxi hali olinmadi (internet kerak).";
+};
+
+// --- Tip bo'limi: tayyor tiplarda qalam va ✕ o'rniga qulf ---
+const _tipRender=typeL.render;
+typeL.render=function(){
+  _tipRender();
+  $("typeList").querySelectorAll('[data-s="edit"],[data-s="del"]').forEach(b=>{
+    const t=ACC_TYPES.find(x=>x.id===+b.dataset.id); if(!t||!TIP_QULF.includes(t.v)) return;
+    if(b.dataset.s==="edit") return b.remove();
+    const q=document.createElement("span"); q.className="cr-lock"; q.title="Tayyor tip"; q.innerHTML=svg('<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>'); b.replaceWith(q);
+  });
+};
+
+// ochilganda va narx eskirganda qiymatlar yangilanadi
+const metalBoshla=setInterval(()=>{ if(loaded){ clearInterval(metalBoshla); oltinYangila(); } },500);
+setInterval(()=>oltinYangila(),15*60e3);
+addEventListener("online",()=>oltinYangila());
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") oltinYangila(); });
+$("navAccount").addEventListener("click",()=>oltinYangila());
+
+// --- + tugmasi: Chiqim / Kirim / Tranzit ---
 const txs=[];
 let txKind="chiqim", txCur=null, txCat=null, txSel=[null,null,null,null];
 const todayISO=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-function accOpts(sel){ return accounts.map(a=>`<option value="${a.id}"${a.id===sel?" selected":""}>${esc(a.name)}</option>`).join(""); }
+function accOpts(sel){ return pulli().map(a=>`<option value="${a.id}"${a.id===sel?" selected":""}>${esc(a.name)}</option>`).join(""); }
 function txSrcAcc(){ return accounts.find(a=>a.id===+(txKind==="tranzit"?$("txFrom").value:$("txAcc").value)); }
 
 const LV_PH=["Kategoriya","2-bo'lim","3-bo'lim","4-bo'lim"];
@@ -6122,9 +6214,9 @@ function renderTx(){
   $("txAvail").textContent=acc&&txCur&&txKind!=="kirim"?`Hisobda: ${money(acc.bals[txCur]||0,txCur)}`:"";
 }
 function openTx(){
-  if(!accounts.length){ toast("Avval hisob qo'shing"); renderWallet(); show("wallet"); return; }
+  if(!pulli().length){ toast("Avval pul hisobi qo'shing"); renderWallet(); show("wallet"); return; }
   txKind="chiqim"; txCat=null; txCur=null; txSel=[null,null,null,null]; txLines=[]; lnMenu=lnDel=lnEdit=lnNote=null; $("txSearch").value=""; $("txRes").hidden=true;
-  $("txAcc").innerHTML=accOpts(accounts[0].id);
+  $("txAcc").innerHTML=accOpts(pulli()[0].id);
   $("txFrom").innerHTML='<option value=""></option>'+accOpts(-1); $("txFrom").value="";
   $("txTo").innerHTML='<option value=""></option>'+accOpts(-1); $("txTo").value="";
   $("txSum").value=""; $("txNote").value=""; $("txDate").value=todayISO();
@@ -6264,7 +6356,7 @@ let kpOpenAcc=null;
 function renderKpAccs(){
   const cur=+$("txAcc").value, a=accounts.find(x=>x.id===cur);
   $("kpAccBtn").innerHTML=(a?accCard(a,txCur):'<span class="ka-t"><b>Hisob tanlang</b></span>')+`<span class="ka-lbl">Hisob</span><span class="ka-chev">${CHEV_D}</span>`;
-  $("kpAccs").innerHTML=accounts.map(x=>{
+  $("kpAccs").innerHTML=pulli().map(x=>{
     const sel=x.id===cur, multi=x.curs.length>1, open=multi&&(kpOpenAcc===x.id);
     const row=`<button type="button" class="kp-acc" role="option" data-kacc="${x.id}" aria-selected="${sel}" ${multi?`aria-expanded="${open}"`:""}><span class="ka-ic">${ACCI[x.type]||ACCI.karta}</span><span class="ka-t"><b>${esc(x.name)}</b><small>${multi?`${x.curs.length} ta valyuta`:money(x.bals[x.curs[0]]||0,x.curs[0])}</small></span>${multi?`<span class="ka-more">${CHEV_D}</span>`:sel?'<span class="tick">✓</span>':""}</button>`;
     const subs=open?`<div class="kp-curs">${x.curs.map(c=>`<button type="button" class="kp-cur" data-kacc="${x.id}" data-kcur="${c}" aria-selected="${sel&&c===txCur}"><span class="kc-code">${esc(c)}</span><span class="kc-bal">${money(x.bals[c]||0,c)}</span>${sel&&c===txCur?'<span class="tick">✓</span>':""}</button>`).join("")}</div>`:"";
@@ -6434,7 +6526,7 @@ function paintTxAcc(){
 }
 function renderAccDD(){
   const cur=+$("txAcc").value;
-  $("txAccDD").innerHTML='<div class="add-h">Hisobni tanlang</div>'+accounts.map(x=>{
+  $("txAccDD").innerHTML='<div class="add-h">Hisobni tanlang</div>'+pulli().map(x=>{
     const sel=x.id===cur, multi=x.curs.length>1, open=multi&&accDDOpen===x.id;
     const head=`<button type="button" class="ad-opt" role="option" data-da="${x.id}" aria-selected="${sel}" ${multi?`aria-expanded="${open}"`:""}>
       <span class="ad-ic">${ACCI[x.type]||ACCI.karta}</span>
@@ -6653,7 +6745,7 @@ let jEdit=null, jLE=null, jLD=null;
 function nodeOfPath(path,kind){ let lvl=cats.filter(c=>kindOf(c)===kind), n=null; for(const nm of (path||"").split(" › ")){ n=lvl.find(x=>x.name===nm); if(!n) return null; lvl=kids(n); } return n; }
 function unitOfPath(path,kind){ const n=nodeOfPath(path,kind); if(n&&n.unit===NO_UNIT) return null; return (n&&lineUnit(n))||"dona"; }
 function jEditor(t){
-  const accOpts=sel=>accounts.map(a=>`<option value="${a.id}"${a.id===sel?" selected":""}>${esc(a.name)}</option>`).join("");
+  const accOpts=sel=>pulli().map(a=>`<option value="${a.id}"${a.id===sel?" selected":""}>${esc(a.name)}</option>`).join("");
   const head=`<div class="gte-it j-eh"><label class="gte-f"><span>Sana</span><input type="date" data-jf2="date" value="${t.date}"></label>${t.kind==="tranzit"
     ?`<label class="gte-f"><span>Summa (${esc(t.cur)})</span><input data-jf2="amt" inputmode="decimal" value="${t.amt}"></label><label class="gte-f"><span>Qaysi hisobdan</span><select data-jf2="from">${accOpts(t.from)}</select></label><label class="gte-f"><span>Qaysi hisobga</span><select data-jf2="to">${accOpts(t.to)}</select></label>`
     :`<label class="gte-f"><span>Hisob</span><select data-jf2="acc">${accOpts(t.acc)}</select></label>`}</div>`;
@@ -6739,7 +6831,7 @@ function hydrate(st){
   if(st.lists){ fill(lists.mine,st.lists.mine); fill(lists.shared,st.lists.shared); }
   const n=st.next||{};
   if(n.nextCat) nextCat=n.nextCat; if(n.nextFil) nextFil=n.nextFil; if(n.nextAcc) nextAcc=n.nextAcc;
-  if(n.nextT) nextT=n.nextT; if(n.nextRate) nextRate=n.nextRate; if(n.nextPl) nextPl=n.nextPl; if(n.nextId) nextId=n.nextId;
+  if(n.nextT) nextT=n.nextT; metalTip(); if(n.nextRate) nextRate=n.nextRate; if(n.nextPl) nextPl=n.nextPl; if(n.nextId) nextId=n.nextId;
   return true;
 }
 // Saqlash va sinxron (build shu qismni manbadagi Claude saqlash bloki o'rniga qo'yadi; ilova o'zgaruvchilari bilan bir joyda turadi)
@@ -7388,7 +7480,7 @@ function gtPaths(){ const out=[]; const go=(arr,pre)=>arr.forEach(n=>{ const p=p
 function gtItems(key){ const r=[]; gPool().forEach(t=>(t.lines||[]).forEach((l,li)=>{ const lp=l.path||l.name||""; if(lp===key||lp.startsWith(key+" › ")) r.push({t,l,li}); })); r.sort((a,b)=>b.t.date.localeCompare(a.t.date)||(b.t.ts||0)-(a.t.ts||0)); return r; }
 function gtEditor(key,nm,c){
   const items=gtItems(key), paths=gtPaths();
-  const accOpts=sel=>accounts.map(a=>`<option value="${a.id}"${a.id===sel?" selected":""}>${esc(a.name)}</option>`).join("");
+  const accOpts=sel=>pulli().map(a=>`<option value="${a.id}"${a.id===sel?" selected":""}>${esc(a.name)}</option>`).join("");
   const unitOpts=sel=>{ const u=[...new Set([...(sel?[sel]:[]),...UNITS])]; return `<option value="">—</option>`+u.map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join(""); };
   const pathOpts=sel=>[...new Set([sel,...paths])].map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("");
   return `<div class="gr2-ed gte" style="--c:${c}">
@@ -7497,7 +7589,7 @@ function renderGDet(){
 
           <label class="gte-f wide"><span>Narx / summa (${esc(t.cur)})</span><input data-f="sum" inputmode="decimal" value="${l.sum||""}"></label>
           <label class="gte-f"><span>Sana</span><input type="date" data-f="date" value="${t.date}"></label>
-          <label class="gte-f"><span>Hisob</span><select data-f="acc">${accounts.map(a=>`<option value="${a.id}"${a.id===t.acc?" selected":""}>${esc(a.name)}</option>`).join("")}</select></label>
+          <label class="gte-f"><span>Hisob</span><select data-f="acc">${pulli().map(a=>`<option value="${a.id}"${a.id===t.acc?" selected":""}>${esc(a.name)}</option>`).join("")}</select></label>
         </div><div class="gr2-ed-b"><button type="button" class="sm" data-ghno>Bekor</button><button type="button" class="sm ok" data-ghsave="${id}">Saqlash</button></div></div>`; }
       if(ghDel===id) return `<div class="gh-ed gh-ask"><p><b>${l.qty?`${fmtN(l.qty)} ${esc(l.unit)}`:esc(l.name)} · ${money(l.sum,t.cur)}</b> yozuvi o'chirilsinmi?<small>${esc(dayTitle(t.date).split(",")[0])} · ${esc(accName(t.acc))}. Hisob balansi qaytariladi.</small></p><div class="gr2-ed-b"><button type="button" class="sm" data-ghno>Yo'q</button><button type="button" class="sm danger" data-ghyes="${id}">O'chirish</button></div></div>`;
       return `<div class="gh-row" style="--d:${k*40}ms">
@@ -7950,7 +8042,7 @@ renderJournal(); show("journal");
       scLive=true; $("scView").classList.remove("nolive"); $("scMsg").innerHTML=""; $("scHint").textContent="Chekni ramkaga to'liq joylang"; $("scFlipL").textContent="Aylantirish";
     }catch(e){ scNoLive(e&&e.name==="NotAllowedError"?"Jonli kamera bu ilovada ruxsat etilmagan.<br>Rasmga olish tugmasi telefon kamerasini ochadi.":"Kamerani ochib bo'lmadi.<br>Rasmga olish tugmasini bosing yoki galereyadan tanlang."); }
   }
-  function openScanner(){ if(!accounts.length){ toast("Avval hisob qo'shing"); renderWallet(); show("wallet"); return; } const v=$("scView"); v.classList.remove("out"); v.hidden=false; scStart(); }
+  function openScanner(){ if(!pulli().length){ toast("Avval pul hisobi qo'shing"); renderWallet(); show("wallet"); return; } const v=$("scView"); v.classList.remove("out"); v.hidden=false; scStart(); }
   function closeScanner(){ const v=$("scView"); if(v.hidden) return; scStop(); v.classList.add("out"); setTimeout(()=>{ v.hidden=true; v.classList.remove("out"); },matchMedia("(prefers-reduced-motion: reduce)").matches?0:220); }
   $("scClose").onclick=closeScanner;
   ["scCamIn","scGalIn"].forEach(id=>$(id).addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(f){ closeScanner(); startScan(f); } }));
@@ -8050,7 +8142,7 @@ renderJournal(); show("journal");
   }
 
   async function startScan(file){
-    if(!accounts.length){ toast("Avval hisob qo'shing"); renderWallet(); show("wallet"); return; }
+    if(!pulli().length){ toast("Avval pul hisobi qo'shing"); renderWallet(); show("wallet"); return; }
     sheet(true); lastBlob=null; if(lastUrl) URL.revokeObjectURL(lastUrl); lastUrl=URL.createObjectURL(file);
     loading(lastUrl,"Rasm tayyorlanmoqda…");
     const qp=detectQR(file).catch(()=>null);
@@ -8090,7 +8182,7 @@ Faqat JSON qaytar: {"store":string|null,"date":string|null,"total":number|null,"
     if($("rcSheet").hidden) return;
     if(!r||r.error||!Array.isArray(r.items)||!r.items.length){ if(lastQR&&lastQR.soliq){ failQR(lastQR); return; } fail((r&&r.error)||"Chekda mahsulot topilmadi. Rasm aniq va to'liq tushganini tekshiring."); return; }
     const L=new Set(leaves.map(l=>l.path)), F=new Set(folders);
-    const acc=accounts[0];
+    const acc=pulli()[0];
     const st0=(r.store||"").toString().trim().slice(0,60), stN=norm(st0);
     const plM=stN&&(places.find(p=>norm(p.name)===stN)||places.find(p=>norm(p.name).length>2&&(stN.includes(norm(p.name))||norm(p.name).includes(stN))));
     rc={ store:plM?plM.name:st0, date:lastQR&&lastQR.date?lastQR.date:(/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:todayISO()), qr:lastQR&&lastQR.soliq?lastQR:null, total:Number(r.total)||null, acc:acc.id,
@@ -8124,7 +8216,7 @@ Faqat JSON qaytar: {"store":string|null,"date":string|null,"total":number|null,"
   function review(){
     closePops(); setTimeout(()=>{ const b=$("rcBody"); if(rc&&rc.qr&&b&&!b.querySelector(".qr-mini")){ const d=document.createElement("div"); d.className="qr-mini"; d.innerHTML=`<span>▦ ${qrLine(rc.qr)}</span>${rc.qr.url?`<a href="${esc(rc.qr.url)}" target="_blank" rel="noopener">soliq.uz ↗</a>`:""}`; b.insertBefore(d,b.firstChild); } },0);
     $("rcTitle").textContent=`Chekdan ${rc.items.length} ta mahsulot`;
-    const acc=accounts.find(a=>a.id===rc.acc)||accounts[0];
+    const acc=accounts.find(a=>a.id===rc.acc)||pulli()[0];
     $("rcBody").innerHTML=`<div class="rc-meta2">
       <div class="tm tm-acc" id="rcStoreWrap"><button type="button" class="tm-btn" id="rcStoreBtn" aria-haspopup="listbox" aria-expanded="false"><span class="tm-ic">${SVG_PIN}</span><span class="tm-b"><span class="tm-l">Do'kon · manzil</span><span class="tm-v${rc.store?"":" rc-ph"}">${rc.store?esc(rc.store):"Manzilni tanlang"}${rc.store&&!places.some(p=>p.name===rc.store)?' <em class="rc-newb">yangi</em>':""}</span></span><span class="tm-chev">${SVG_CHV}</span></button></div>
       <div class="rc-two">
@@ -8157,7 +8249,7 @@ Faqat JSON qaytar: {"store":string|null,"date":string|null,"total":number|null,"
   function openAccDD(){
     const was=$("rcAccDD")&&!$("rcAccDD").hidden; closePops(); if(was) return;
     const dd=pop("rcAccDD","acc-dd rc-pop");
-    dd.innerHTML='<div class="add-h">Hisobni tanlang</div>'+accounts.map(x=>{ const sel=x.id===rc.acc, c=x.curs.includes("UZS")?"UZS":x.curs[0];
+    dd.innerHTML='<div class="add-h">Hisobni tanlang</div>'+pulli().map(x=>{ const sel=x.id===rc.acc, c=x.curs.includes("UZS")?"UZS":x.curs[0];
       return `<button type="button" class="ad-opt" data-ra="${x.id}" aria-selected="${sel}"><span class="ad-ic">${ACCI[x.type]||ACCI.karta}</span><span class="ad-t"><b>${esc(x.name)}</b><small>${esc(typeName(x.type))}</small></span><span class="add-bal">${c?money(x.bals[c]||0,c):""}</span><span class="ad-radio${sel?" on":""}"></span></button>`; }).join("");
     dd.hidden=false; $("rcAccBtn").setAttribute("aria-expanded","true"); placeAbove(dd,$("rcAccWrap"),false);
     dd.onclick=e=>{ e.stopPropagation(); const b=e.target.closest("[data-ra]"); if(!b) return; rc.acc=+b.dataset.ra; closePops(); review(); };
@@ -8242,7 +8334,7 @@ Faqat JSON qaytar: {"store":string|null,"date":string|null,"total":number|null,"
     if(!sel.length){ rcErr("Hech narsa tanlanmagan — kamida bitta mahsulotni belgilang"); return; }
     const noCat=sel.find(i=>!i.sel); if(noCat){ bad(noCat,`«${noCat.raw}» uchun kategoriya tanlang`); return; }
     const noSum=sel.find(i=>!i.sum); if(noSum){ bad(noSum,`«${noSum.raw}» summasini yozing yoki belgisini olib tashlang`,"[data-rs]"); return; }
-    const acc=accounts.find(a=>a.id===rc.acc)||accounts[0];
+    const acc=accounts.find(a=>a.id===rc.acc)||pulli()[0];
     const cur=acc.curs.includes("UZS")?"UZS":acc.curs[0];
     if(!cur){ rcErr("Tanlangan hisobda valyuta yo'q"); return; }
     const r2=n=>Math.round(n*100)/100;
@@ -8520,7 +8612,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
   function openDD(side){ if(openSide===side){ closeDD(); return; } openSide=side; const dd=wrap.querySelector(".trx-dd");
     const other=+sel(side==="from"?"to":"from").value, curId=+sel(side).value;
     dd.dataset.side=side;
-    dd.innerHTML=`<div class="trx-dd-h">${side==="from"?"Qaysi hisobdan?":"Qaysi hisobga?"}</div>`+(accounts.filter(a=>a.id!==other).map((a,i)=>`<button type="button" class="trx-opt ${a.id===curId?"on":""}" data-acc="${a.id}" style="--i:${i}"><span class="trx-ic">${icon(a)}</span><span class="trx-t"><b>${esc(a.name)}</b><small>${bal(a)}</small></span><span class="trx-rad"></span></button>`).join("")||'<div class="dd-empty">Boshqa hisob yo\'q</div>');
+    dd.innerHTML=`<div class="trx-dd-h">${side==="from"?"Qaysi hisobdan?":"Qaysi hisobga?"}</div>`+(pulli().filter(a=>a.id!==other).map((a,i)=>`<button type="button" class="trx-opt ${a.id===curId?"on":""}" data-acc="${a.id}" style="--i:${i}"><span class="trx-ic">${icon(a)}</span><span class="trx-t"><b>${esc(a.name)}</b><small>${bal(a)}</small></span><span class="trx-rad"></span></button>`).join("")||'<div class="dd-empty">Boshqa hisob yo\'q</div>');
     dd.hidden=false; dd.classList.remove("in"); void dd.offsetWidth; dd.classList.add("in"); paint(); }
   wrap.addEventListener("click",e=>{
     const o=e.target.closest("[data-acc].trx-opt"); if(o){ const s=sel(openSide); s.value=o.dataset.acc; s.dispatchEvent(new Event("change",{bubbles:true})); const side=openSide; closeDD();
@@ -8761,7 +8853,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-4d7789", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-7b9174", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
