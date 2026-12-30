@@ -8586,7 +8586,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-2c6816", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-7233f9", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -8869,6 +8869,18 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     if (a && a.matches && a.matches("input,textarea") && ((seen($("tkb")) || seen($("kpad"))))) { a.blur(); return true; }
     if (seen($("fsheet"))) { $("fsDone").click(); return true; }
     for (const id of ["scClose", "rcX", "afCancel", "txCancel", "pdX", "pdCancel", "cvClose"]) if (seen($(id))) { $(id).click(); return true; }
+    // sahifa ichidagi qadamlar: har bosishda bittadan yopiladi
+    if ((curView === "graph" || curView === "gdet") && (gtEdit || gtDel)) { gtEdit = gtDel = null; gtRerender(); return true; }
+    if (curView === "journal" && (jLE || jLD || jEdit || jDel || jOpen)) {
+      if (jLE || jLD) jLE = jLD = null; else if (jEdit) jEdit = null; else jOpen = jDel = null;
+      renderJournal(); return true;
+    }
+    if (curView === "budget") {
+      if (bEdit || bQuick || bAskDel || bChoice) { bEdit = bQuick = bAskDel = bChoice = null; renderBudget(); return true; }
+      if (bAddOpen) { if (bpPath.length) { bpPath.pop(); renderBudget(); } else document.querySelector("#bAdd [data-baddx]").click(); return true; }
+      if (seen(document.querySelector(".bm-box"))) { document.querySelector(".bm-btn").click(); return true; }
+      if (bPath.length) { bPath.pop(); bAnim = true; renderBudget(); return true; }
+    }
     for (const id of ["gdBack", "designBack", "adBack", "ratesBack", "unitsBack", "placesBack", "accBack", "filtersBack", "catBack", "catsBack"]) if (seen($(id))) { $(id).click(); return true; }
     if (curView !== "journal") { show("journal"); return true; }
     return false;
