@@ -4949,7 +4949,7 @@ document.addEventListener("click",e=>{ const x=e.target.closest(".img-slot .is-x
     const sc=document.createElement("script"); sc.src="ikonkalar.js";
     sc.onload=()=>{ holat=2;
       bol.innerHTML=window.__IK.map(([nom],i)=>`<button type="button" data-ikb="${i}">${nom}</button>`).join("");
-      ich.innerHTML=window.__IK.map(([nom,l],i)=>`<section data-iks="${i}"><small>${nom}</small><div class="ik-tor">${l.map(d=>`<button type="button" class="ik-e"><img loading="lazy" decoding="async" alt="" src="data:image/${d.startsWith("/9j/")?"jpeg":"webp"};base64,${d}"></button>`).join("")}</div></section>`).join("");
+      ich.innerHTML=window.__IK.map(([nom,l],i)=>`<section data-iks="${i}"><small>${nom}</small><div class="ik-tor">${l.map(d=>`<button type="button" class="ik-e"><img loading="lazy" decoding="async" alt="" src="data:image/${d.startsWith("/9j/")?"jpeg":d.startsWith("iVBOR")?"png":"webp"};base64,${d}"></button>`).join("")}</div></section>`).join("");
     };
     sc.onerror=()=>{ holat=0; sc.remove(); ich.innerHTML="<p>Ikonkalar yuklanmadi. Internetni tekshirib, qayta oching.</p>"; };
     document.head.appendChild(sc);
@@ -8487,7 +8487,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-81ff39", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-9b2bb0", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;

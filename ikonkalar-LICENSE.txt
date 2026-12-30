@@ -8,6 +8,8 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
 
 ----
+Emoji: Google Noto Color Emoji (c) Google - Apache License 2.0, https://github.com/googlefonts/noto-emoji ; images via emoji-datasource (MIT).
+----
 Photos: Wikimedia Commons (modified: cropped, resized, background removed, colours muted, shadow added).
 Modified versions of CC BY-SA photos are shared under the same licence.
 - Vegetable-Carrot-Bundle-wStalks.jpg | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Vegetable-Carrot-Bundle-wStalks.jpg
