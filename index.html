@@ -3958,6 +3958,12 @@ body.bz-lock{overflow:hidden}
 #ikOyna .ik-e{height:56px;padding:0;display:grid;place-items:center}
 #ikOyna .ik-e img{width:44px;height:44px;display:block}
 #ikOyna .ik-e img[src^="data:image/jpeg"]{width:52px;height:52px;border-radius:10px}
+/* Rasm va ikonka chetidagi bezak: rangli halqa, ichki oq chiziq va yumshoq nur */
+html body .ic-img.ic-img.ic-img,html body .img-slot.has,html body .pd-img.has,html body #ikOyna .ik-e{
+  border:2px solid transparent!important;
+  background:linear-gradient(var(--chip),var(--chip)) padding-box,conic-gradient(from 210deg,var(--accent),#6ea8e8,#b38cf0,#e3c15a,var(--accent)) border-box!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 9px color-mix(in srgb,var(--accent) 28%,transparent),0 3px 7px rgba(0,0,0,.35)}
+.ic-img img:not([src^="data:image/jpeg"]),.img-slot.has img:not([src^="data:image/jpeg"]),.pd-img.has img:not([src^="data:image/jpeg"]){padding:3px;box-sizing:border-box;object-fit:contain}
 #ikOyna .ik-bol{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none}
 #ikOyna .ik-bol button{flex:none;padding:6px 11px;font-size:12.5px;white-space:nowrap}
 #ikOyna section{content-visibility:auto;contain-intrinsic-size:auto 300px}
@@ -8487,7 +8493,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-9b2bb0", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-70e409", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
