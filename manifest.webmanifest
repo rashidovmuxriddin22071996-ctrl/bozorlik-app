@@ -1,0 +1,38 @@
+{
+ "id": "./",
+ "name": "Bozorlik ro'yxati",
+ "short_name": "Bozorlik",
+ "description": "Xarajat, byudjet va bozorlik ro'yxati",
+ "lang": "uz",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#121614",
+ "theme_color": "#121614",
+ "categories": [
+  "finance",
+  "shopping"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
