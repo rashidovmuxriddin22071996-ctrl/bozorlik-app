@@ -5867,8 +5867,8 @@ function renderLines(){
     if(i===lnDel) return `<div class="tl ask-l"><p>«${esc(l.name)}» o'chirilsinmi?</p><button type="button" class="sm" data-lno>Yo'q</button><button type="button" class="sm danger" data-lyes="${i}">O'chirish</button></div>`;
     if(i===lnEdit) return `<div class="tl edit-l"><span class="el-name">${esc(l.name)}<small>Tahrirlash</small></span>
       <div class="el-row">
-        ${l.nq?"":`<label class="el-f"><span>Miqdor</span><span class="tl-in"><input id="lnEditQty" inputmode="decimal" placeholder="0" value="${esc(l.qty)}"><select id="lnEditUnit" aria-label="O'lchov birligi">${UNITS.map(u=>`<option${u===l.unit?" selected":""}>${u}</option>`).join("")}</select></span></label>`}
-        <label class="el-f"><span>Summa</span><span class="tl-in"><input id="lnEditSum" inputmode="decimal" placeholder="0" value="${l.sum!=null&&l.sum!==""&&l.sum!==0?esc(String(l.sum)):""}"><em>${sym}</em></span></label>
+        ${l.nq?"":`<label class="el-f"><span>Miqdor</span><span class="tl-in"><input id="lnEditQty" inputmode="none" placeholder="0" value="${esc(l.qty)}"><select id="lnEditUnit" aria-label="O'lchov birligi">${UNITS.map(u=>`<option${u===l.unit?" selected":""}>${u}</option>`).join("")}</select></span></label>`}
+        <label class="el-f"><span>Summa</span><span class="tl-in"><input id="lnEditSum" inputmode="none" placeholder="0" value="${l.sum!=null&&l.sum!==""&&l.sum!==0?esc(String(l.sum)):""}"><em>${sym}</em></span></label>
       </div>
       <div class="el-btns"><button type="button" class="sm" data-lno>Bekor</button><button type="button" class="sm ok" data-lsave="${i}">Saqlash</button></div></div>`;
     return `<div class="tl">
@@ -5876,7 +5876,7 @@ function renderLines(){
     ${l.nq?"":`<span class="tl-in q"><input data-lq="${i}" inputmode="none" placeholder="0" value="${esc(l.qty)}" aria-label="${esc(l.name)} miqdori"><em>${esc(l.unit)}</em></span>`}
     <span class="tl-in m${l.nq?" wide":""}"><input data-lp="${i}" inputmode="none" placeholder="Summa" value="${l.sum!=null&&l.sum!==""&&l.sum!==0?esc(String(l.sum)):""}" aria-label="${esc(l.name)} summasi"><em>${sym}</em></span>
     <span class="tl-menu-w"><button type="button" class="tl-x tl-m" data-lm="${i}" aria-label="Amallar" aria-expanded="${lnMenu===i}">${MENU3}</button>${lnMenu===i?`<span class="tl-pop"><button type="button" data-le="${i}">${PEN}Tahrirlash</button><button type="button" data-lc="${i}">${CMT}${l.note?"Izohni o'zgartirish":"Izoh qo'shish"}</button><button type="button" class="del" data-ld="${i}">${svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>')}O'chirish</button></span>`:""}</span>
-    ${lnNote===i?`<span class="tl-note-in"><input data-ln="${i}" maxlength="120" placeholder="Izoh, masalan: yangi uzilgan" value="${esc(l.note||"")}" aria-label="${esc(l.name)} izohi"><button type="button" class="sm ok" data-lnok>OK</button></span>`:l.note?`<button type="button" class="tl-note" data-lc="${i}">${CMT}<span>${esc(l.note)}</span></button>`:""}
+    ${lnNote===i?`<span class="tl-note-in"><input data-ln="${i}" inputmode="none" maxlength="120" placeholder="Izoh, masalan: yangi uzilgan" value="${esc(l.note||"")}" aria-label="${esc(l.name)} izohi"><button type="button" class="sm ok" data-lnok>OK</button></span>`:l.note?`<button type="button" class="tl-note" data-lc="${i}">${CMT}<span>${esc(l.note)}</span></button>`:""}
   </div>`;
   }).join("");
   const en=$("lnEditQty")||$("lnEditSum"); if(en){ en.focus(); en.select(); }
@@ -5895,7 +5895,7 @@ $("txForm").addEventListener("click",e=>{ if(!e.target.closest(".fbox-wrap")){ $
 $("txLines").addEventListener("input",e=>{
   const el=e.target;
   if(el.dataset.ln!=null){ txLines[+el.dataset.ln].note=el.value; return; }
-  if(el.id==="lnEditQty"||el.id==="lnEditSum"){ el.value=el.value.replace(/[^\d.,\s]/g,""); return; }
+  if(el.id==="lnEditQty"||el.id==="lnEditSum"){ el.value=el.value.replace(/[^\d.,\s+\-]/g,""); return; }
   if(el.dataset.lq==null&&el.dataset.lp==null) return;
   el.value=el.value.replace(/[^\d.,\s+\-]/g,"").replace(/^[+\-]+/,"").replace(/([+\-])[+\-]+/g,"$1");
   const i=+(el.dataset.lq??el.dataset.lp), l=txLines[i];
@@ -6067,13 +6067,13 @@ function fitAboveKp(el){
   else if(r.top<shTop+12) d=r.top-(shTop+12);
   if(d) sh.scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
-$("txLines").addEventListener("focusin",e=>{ if(e.target.matches("[data-lq],[data-lp]")){ const st=$("kpSaveT"); if(st) st.textContent="Saqlash"; const dk=kp.querySelector('[data-k="done"]'); if(dk) dk.textContent=e.target.dataset.lq!=null?"Keyingi →":"✓"; kpShow(true); requestAnimationFrame(()=>requestAnimationFrame(()=>fitAboveKp(e.target))); } });
-$("txLines").addEventListener("focusout",e=>{ setTimeout(()=>{ const a=document.activeElement; if(!a||!a.matches||!a.matches("[data-lq],[data-lp]")) kpShow(false); },0); });
+$("txLines").addEventListener("focusin",e=>{ if(e.target.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum")){ const st=$("kpSaveT"); if(st) st.textContent="Saqlash"; const dk=kp.querySelector('[data-k="done"]'); if(dk) dk.textContent=e.target.dataset.lq!=null||e.target.id==="lnEditQty"?"Keyingi →":"✓"; kpShow(true); requestAnimationFrame(()=>requestAnimationFrame(()=>fitAboveKp(e.target))); } });
+$("txLines").addEventListener("focusout",e=>{ setTimeout(()=>{ const a=document.activeElement; if(!a||!a.matches||!a.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum,#lnEditUnit")) kpShow(false); },0); });
 kp.addEventListener("pointerdown",e=>e.preventDefault());
 function fire(el){ el.dispatchEvent(new Event("input",{bubbles:true})); }
 function kpCalc(str){ const t=String(str).replace(/\s/g,"").replace(/,/g,".").replace(/[+\-]$/,""); if(!/^-?[\d.]+([+\-][\d.]+)*$/.test(t)) return parseSum(t)||0; let sum=0; (t.match(/[+\-]?[\d.]+/g)||[]).forEach(x=>sum+=parseFloat(x)||0); return Math.round(sum*100)/100; }
 function kpEval(el){ if(el&&/\d[+\-]/.test(el.value)){ const r=kpCalc(el.value); el.value=r>0?String(r):""; el.dispatchEvent(new Event("input",{bubbles:true})); } }
-document.addEventListener("focusout",e=>{ if(e.target.matches&&e.target.matches("[data-lq],[data-lp],#txSum")) kpEval(e.target); },true);
+document.addEventListener("focusout",e=>{ if(e.target.matches&&e.target.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum,#txSum")) kpEval(e.target); },true);
 $("txSum").addEventListener("focusin",()=>{ const st=$("kpSaveT"); if(st) st.textContent="O'tkazish"; const dk=kp.querySelector('[data-k="done"]'); if(dk) dk.textContent="✓"; kpShow(true); });
 $("txSum").addEventListener("focusout",()=>{ setTimeout(()=>{ const a=document.activeElement; if(!a||!a.matches||!a.matches("[data-lq],[data-lp],#txSum")) kpShow(false); },0); });
 function splitTxs(){ let n=0; const out=[]; txs.forEach(t=>{ if(t.kind!=="tranzit"&&(t.lines||[]).length>1){ t.lines.forEach((l,i)=>{ out.push({...t,id:t.id<1e12?t.id*100+i:(i?nextT++:t.id),ts:(t.ts||t.id)+i,amt:Math.round((l.sum||0)*100)/100,lines:[l]}); }); n++; } else out.push(t); });
@@ -6090,14 +6090,20 @@ function txVert(el,dir){ const R=txFieldRows(); let ri=-1, ci=0; R.forEach((row,
 function moveTo(el,atEnd){ if(!el) return false; el.focus(); const n=atEnd?el.value.length:0; try{ el.setSelectionRange(n,n); }catch(_){} return true; }
 kp.addEventListener("click",e=>{
   const b=e.target.closest("[data-k]"); if(!b) return;
-  const el=document.activeElement; if(!el||!el.matches("[data-lq],[data-lp],#txSum")) return;
+  const el=document.activeElement; if(!el||!el.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum,#txSum")) return;
+  const tahrir=el.id==="lnEditQty"||el.id==="lnEditSum";
+  if(tahrir){ const k1=b.dataset.k, q=$("lnEditQty"), s=$("lnEditSum");
+    if(k1==="edit"||k1==="del"||k1==="note") return;
+    if(k1==="done"&&el===q){ kpEval(el); moveTo(s,true); return; }
+    if(k1==="done"||k1==="save"){ kpEval(el); $("txLines").querySelector("[data-lsave]").click(); return; }
+    if(k1==="up"||k1==="down"){ const n=k1==="up"?q:s; if(n&&n!==el){ kpEval(el); moveTo(n,true); } return; } }
   if(el.id==="txSum"){ const k0=b.dataset.k;
     if(k0==="edit"||k0==="del"||k0==="note"||k0==="left"||k0==="right"||k0==="up") return;
     if(k0==="down"){ kpEval(el); $("txNote").focus(); return; }
     if(k0==="done"){ kpEval(el); $("txNote").focus(); return; } }
   if(!/^(\d+|\.|\+|-|bs|clr|left|right|date)$/.test(b.dataset.k)) kpEval(el);
   const k=b.dataset.k, v=el.value; let a=el.selectionStart??v.length, z=el.selectionEnd??v.length;
-  const all=lineInputs(), idx=all.indexOf(el), col=el.dataset.lq!=null?0:1;
+  const all=tahrir?[$("lnEditQty"),$("lnEditSum")].filter(Boolean):lineInputs(), idx=all.indexOf(el), col=el.dataset.lq!=null?0:1;
   const put=(nv,c)=>{ el.value=nv; try{ el.setSelectionRange(c,c); }catch(_){} fire(el); };
   if(/^\d+$/.test(k)) put(v.slice(0,a)+k+v.slice(z),a+k.length);
   else if(k==="."){ const seg=v.slice(0,a).split(/[+\-]/).pop(); if(!seg.includes(".")) put(v.slice(0,a)+"."+v.slice(z),a+1); }
@@ -6117,7 +6123,7 @@ kp.addEventListener("click",e=>{
     if(el.dataset.lq!=null){ const s2=$("txLines").querySelector(`[data-lp="${el.dataset.lq}"]`); if(s2){ moveTo(s2,true); return; } }
     const filled=el.dataset.lp!=null&&parseSum(el.value)>0;
     el.blur(); kpShow(false);
-    if(filled) focusSearch();
+    focusSearch();
   }
 });
 const _closeTx=closeTx; closeTx=function(){ kpShow(false); _closeTx(); };
@@ -8172,7 +8178,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
   window.__tkHide=hide;
   const OUT_SEL="#pdName,#pdPrice,#itemName,#catName,#itemEditInput,#catEditInput,#unNew,#plName";
   const isOut=el=>el&&el.matches&&el.matches(OUT_SEL);
-  const isT=el=>el&&(el.id==="txSearch"||el.id==="txNote"||isOut(el));
+  const isT=el=>el&&(el.id==="txSearch"||el.id==="txNote"||(el.matches&&el.matches("[data-ln]"))||isOut(el));
   document.addEventListener("focusin",e=>{ if(isT(e.target)) show(e.target); else if(!tk.hidden&&!e.target.closest("#tkb")) hide(); });
   document.addEventListener("focusout",e=>{ if(isT(e.target)){ hideT=setTimeout(()=>{ if(!isT(document.activeElement)) hide(); },60); } });
   tk.addEventListener("pointerdown",e=>{ e.preventDefault(); const b=e.target.closest(".tk-k"); if(!b) return; b.classList.add("down"); setTimeout(()=>b.classList.remove("down"),130);
@@ -8281,7 +8287,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
   sv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span>';
   const svLbl=()=>{ const f=document.getElementById("txForm"); sv.querySelector("span").textContent=f&&f.dataset.kind==="tranzit"?"O'tkazish":"Saqlash"; };
   svLbl(); new MutationObserver(svLbl).observe(document.getElementById("txForm"),{attributes:true,attributeFilter:["data-kind"]});
-  sv.addEventListener("click",()=>{ const el=document.activeElement;
+  sv.addEventListener("click",()=>{ const el=document.activeElement; const qs=document.querySelector("#txLines [data-lsave]"); if(qs){ qs.click(); return; }
     try{ if(el&&el.matches&&el.matches("[data-lq],[data-lp],#txSum")&&typeof kpEval==="function") kpEval(el); }catch(_){}
     try{ if(typeof syncLines==="function") syncLines(); }catch(_){}
     sv.classList.remove("hit"); void sv.offsetWidth; sv.classList.add("hit");
@@ -8296,7 +8302,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
   up.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5l6-6 6 6"/></svg>';
   sh.appendChild(up);
   let lastF=null;
-  document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.closest&&t.closest("#txForm")&&t.matches("#txSearch,#txNote,#txSum,[data-lp],[data-lq]")) lastF=t; });
+  document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.closest&&t.closest("#txForm")&&t.matches("#txSearch,#txNote,#txSum,[data-lp],[data-lq],#lnEditQty,#lnEditSum,[data-ln]")) lastF=t; });
   ["pointerdown","mousedown"].forEach(ev=>up.addEventListener(ev,e=>e.preventDefault()));
   up.addEventListener("click",()=>{ let t=lastF&&document.contains(lastF)&&lastF.offsetParent?lastF:null;
     if(!t) t=document.getElementById(sh.querySelector('#txForm[data-kind="tranzit"]')?"txSum":"txSearch");
@@ -8624,7 +8630,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-b87530", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-aa25fc", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -8905,7 +8911,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     if (seen($("txCurDD"))) { $("txCurBtn").click(); return true; }
     if ($("ymPop")) { ymClose(); return true; }
     const a = document.activeElement;
-    if (a && a.matches && a.matches("input,textarea") && ((seen($("tkb")) || seen($("kpad"))))) { a.blur(); return true; }
+    if (a && a.matches && a.matches("input,textarea") && ((seen($("tkb")) || seen($("kpad"))))) { if (window.__kbTush) window.__kbTush(); a.blur(); return true; }
     if (seen($("fsheet"))) { $("fsDone").click(); return true; }
     for (const id of ["scClose", "rcX", "afCancel", "txCancel", "pdX", "pdCancel", "cvClose"]) if (seen($(id))) { $(id).click(); return true; }
     // sahifa ichidagi qadamlar: har bosishda bittadan yopiladi
@@ -8953,6 +8959,77 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
   }
   boot();
+})();
+
+</script>
+<script>
+// ===== Yozuv oynasida klaviatura yo'qolmaydi: uni faqat ⌄ (yoki telefonning «Orqaga» tugmasi) tushiradi =====
+(() => {
+  const sh = $("txSheet"); if (!sh) return;
+  const FIELDS = "#txSearch,#txNote,#txSum,[data-lp],[data-lq],#lnEditQty,#lnEditSum,[data-ln]";
+  let want = false, last = null, t = null;
+  const open = () => !sh.hidden && sh.classList.contains("in");
+  const shown = el => !!el && el.getClientRects().length > 0;
+  const isField = el => !!(el && el.matches && el.matches(FIELDS) && sh.contains(el));
+  const drop = () => { want = false; };
+  window.__kbTush = drop;
+
+  function remember(el) {
+    const d = el.dataset;
+    last = el.id ? { q: "#" + el.id } : d.lp != null ? { q: `[data-lp="${d.lp}"]`, row: d.lp } : d.lq != null ? { q: `[data-lq="${d.lq}"]`, row: d.lq } : { q: "[data-ln]", row: d.ln };
+    if (el.id === "lnEditQty" || el.id === "lnEditSum") last.row = lnEdit;
+  }
+  function target() {
+    const q = s => sh.querySelector(s), edit = q("#lnEditQty") || q("#lnEditSum"), note = q("[data-ln]");
+    const mine = last && q(last.q);
+    if (edit) return mine && /^#lnEdit/.test(last.q) ? mine : edit;
+    if (note) return note;
+    if (shown(mine)) return mine;
+    const row = last && last.row != null ? q(`[data-lp="${last.row}"]`) : null;
+    if (shown(row)) return row;
+    return shown(q("#txSearch")) ? q("#txSearch") : q("#txSum");
+  }
+  function ensure() {
+    if (!open()) { want = false; last = null; return; }
+    if (!want) return;
+    const a = document.activeElement;
+    if (a && a.matches && a.matches("input,textarea,select")) return;
+    if (shown($("modal")) || shown($("bzOv"))) return;
+    const el = target(); if (!shown(el)) return;
+    el.focus({ preventScroll: true });
+    try { const n = el.value.length; el.setSelectionRange(n, n); } catch (_) { }
+  }
+  const later = () => { clearTimeout(t); t = setTimeout(ensure, 0); };
+
+  document.addEventListener("focusin", e => { if (isField(e.target) && open()) { want = true; remember(e.target); } });
+
+  // ataylab tushirish
+  document.addEventListener("click", e => {
+    const b = e.target.closest ? e.target : null; if (!b) return;
+    if (b.closest('#kpad [data-k="ok"],#txOk,#kbAccOk')) drop();
+    else if (b.closest('#tkb [data-a="ok"]')) {
+      const a = document.activeElement, box = $("txRes");
+      const adds = a && a.id === "txSearch" && box && !box.hidden && !box.classList.contains("br-mode") && txHits.length && a.value.trim();
+      if (!adds) drop();
+    }
+    // qatordagi «Saqlash»: 500+200 kabi yozuv avval hisoblanadi
+    if (b.closest("#txLines [data-lsave]")) ["lnEditQty", "lnEditSum"].forEach(id => kpEval($(id)));
+  }, true);
+
+  // klaviatura turganda boshqa joyni (tashqariga chiqqan ro'yxatlarni ham) bosish fokusni olib ketmasin
+  ["pointerdown", "mousedown"].forEach(ev => document.addEventListener(ev, e => {
+    if (!open() || !(sh.classList.contains("tk-on") || sh.classList.contains("kp-on"))) return;
+    if (e.target.closest && !e.target.closest("input,textarea,select,[contenteditable],#bzOv,#modal")) e.preventDefault();
+  }, true));
+
+  // qatorlar qayta chizilganda (valyuta, hisob, menyu, tahrir) klaviatura shu zahoti qaytadi
+  const _lines = renderLines;
+  renderLines = function () { const r = _lines.apply(this, arguments); ensure(); return r; };
+
+  addEventListener("click", later);
+  document.addEventListener("click", later, true);
+  document.addEventListener("change", e => { if (e.target.tagName === "SELECT" && sh.contains(e.target)) e.target.blur(); later(); }, true);
+  new MutationObserver(later).observe(sh, { attributes: true, attributeFilter: ["class", "hidden"] });
 })();
 
 </script>
