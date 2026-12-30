@@ -7578,6 +7578,7 @@ renderJournal(); show("journal");
       const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:scFacing},width:{ideal:1920},height:{ideal:1440}},audio:false});
       if($("scView").hidden){ st.getTracks().forEach(t=>t.stop()); return; }
       scStop(); scStream=st; const v=$("scVideo"); v.srcObject=st; v.hidden=false; try{ await v.play(); }catch(_){}
+      try{ const tr=st.getVideoTracks()[0]; if(((tr.getCapabilities&&tr.getCapabilities().focusMode)||[]).includes("continuous")) await tr.applyConstraints({advanced:[{focusMode:"continuous"}]}); }catch(_){}
       scLive=true; $("scView").classList.remove("nolive"); $("scMsg").innerHTML=""; $("scHint").textContent="Chekni ramkaga to'liq joylang"; $("scFlipL").textContent="Aylantirish";
     }catch(e){ scNoLive(e&&e.name==="NotAllowedError"?"Jonli kamera bu ilovada ruxsat etilmagan.<br>Rasmga olish tugmasi telefon kamerasini ochadi.":"Kamerani ochib bo'lmadi.<br>Rasmga olish tugmasini bosing yoki galereyadan tanlang."); }
   }
@@ -7591,7 +7592,9 @@ renderJournal(); show("journal");
     const v=$("scVideo"), c=document.createElement("canvas"); c.width=v.videoWidth||1280; c.height=v.videoHeight||960;
     c.getContext("2d").drawImage(v,0,0,c.width,c.height);
     const f=$("scFlash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); try{ navigator.vibrate&&navigator.vibrate(20); }catch(_){}
-    c.toBlob(b=>{ if(!b){ toast("Rasmga olib bo'lmadi"); return; } setTimeout(()=>{ closeScanner(); startScan(b); },180); },"image/jpeg",.9);
+    const done=b=>{ if(!b){ toast("Rasmga olib bo'lmadi"); return; } setTimeout(()=>{ closeScanner(); startScan(b); },180); };
+    const kadr=()=>c.toBlob(done,"image/jpeg",.9), tr=scStream&&scStream.getVideoTracks()[0];
+    if(tr&&window.ImageCapture){ Promise.race([new ImageCapture(tr).takePhoto(), new Promise((_,no)=>setTimeout(no,4000))]).then(done,kadr); } else kadr();
   };
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("scView").hidden) closeScanner(); });
   window.__openScanner=openScanner; window.__closeScanner=closeScanner;
@@ -8389,7 +8392,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-b27866", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-a038a7", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
