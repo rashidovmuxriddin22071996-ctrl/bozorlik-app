@@ -3908,6 +3908,15 @@ body.bz-lock{overflow:hidden}
 
 /* Ishlamaydigan yuqori tugmalar (faqat 'Tez orada' chiqarardi) */
 #btnClose,#btnChat,#btnShare,#btnMore{display:none!important}
+
+/* Yozuv qatorida tanlangan maydon kattaroq va nurli */
+#txLines .tl .tl-in{transition:flex-basis .16s ease,box-shadow .16s ease}
+#txLines .tl .tl-in.q:focus-within{flex-basis:112px}
+#txLines .tl .tl-in.m:focus-within{flex-basis:144px}
+#txLines .tl .tl-in.m.wide:focus-within{flex-basis:200px}
+#txLines .tl .tl-in:focus-within{border:2px solid var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent),0 0 18px color-mix(in srgb,var(--accent) 70%,transparent)}
+#txLines .tl .tl-in:focus-within input{font-size:19px;padding:10px 0}
+#txLines .tl .tl-in:focus-within em{font-size:12px;color:var(--accent)}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -8396,7 +8405,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-1ca582", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-cc7d20", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
