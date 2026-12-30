@@ -3998,6 +3998,10 @@ button.bm-card:active{transform:scale(.97)}
 @keyframes bm-tol{from{width:0}}
 @keyframes bm-yalt{0%,55%{left:-40%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.bm-btn::after{display:none}}
+
+/* Kirim/Chiqim: valyuta tugmalari */
+#txSheet #txForm:not([data-kind="tranzit"]) #txCurs:not(:empty){display:flex!important;gap:6px;margin:0 0 8px;flex:none}
+#txSheet #txForm #txCurs .sg{flex:1;min-height:38px;padding:6px 4px;font-size:13px;font-weight:800}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -5972,8 +5976,8 @@ function renderTx(){
   $("txSave").textContent=txKind==="chiqim"?"Chiqimni saqlash":txKind==="kirim"?"Kirimni saqlash":"O'tkazish";
   const acc=txSrcAcc();
   const curs=acc?acc.curs:[];
-  if(!curs.includes(txCur)) txCur=curs[0]||null;
-  $("txCurs").innerHTML=curs.length>1?curs.map(c=>`<button type="button" class="sg" data-c="${c}" aria-pressed="${c===txCur}">${esc(c)}</button>`).join(""):"";
+  const erkin=txKind!=="tranzit"; if(erkin?!CURS.some(c=>c.v===txCur):!curs.includes(txCur)) txCur=curs[0]||null;
+  $("txCurs").innerHTML=erkin?CURS.map(c=>`<button type="button" class="sg" data-c="${c.v}" aria-pressed="${c.v===txCur}">${c.v==="UZS"?"So'm":c.s+" "+c.v}</button>`).join(""):"";
   $("txCurSym").textContent=txCur?curSym(txCur):"so'm";
   if(txKind!=="tranzit"){
     renderLevels(); renderLines();
@@ -5999,7 +6003,8 @@ function closeTx(){
 }
 $("btnAdd").onclick=openTx;
 $("txTabs").addEventListener("click",e=>{ const t=e.target.closest("[data-tx]"); if(t){ if(t.dataset.tx!==txKind){ txSel=[null,null,null,null]; txLines=[]; $("txSearch").value=""; $("txRes").hidden=true; } txKind=t.dataset.tx; renderTx(); } });
-$("txCurs").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b){ txCur=b.dataset.c; renderTx(); } });
+$("txCurs").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); if(b){ syncLines(); txCur=b.dataset.c; renderTx(); } });
+["mousedown","pointerdown"].forEach(ev=>$("txCurs").addEventListener(ev,e=>e.preventDefault()));
 [0,1,2,3].forEach(l=>$("txL"+l)&&$("txL"+l).addEventListener("change",e=>{
   const v=e.target.value; txSel[l]=v===""?null:+v;
   for(let k=l+1;k<4;k++) txSel[k]=null;
@@ -6037,7 +6042,7 @@ $("txForm").addEventListener("submit",e=>{
     if(txKind==="chiqim"){
       if(amt>(acc.bals[txCur]||0)){ toast("Hisobda yetarli mablag' yo'q"); return; }
       acc.bals[txCur]=r2((acc.bals[txCur]||0)-amt);
-    } else acc.bals[txCur]=r2((acc.bals[txCur]||0)+amt);
+    } else { if(!acc.curs.includes(txCur)) acc.curs.push(txCur); acc.bals[txCur]=r2((acc.bals[txCur]||0)+amt); }
     const now0=Date.now();
     txLines.forEach((l,i)=>{ const sm=lineSum(l); txs.push({id:now0+i,ts:now0+i,place:txPlace||"",...base,amt:r2(sm),acc:acc.id,lines:[{name:l.name,path:l.path,unit:l.unit,qty:parseSum(l.qty),sum:sm,note:(l.note||"").trim()}]}); });
     toast((txKind==="chiqim"?"Chiqim saqlandi: ":"Kirim saqlandi: ")+money(amt,txCur)+(txLines.length>1?` · ${txLines.length} ta yozuv`:""));
@@ -8586,7 +8591,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-7233f9", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-d534b6", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
