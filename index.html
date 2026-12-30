@@ -3905,6 +3905,9 @@ body.bz-lock{overflow:hidden}
 #bzBar span{flex:1}
 #bzBar button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--muted);font:700 13.5px var(--font);cursor:pointer}
 #bzBar button:not([data-go=x]){background:var(--accent);color:var(--accent-ink)}
+
+/* Ishlamaydigan yuqori tugmalar (faqat 'Tez orada' chiqarardi) */
+#btnClose,#btnChat,#btnShare,#btnMore{display:none!important}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -8393,7 +8396,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-ef3cde", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-1ca582", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
