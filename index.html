@@ -3977,41 +3977,22 @@ html body .ic-img.ic-img.ic-img,html body .img-slot.has,html body .pd-img.has,ht
 .bm-btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);animation:bm-yalt 4s ease-in-out infinite}
 .bm-box{margin:0 0 12px}
 .bm-box[hidden]{display:none}
-.bm-sum{display:block;margin:0 0 10px;padding:16px;border-radius:20px;color:#fff;background:radial-gradient(120% 90% at 100% 0,rgba(126,108,255,.45),transparent 60%),linear-gradient(150deg,#283061,#171a2e);border:1px solid rgba(139,150,255,.3);box-shadow:0 10px 26px rgba(20,22,60,.4)}
-.bm-sum>span{display:block}
-.bm-ttl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#b9c2ff}
-.bm-davr{font-size:12px;opacity:.65;margin-top:2px}
-.bm-big{margin:10px 0;font-size:14px;font-weight:700}
-.bm-big b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
-.bm-duo{display:flex!important;justify-content:space-between;margin-top:10px}
-.bm-duo>span+span{text-align:right}
-.bm-duo small{display:block;font-size:11.5px;opacity:.65}
-.bm-duo b{font-size:17px;font-variant-numeric:tabular-nums}
-.bm-duo .ok{color:#4fe39a}.bm-duo .neg{color:#ff7a6e}
-.bm-row{display:block;width:100%;margin:0 0 8px;padding:12px 14px;border:1.5px solid rgba(127,127,127,.16);border-radius:16px;background:linear-gradient(160deg,rgba(127,127,127,.16),rgba(127,127,127,.07));color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .15s,border-color .2s}
-.bm-row:active{transform:scale(.97)}
-.bm-row.now{border-color:rgba(139,150,255,.55)}
-.bm-row.on{border-color:#8b96ff;box-shadow:0 0 0 3px rgba(139,150,255,.18)}
-.bm-top,.bm-bot{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.bm-m b{font-size:15.5px;font-weight:800}
-.bm-m small{margin-left:6px;font-size:11.5px;opacity:.55}
-.bm-m em{margin-left:8px;padding:2px 7px;border-radius:99px;background:rgba(139,150,255,.22);color:#8b96ff;font-style:normal;font-size:10.5px;font-weight:800}
-.bm-bu{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bm-bar{display:block;height:7px;margin:9px 0 8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
-.bm-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2fbf77,#4fe39a)}
-.bm-sum .bm-bar{height:9px;margin:0;background:rgba(255,255,255,.14)}
-.bm-row.warn .bm-bar i{background:linear-gradient(90deg,#e59a1f,#ffc24d)}
-.bm-row.neg .bm-bar i{background:linear-gradient(90deg,#e5483c,#ff7a6e)}
-.bm-bot{font-size:12px}
-.bm-bot>span{opacity:.75}
-.bm-bot b{font-weight:800;font-variant-numeric:tabular-nums}
-.bm-row.ok .bm-q,.bm-row.warn .bm-q{color:#2fbf77}
-.bm-row.neg .bm-q{color:#ff6b5e}
+.bm-card{display:flex;width:100%;margin:0 0 8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;text-align:left}
+button.bm-card{cursor:pointer;transition:transform .15s}
+button.bm-card:active{transform:scale(.97)}
+.bm-card.on{border-color:var(--accent)}
+.bm-card.bm-sum{border-width:2px;border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.bm-card .bc-top{justify-content:space-between}
+.bm-card .bc-stats b{display:block}
+.bm-card .b-bar i{background:var(--accent)}
+.bm-card.warn .b-bar i{background:var(--warn)}.bm-card.over .b-bar i{background:var(--danger)}
+.bm-card.warn .bc-stats b.rm{color:var(--warn)}
+.bm-now{flex:none;padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--accent);font-size:11px;font-weight:800}
 .bm-sep{padding:8px 8px 6px;font-size:11px;font-weight:800;opacity:.6;text-transform:uppercase}
 .bm-hint{margin:4px 8px;font-size:12px;opacity:.55}
-.bm-box.anim .bm-sum{animation:bm-tush .45s cubic-bezier(.2,.9,.3,1.2) both}
-.bm-box.anim .bm-row{animation:bm-kir .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + min(var(--i),10) * .06s)}
-.bm-box.anim .bm-bar i{animation:bm-tol .9s cubic-bezier(.2,.8,.2,1) .25s both}
+.bm-box.anim .bm-card.bm-sum{animation:bm-tush .45s cubic-bezier(.2,.9,.3,1.2) both}
+.bm-box.anim button.bm-card{animation:bm-kir .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + min(var(--i),10) * .06s)}
+.bm-box.anim .b-bar i{animation:bm-tol .9s cubic-bezier(.2,.8,.2,1) .25s both}
 @keyframes bm-tush{from{opacity:0;transform:translateY(-14px) scale(.96)}}
 @keyframes bm-kir{from{opacity:0;transform:translateY(18px)}}
 @keyframes bm-tol{from{width:0}}
@@ -7196,17 +7177,18 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
     const foiz=(s,bu)=>bu?Math.min(100,Math.round(s/bu*100)):0;
     const holat=(s,bu)=>!bu?"":s>bu?"neg":s>bu*.8?"warn":"ok";
     let n=0;
-    const row=i=>{ const t=all[i], rem=t.bu-t.s, sel=t.y===bY&&t.m===bM;
-      return `<button type="button" class="bm-row ${holat(t.s,t.bu)}${sel?" on":""}${i===cur?" now":""}" data-bmo="${i}" style="--i:${n++}">
-        <span class="bm-top"><span class="bm-m"><b>${capM(t.m)}</b><small>${t.y}</small>${i===cur?"<em>shu oy</em>":""}</span><span class="bm-bu">${t.bu?num(t.bu):"byudjet yo'q"}</span></span>
-        <span class="bm-bar"><i style="width:${foiz(t.s,t.bu)}%"></i></span>
-        <span class="bm-bot"><span>Ishlatildi <b>${num(t.s)}</b></span><span>${rem<0&&t.bu?"Oshdi":"Qoldi"} <b class="bm-q">${t.bu?num(Math.abs(rem)):"—"}</b></span></span></button>`; };
+    // bo'lim kartasi bilan bir xil ko'rinish
+    const karta=(cls,attr,ic,nom,izoh,bu,s,belgi="")=>{ const rem=bu-s, st=holat(s,bu), pc=bu?Math.round(s/bu*100):0, over=bu&&rem<0;
+      const v=(x)=>`<b data-n="${Math.round(x)}">${num(x)}</b>`;
+      return `<${attr?"button type=\"button\" "+attr:"div"} class="b-card bm-card ${st==="neg"?"over":st} ${cls}" style="--ac:var(--accent);--i:${n++}">
+        <span class="bc-top"><span class="bc-hd"><span class="b-ic">${ic}</span><span class="bc-nm"><b>${nom}</b><small>${izoh}</small></span></span>${belgi}</span>
+        <span class="bc-stats"><span><em>Byudjet</em>${bu?v(bu):"<b>—</b>"}</span><span><em>Ishlatildi</em>${v(s)}</span><span><em>${over?"Oshdi":"Qoldi"}</em>${bu?`<b class="rm${over?" neg":""}" data-n="${Math.round(Math.abs(rem))}">${num(Math.abs(rem))}</b>`:"<b>—</b>"}</span></span>
+        <span class="bc-prog"><span class="b-bar"><i style="--w:${foiz(s,bu)}%"></i></span><em class="${st==="neg"?"over":st||"none"}">${bu?pc+"%":"—"}</em></span></${attr?"button":"div"}>`; };
+    const row=i=>{ const t=all[i], sel=t.y===bY&&t.m===bM;
+      return karta(sel?"on":"",`data-bmo="${i}"`,capM(t.m)[0],capM(t.m),`${t.y} · oylik byudjet`,t.bu,t.s,i===cur?'<span class="bm-now">shu oy</span>':""); };
     // umumiy: shu oydan ro'yxatdagi oxirgi oygacha
-    const bu=next.reduce((a,i)=>a+all[i].bu,0), s=next.reduce((a,i)=>a+(all[i].bu?all[i].s:0),0), rem=bu-s, oxir=all[next[next.length-1]];
-    box.innerHTML=`<div class="bm-sum"><span class="bm-ttl">Umumiy byudjet</span><span class="bm-davr">${next.length} oy · ${capM(all[cur].m)} ${all[cur].y} – ${capM(oxir.m)} ${oxir.y}</span>
-        <span class="bm-big"><b data-n="${Math.round(bu)}">${num(bu)}</b> so'm</span>
-        <span class="bm-bar"><i style="width:${foiz(s,bu)}%"></i></span>
-        <span class="bm-duo"><span><small>Ishlatildi · ${foiz(s,bu)}%</small><b data-n="${Math.round(s)}">${num(s)}</b></span><span><small>${rem<0?"Oshib ketdi":"Qoldi"}</small><b class="${rem<0?"neg":"ok"}" data-n="${Math.round(Math.abs(rem))}">${num(Math.abs(rem))}</b></span></span></div>
+    const bu=next.reduce((a,i)=>a+all[i].bu,0), s=next.reduce((a,i)=>a+(all[i].bu?all[i].s:0),0), oxir=all[next[next.length-1]];
+    box.innerHTML=`${karta("bm-sum","","Σ","Umumiy byudjet",`${next.length} oy · ${capM(all[cur].m)} ${all[cur].y} – ${capM(oxir.m)} ${oxir.y}`,bu,s)}
       ${next.map(row).join("")}${past.length?`<div class="bm-sep">O'tgan oylar</div>${past.map(row).join("")}`:""}<p class="bm-hint">Oyni bosing — o'sha oyning byudjetini o'zgartirasiz. O'zgartirilmagan oyga oldingi oyning byudjeti o'tadi. «Ishlatildi» — byudjet qo'yilgan bo'limlar bo'yicha.</p>`;
     box.classList.toggle("anim",!!anim&&!sokin());
     if(box.classList.contains("anim")) box.querySelectorAll("[data-n]").forEach(sana);
@@ -8604,7 +8586,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-d7f978", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-2c6816", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
