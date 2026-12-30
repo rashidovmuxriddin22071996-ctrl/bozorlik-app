@@ -3999,6 +3999,13 @@ button.bm-card:active{transform:scale(.97)}
 @keyframes bm-yalt{0%,55%{left:-40%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.bm-btn::after{display:none}}
 
+.bm-ol{flex:none;width:100%;min-height:44px;margin:0 0 10px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:transparent;color:var(--accent);font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+.bm-ol[hidden],.bm-olbox[hidden]{display:none}
+.bm-olbox{margin:0 0 10px}
+.bm-olbox p{margin:0 8px 8px;font-size:12.5px;opacity:.7}
+.bm-olbox button{display:flex;justify-content:space-between;gap:10px;width:100%;margin:0 0 6px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:700;cursor:pointer}
+.bm-olbox button.ask{border-color:var(--warn);color:var(--warn)}
+
 /* Kirim/Chiqim: valyuta tugmasi (Hisob tugmasi uslubida) */
 #kbDock #txCurWrap[hidden]{display:flex!important;opacity:.32;filter:grayscale(1);pointer-events:none}
 #txCurDD .ad-ic{font-weight:800;font-size:17px}
@@ -7380,7 +7387,7 @@ function bKidsBudget(node,key){ let s=0; kids(node).forEach(c=>{ const k=key+" �
 function bShift(d){ bM+=d; if(bM<0){ bM=11; bY--; } if(bM>11){ bM=0; bY++; } const n=NOWD(), mx=n.getFullYear()*12+n.getMonth()+12; if(bY*12+bM>mx){ bY=Math.floor(mx/12); bM=mx%12; } bEdit=null; bAnim=true; renderBudget(); }
 function bState(sp,bu){ if(!bu) return "none"; const r=sp/bu; return r>1?"over":r>=.8?"warn":"ok"; }
 function bYm(){ return `${bY}-${String(bM+1).padStart(2,"0")}`; }
-function bInherited(ym){ const ks=Object.keys(budgetsByMonth).filter(k=>k<ym).sort(); return ks.length?budgetsByMonth[ks[ks.length-1]]:{}; }
+function bInherited(ym){ if(ym>"2026-12") return {}; const ks=Object.keys(budgetsByMonth).filter(k=>k<ym).sort(); return ks.length?budgetsByMonth[ks[ks.length-1]]:{}; }
 function bCommit(){ if(!bLoadedYm) return; const base=budgetsByMonth[bLoadedYm]||bInherited(bLoadedYm); if(JSON.stringify(budgets)!==JSON.stringify(base)) budgetsByMonth[bLoadedYm]={...budgets}; }
 function bLoad(){ const ym=bYm(); if(bLoadedYm===ym) return; bCommit(); const src=budgetsByMonth[ym]||bInherited(ym); for(const k in budgets) delete budgets[k]; Object.assign(budgets,src); bLoadedYm=ym; }
 function renderBudget(){
@@ -7553,16 +7560,39 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
     // umumiy: shu oydan ro'yxatdagi oxirgi oygacha
     const bu=next.reduce((a,i)=>a+all[i].bu,0), s=next.reduce((a,i)=>a+(all[i].bu?all[i].s:0),0), oxir=all[next[next.length-1]];
     box.innerHTML=`${karta("bm-sum","","Σ","Umumiy byudjet",`${next.length} oy · ${capM(all[cur].m)} ${all[cur].y} – ${capM(oxir.m)} ${oxir.y}`,bu,s)}
-      ${next.map(row).join("")}${past.length?`<div class="bm-sep">O'tgan oylar</div>${past.map(row).join("")}`:""}<p class="bm-hint">Oyni bosing — o'sha oyning byudjetini o'zgartirasiz. O'zgartirilmagan oyga oldingi oyning byudjeti o'tadi. «Ishlatildi» — byudjet qo'yilgan bo'limlar bo'yicha.</p>`;
+      ${next.map(row).join("")}${past.length?`<div class="bm-sep">O'tgan oylar</div>${past.map(row).join("")}`:""}<p class="bm-hint">Oyni bosing — o'sha oyning byudjetini o'zgartirasiz. Har oyning byudjeti alohida; boshqa oynikini «Boshqa oydan byudjet olish» tugmasi bilan chaqirasiz. «Ishlatildi» — byudjet qo'yilgan bo'limlar bo'yicha.</p>`;
     box.classList.toggle("anim",!!anim&&!sokin());
     if(box.classList.contains("anim")) box.querySelectorAll("[data-n]").forEach(sana);
   }
+  // boshqa oyning byudjetini shu oyga chaqirib olish (o'zi o'tmaydi)
+  const olBtn=document.createElement("button"); olBtn.type="button"; olBtn.className="bm-ol"; olBtn.setAttribute("aria-expanded","false");
+  const olBox=document.createElement("div"); olBox.className="bm-olbox"; olBox.hidden=true;
+  view.insertBefore(olBtn,$("bAdd")); view.insertBefore(olBox,$("bAdd"));
+  let olOy=null, olTanlov=null;
+  const olYop=()=>{ olBox.hidden=true; olTanlov=null; olBtn.setAttribute("aria-expanded","false"); };
+  const manbalar=()=>Object.keys(budgetsByMonth).filter(k=>k!==bYm()&&Object.keys(budgetsByMonth[k]).length).sort().reverse();
+  const oyNomi=ym=>`${capM(+ym.slice(5,7)-1)} ${ym.slice(0,4)}`;
+  function olChiz(){
+    if(olOy!==bYm()){ olOy=bYm(); olYop(); }
+    const bor=manbalar(); olBtn.hidden=!!bPath.length||!bor.length; if(olBtn.hidden) olYop();
+    olBtn.textContent="⤵ Boshqa oydan byudjet olish";
+    if(olBox.hidden) return;
+    olBox.innerHTML=`<p>${oyNomi(bYm())} uchun qaysi oyning byudjeti olinsin?</p>`+bor.map(ym=>{ const t=totals(+ym.slice(0,4)*12+ +ym.slice(5,7)-1);
+      return `<button type="button" data-olym="${ym}" class="${olTanlov===ym?"ask":""}"><span>${olTanlov===ym?"Almashtirish uchun yana bosing":oyNomi(ym)}</span><b>${numStr(Math.round(t.bu))}</b></button>`; }).join("");
+  }
+  olBtn.onclick=()=>{ if(!olBox.hidden) return olYop(); olBox.hidden=false; olBtn.setAttribute("aria-expanded","true"); olChiz(); };
+  olBox.addEventListener("click",e=>{ const r=e.target.closest("[data-olym]"); if(!r) return; const ym=r.dataset.olym, src=budgetsByMonth[ym]; if(!src) return;
+    if(Object.keys(budgets).length&&olTanlov!==ym){ olTanlov=ym; return olChiz(); }
+    for(const k in budgets) delete budgets[k]; Object.assign(budgets,src); budgetsByMonth[bYm()]={...budgets};
+    for(const k in src) delete bHide[k]; bHideSave();
+    olYop(); bEdit=bAskDel=bQuick=bChoice=null; bAnim=true; scheduleSave&&scheduleSave(); renderBudget(); toast(`${oyNomi(ym)} byudjeti olindi`); });
+  $("navBudget").addEventListener("click",()=>{ olYop(); olChiz(); });
   btn.onclick=()=>{ box.hidden=!box.hidden; if(!box.hidden) paint(true); label(); };
   box.addEventListener("click",e=>{ const r=e.target.closest("[data-bmo]"); if(!r) return; const i=+r.dataset.bmo;
     bY=Math.floor(i/12); bM=i%12; bEdit=bAskDel=bQuick=bChoice=null; bPath=[]; bAddOpen=false; box.hidden=true; label(); bAnim=true; renderBudget(); scrollTo(0,0); });
   $("navBudget").addEventListener("click",()=>{ box.hidden=true; label(); });
   // ro'yxat ochiq turganda byudjet yoki oy o'zgarsa, u ham yangilanadi
-  const chiz=renderBudget; renderBudget=function(...a){ const r=chiz.apply(this,a); if(!box.hidden) paint(); return r; };
+  const chiz=renderBudget; renderBudget=function(...a){ const r=chiz.apply(this,a); if(!box.hidden) paint(); olChiz(); return r; };
   label();
 })();
 // --- Grafika: kategoriya sahifasi ---
@@ -8950,7 +8980,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-224a3a", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-59e8bc", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
