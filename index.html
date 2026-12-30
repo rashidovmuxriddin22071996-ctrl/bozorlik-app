@@ -3967,6 +3967,23 @@ html body .ic-img.ic-img.ic-img,html body .img-slot.has,html body .pd-img.has,ht
 #ikOyna .ik-bol{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none}
 #ikOyna .ik-bol button{flex:none;padding:6px 11px;font-size:12.5px;white-space:nowrap}
 #ikOyna section{content-visibility:auto;contain-intrinsic-size:auto 300px}
+
+/* Oylar bo'yicha byudjet */
+.bm-btn{width:100%;display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;padding:11px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.bm-btn i{font-style:normal}
+.bm-box{margin:0 0 10px;padding:6px;border-radius:16px;background:var(--chip)}
+.bm-box[hidden]{display:none}
+.bm-head,.bm-row{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;align-items:center}
+.bm-head{padding:4px 8px;font-size:11px;font-weight:800;opacity:.6;text-transform:uppercase}
+.bm-head span+span,.bm-row>span+span{text-align:right}
+.bm-row{width:100%;margin:0 0 4px;padding:8px;border:1.5px solid transparent;border-radius:12px;background:rgba(127,127,127,.1);color:inherit;font:inherit;font-weight:800;font-size:12.5px;text-align:left;cursor:pointer}
+.bm-row.on{border-color:var(--accent)}
+.bm-row .bm-m b{display:block;font-size:13.5px}
+.bm-row small{display:block;font-size:10.5px;font-weight:600;opacity:.6}
+.bm-row .ok{color:var(--accent)}
+.bm-row .neg{color:#ff6b5e}
+.bm-sep{padding:8px 8px 4px;font-size:11px;font-weight:800;opacity:.6;text-transform:uppercase}
+.bm-hint{margin:6px 8px 4px;font-size:12px;opacity:.6}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -6658,8 +6675,8 @@ const capM=m=>OY[m][0].toUpperCase()+OY[m].slice(1);
 const NOWD=()=>new Date();
 function ymFuture(y,m){ const n=NOWD(); return y>n.getFullYear()||(y===n.getFullYear()&&m>n.getMonth()); }
 let ymState=null;
-function ymOpen(anchor,y,m,yearOnly,onPick){
-  ymState={y,m,yearOnly,onPick,view:y,anchor}; ymRender();
+function ymOpen(anchor,y,m,yearOnly,onPick,ahead){
+  ymState={y,m,yearOnly,onPick,view:y,anchor,ahead:ahead||0}; ymRender();
 }
 function ymClose(){ const p=$("ymPop"); if(p) p.remove(); ymState=null; }
 function ymRender(){
@@ -6669,8 +6686,8 @@ function ymRender(){
   if(S.yearOnly){ const base=S.view-(S.view%12===0?0:0); const ys=[]; for(let y=S.view-11;y<=S.view;y++) ys.push(y);
     body=`<div class="ym-h"><button type="button" data-ymv="-12" aria-label="Oldingi">‹</button><b>${ys[0]} – ${ys[11]}</b><button type="button" data-ymv="12" aria-label="Keyingi" ${S.view>=ny?"disabled":""}>›</button></div>
       <div class="ym-g">${ys.map(y=>`<button type="button" class="ym-c${y===S.y?" on":""}${y===ny?" now":""}" data-ymy="${y}" ${y>ny?"disabled":""}>${y}</button>`).join("")}</div>`; }
-  else body=`<div class="ym-h"><button type="button" data-ymv="-1" aria-label="Oldingi yil">‹</button><b>${S.view}</b><button type="button" data-ymv="1" aria-label="Keyingi yil" ${S.view>=ny?"disabled":""}>›</button></div>
-      <div class="ym-g">${OYQ.map((q,m)=>`<button type="button" class="ym-c${S.view===S.y&&m===S.m?" on":""}${S.view===ny&&m===n.getMonth()?" now":""}" data-ymm="${m}" ${ymFuture(S.view,m)?"disabled":""}>${q}</button>`).join("")}</div>`;
+  else body=`<div class="ym-h"><button type="button" data-ymv="-1" aria-label="Oldingi yil">‹</button><b>${S.view}</b><button type="button" data-ymv="1" aria-label="Keyingi yil" ${S.view>=ny+(S.ahead?1:0)?"disabled":""}>›</button></div>
+      <div class="ym-g">${OYQ.map((q,m)=>`<button type="button" class="ym-c${S.view===S.y&&m===S.m?" on":""}${S.view===ny&&m===n.getMonth()?" now":""}" data-ymm="${m}" ${S.view*12+m>ny*12+n.getMonth()+S.ahead?"disabled":""}>${q}</button>`).join("")}</div>`;
   p.innerHTML=body+`<button type="button" class="ym-today" data-ymt>${S.yearOnly?"Shu yil":"Shu oy"}</button>`;
   const r=S.anchor.getBoundingClientRect(), W=Math.min(260,innerWidth-24);
   p.style.width=W+"px"; p.style.left=Math.max(12,Math.min(innerWidth-W-12,r.left+r.width/2-W/2))+"px";
@@ -6982,7 +6999,7 @@ function bHideSave(){ try{ bzLS.setItem("bz-bhide",JSON.stringify(bHide)); }catc
 function bShown(list,key){ return list.filter(c=>{ const k=key?key+" › "+c.name:c.name; return (k in budgets)||bHasBelow(k); }); }
 function bSpentB(node,key,sp){ if(budgets[key]>0||((key in budgets)&&!bHasBelow(key))) return sp[key]||0; let t=0; kids(node).forEach(c=>{ const k=key+" › "+c.name; if((k in budgets)||bHasBelow(k)) t+=bSpentB(c,k,sp); }); return t; }
 function bKidsBudget(node,key){ let s=0; kids(node).forEach(c=>{ const k=key+" › "+c.name; s+=budgets[k]>0?budgets[k]:bKidsBudget(c,k); }); return s; }
-function bShift(d){ bM+=d; if(bM<0){ bM=11; bY--; } if(bM>11){ bM=0; bY++; } if(ymFuture(bY,bM)){ const n=NOWD(); bY=n.getFullYear(); bM=n.getMonth(); } bEdit=null; bAnim=true; renderBudget(); }
+function bShift(d){ bM+=d; if(bM<0){ bM=11; bY--; } if(bM>11){ bM=0; bY++; } const n=NOWD(), mx=n.getFullYear()*12+n.getMonth()+12; if(bY*12+bM>mx){ bY=Math.floor(mx/12); bM=mx%12; } bEdit=null; bAnim=true; renderBudget(); }
 function bState(sp,bu){ if(!bu) return "none"; const r=sp/bu; return r>1?"over":r>=.8?"warn":"ok"; }
 function bYm(){ return `${bY}-${String(bM+1).padStart(2,"0")}`; }
 function bInherited(ym){ const ks=Object.keys(budgetsByMonth).filter(k=>k<ym).sort(); return ks.length?budgetsByMonth[ks[ks.length-1]]:{}; }
@@ -6999,7 +7016,7 @@ function renderBudget(){
   if(!bPath.length){ tB=0; tS=0; shown.forEach(c=>{ const k=c.name; tB+=budgets[k]>0?budgets[k]:bKidsBudget(c,k); tS+=bSpentB(c,k,sp); }); }
   else { tB=budgets[key]>0?budgets[key]:bKidsBudget(at.node,key); tS=bSpentB(at.node,key,sp); }
   const pc=tB?Math.round(tS/tB*100):0, st=bState(tS,tB), rem=tB-tS, R=34, C=2*Math.PI*R, frac=tB?Math.min(1,tS/tB):0;
-  const navAt=bY===n.getFullYear()&&bM>=n.getMonth();
+  const navAt=bY*12+bM>=n.getFullYear()*12+n.getMonth()+12;
   $("bHero").innerHTML=`<div class="b-top"><span class="b-ttl">${bPath.length?esc(bPath[bPath.length-1]):"Oylik byudjet"}</span><span class="ym-nav"><button type="button" class="ym-ar" data-bsh="-1" aria-label="Oldingi oy">‹</button><button type="button" class="ym-btn" data-ymb data-ym-anchor>${capM(bM)} ${bY}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="ym-ar" data-bsh="1" aria-label="Keyingi oy" ${navAt?"disabled":""}>›</button></span></div>
     <div class="b-main"><svg viewBox="0 0 84 84" class="b-ring ${st}"><circle cx="42" cy="42" r="${R}" class="b-rt"/><circle cx="42" cy="42" r="${R}" class="b-rv" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)" style="--c:${C.toFixed(1)}"/><text x="42" y="40" class="b-rp">${tB?pc+"%":"—"}</text><text x="42" y="52" class="b-rs">${tB?(st==="over"?"oshdi":"sarflandi"):"byudjet yo'q"}</text></svg>
       <div class="b-nums"><span class="b-k">Sarflandi</span><b class="b-sp ${st}"><span data-cu="${Math.round(tS)}">${numStr(Math.round(tS))}</span><small>so'm</small></b>
@@ -7076,7 +7093,7 @@ function finishB(){
     const step=t=>{ if(!el.isConnected) return; const k=Math.max(0,Math.min(1,(t-t0)/D)), e=1-Math.pow(1-k,4); el.textContent=numStr(Math.round(to*e)); if(k<1) requestAnimationFrame(step); else el.textContent=numStr(to); }; requestAnimationFrame(step); });
 }
 $("navBudget").onclick=()=>{ bEdit=null; bAddOpen=false; bAnim=true; renderBudget(); show("budget"); };
-$("bHero").addEventListener("click",e=>{ const a=e.target.closest("[data-bsh]"); if(a){ bShift(+a.dataset.bsh); return; } const b=e.target.closest("[data-ymb]"); if(b){ if(ymState){ ymClose(); return; } ymOpen(b,bY,bM,false,(y,m)=>{ bY=y; bM=m; bEdit=null; bAnim=true; renderBudget(); }); } });
+$("bHero").addEventListener("click",e=>{ const a=e.target.closest("[data-bsh]"); if(a){ bShift(+a.dataset.bsh); return; } const b=e.target.closest("[data-ymb]"); if(b){ if(ymState){ ymClose(); return; } ymOpen(b,bY,bM,false,(y,m)=>{ bY=y; bM=m; bEdit=null; bAnim=true; renderBudget(); },12); } });
 $("bCrumb").addEventListener("click",e=>{ if(e.target.closest("[data-bup]")){ bPath.pop(); bEdit=null; bAnim=true; renderBudget(); return; } const t=e.target.closest("[data-bto]"); if(t){ bPath=bPath.slice(0,+t.dataset.bto); bEdit=null; bAnim=true; renderBudget(); } });
 $("bList").addEventListener("click",e=>{
   let b;
@@ -7108,6 +7125,51 @@ $("bList").addEventListener("input",e=>{ if(e.target.id==="bInput"){ const d=e.t
 $("bList").addEventListener("keydown",e=>{ if(e.target.id==="bInput"){ if(e.key==="Enter"){ e.preventDefault(); ($("bList").querySelector("[data-bqsave]")||$("bList").querySelector("[data-bsave]")).click(); } if(e.key==="Escape"){ bEdit=bQuick=null; renderBudget(); } } });
 
 const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hidden) renderGraph(); };
+
+// ---- Oylar bo'yicha byudjet: tepadagi tugma va ro'yxat ----
+(function(){
+  const view=$("viewBudget"), hero=$("bHero"), now=()=>{ const n=NOWD(); return n.getFullYear()*12+n.getMonth(); };
+  const btn=document.createElement("button"); btn.type="button"; btn.className="bm-btn"; btn.setAttribute("aria-expanded","false");
+  const box=document.createElement("div"); box.className="bm-box"; box.hidden=true;
+  view.insertBefore(btn,hero); view.insertBefore(box,hero);
+  const label=()=>{ btn.innerHTML=box.hidden?"<span>Oylar bo'yicha byudjet</span><i>▾</i>":"<span>Ro'yxatni yopish</span><i>▴</i>"; btn.setAttribute("aria-expanded",String(!box.hidden)); };
+
+  // bitta oyning jami: tanlangan oyga tegmasdan hisoblanadi
+  function totals(i){
+    const y=Math.floor(i/12), m=i%12, ym=`${y}-${String(m+1).padStart(2,"0")}`;
+    const keep={...budgets}, ky=bY, km=bM;
+    const src=ym===bLoadedYm?keep:(budgetsByMonth[ym]||bInherited(ym));
+    const put=o=>{ for(const k in budgets) delete budgets[k]; Object.assign(budgets,o); };
+    try{
+      put(src); bY=y; bM=m;
+      const sp=bSpentMap(); let bu=0, s=0;
+      bShown(bNodeAt([]).list,"").forEach(c=>{ bu+=budgets[c.name]>0?budgets[c.name]:bKidsBudget(c,c.name); s+=bSpentB(c,c.name,sp); });
+      return {y,m,bu,s,own:!!budgetsByMonth[ym]};
+    } finally { put(keep); bY=ky; bM=km; }
+  }
+  function months(){
+    const cur=now(), idx=ym=>+ym.slice(0,4)*12+ +ym.slice(5,7)-1;
+    const used=[...Object.keys(budgetsByMonth), ...txs.filter(t=>t.kind==="chiqim"&&t.date).map(t=>t.date.slice(0,7))].map(idx).filter(Number.isFinite);
+    const from=Math.max(cur-24,Math.min(cur,...used)), to=Math.min(cur+12,Math.max(cur+6,...used));
+    const next=[], past=[]; for(let i=cur;i<=to;i++) next.push(i); for(let i=cur-1;i>=from;i--) past.push(i);
+    return {next,past};
+  }
+  function paint(){
+    bCommit();
+    const cur=now(), num=v=>numStr(Math.round(v));
+    const row=i=>{ const t=totals(i), rem=t.bu-t.s, sel=t.y===bY&&t.m===bM;
+      return `<button type="button" class="bm-row${sel?" on":""}" data-bmo="${i}"><span class="bm-m"><b>${capM(t.m)}</b><small>${t.y}${i===cur?" · shu oy":""}</small></span><span>${t.bu?num(t.bu):"—"}</span><span>${num(t.s)}</span><span class="${t.bu&&rem<0?"neg":"ok"}">${t.bu?(rem<0?"−":"")+num(Math.abs(rem)):"—"}</span></button>`; };
+    const {next,past}=months();
+    box.innerHTML=`<div class="bm-head"><span>Oy</span><span>Byudjet</span><span>Ishlatildi</span><span>Qoldi</span></div>${next.map(row).join("")}${past.length?`<div class="bm-sep">O'tgan oylar</div>${past.map(row).join("")}`:""}<p class="bm-hint">Oyni bosing — o'sha oyning byudjetini o'zgartirasiz. O'zgartirilmagan oyga oldingi oyning byudjeti o'tadi. «Ishlatildi» — byudjet qo'yilgan bo'limlar bo'yicha.</p>`;
+  }
+  btn.onclick=()=>{ box.hidden=!box.hidden; if(!box.hidden) paint(); label(); };
+  box.addEventListener("click",e=>{ const r=e.target.closest("[data-bmo]"); if(!r) return; const i=+r.dataset.bmo;
+    bY=Math.floor(i/12); bM=i%12; bEdit=bAskDel=bQuick=bChoice=null; bPath=[]; bAddOpen=false; box.hidden=true; label(); bAnim=true; renderBudget(); scrollTo(0,0); });
+  $("navBudget").addEventListener("click",()=>{ box.hidden=true; label(); });
+  // ro'yxat ochiq turganda byudjet yoki oy o'zgarsa, u ham yangilanadi
+  const chiz=renderBudget; renderBudget=function(...a){ const r=chiz.apply(this,a); if(!box.hidden) paint(); return r; };
+  label();
+})();
 // --- Grafika: kategoriya sahifasi ---
 let gtEdit=null, gtDel=null;
 function gtRow(nm,n,i,ltot,meta,ctx){
@@ -8493,7 +8555,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-410e27", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.30-13c582", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
