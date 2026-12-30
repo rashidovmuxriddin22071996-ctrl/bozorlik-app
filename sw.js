@@ -1,5 +1,5 @@
 // Internetsiz ishlash: ilovaning hamma fayli telefonda saqlanadi. Ro'yxat va versiyani build.mjs qo'yadi.
-const PRE = "bozorlik-app-", KESH = PRE + "2026.12.30-70e409", FILES = ["./","manifest.webmanifest","jsQR.js","manrope-latin.woff2","manrope-latin-ext.woff2","manrope-cyrillic.woff2","manrope-cyrillic-ext.woff2","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","ikonkalar.js"];
+const PRE = "bozorlik-app-", KESH = PRE + "2026.12.30-410e27", FILES = ["./","manifest.webmanifest","jsQR.js","manrope-latin.woff2","manrope-latin-ext.woff2","manrope-cyrillic.woff2","manrope-cyrillic-ext.woff2","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","ikonkalar.js"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(KESH).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))));
 // github.io manzili boshqa saytlar bilan umumiy: faqat o'zimizning eski kesh o'chiriladi
