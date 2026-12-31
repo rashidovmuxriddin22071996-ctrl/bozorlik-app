@@ -4988,6 +4988,7 @@ window.bzLS = BZ.LS;
       <button type="button" class="fbox" id="afTypeBox" aria-haspopup="listbox" aria-expanded="false"><span id="afTypeVal"></span><span class="fbox-end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
       <div class="dd" id="afTypeDD" hidden></div>
     </div>
+    <div id="afKarta" hidden><label class="fl" for="afEgasi">Karta egasi (ixtiyoriy)</label><input id="afEgasi" type="text" placeholder="Masalan: Aliyev Vali" maxlength="40" autocomplete="off"><label class="fl" for="afRaqam">Karta raqami (ixtiyoriy)</label><input id="afRaqam" type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="23" autocomplete="off"></div>
     <div class="inl-add" id="afTypeAdd" hidden>
       <input id="afTypeNew" type="text" placeholder="Yangi tip nomi" maxlength="30" autocomplete="off">
       <button type="button" class="ok" id="afTypeOk">Qo'shish</button>
@@ -5583,7 +5584,7 @@ function renderAccounts(){
   if(!accounts.length){ $("accList").innerHTML='<div class="empty">Hozircha hisob yo\'q. «Qo\'shish» tugmasini bosing.</div>'; return; }
   $("accList").innerHTML=accounts.map((a,i)=>{
     if(a.id===accDel) return `<div class="cr ask"><p>«${esc(a.name)}» o'chirilsinmi?</p><button class="sm" data-a="cancel">Yo'q</button><button class="sm danger" data-a="delok" data-id="${a.id}">O'chirish</button></div>`;
-    return `<div class="cr"><span class="cr-ic">${ACCI[a.type]||ACCI.karta}</span><span class="cr-item"><span class="it-n">${esc(a.name)}</span><span class="it-p">${a.curs.map(c=>money(a.bals[c]||0,c)).join(" · ")}</span><span class="it-meta">${esc(turYozuv(a))} · ${a.curs.join(", ")}${a.note?` · ${esc(a.note)}`:""}</span></span>
+    return `<div class="cr"><span class="cr-ic">${ACCI[a.type]||ACCI.karta}</span><span class="cr-item"><span class="it-n">${esc(a.name)}</span><span class="it-p">${a.curs.map(c=>money(a.bals[c]||0,c)).join(" · ")}</span><span class="it-meta">${esc(turYozuv(a))} · ${a.curs.join(", ")}${a.karta?` · •••• ${esc(a.karta.replace(/ /g,"").slice(-4))}`:""}${a.egasi?` · ${esc(a.egasi)}`:""}${a.note?` · ${esc(a.note)}`:""}</span></span>
       <button class="cr-b" data-a="up" data-id="${a.id}" aria-label="Yuqoriga" ${i===0?"disabled":""}>${UP}</button>
       <button class="cr-b" data-a="edit" data-id="${a.id}" aria-label="Tahrirlash">${PEN}</button>
       <button class="cr-b x" data-a="del" data-id="${a.id}" aria-label="O'chirish">✕</button></div>`;
@@ -5592,6 +5593,7 @@ function renderAccounts(){
 function collectVals(){ document.querySelectorAll("#afSums input").forEach(i=>afVals[i.dataset.cur]=i.value); }
 function closeDD(){ ["afTypeDD","afCurDD"].forEach(id=>$(id).hidden=true); $("afTypeBox").setAttribute("aria-expanded","false"); $("afCurPlus").setAttribute("aria-expanded","false"); }
 function renderSeg(){
+  $("afKarta").hidden=afType!=="karta";
   const t=ACC_TYPES.find(x=>x.v===afType);
   $("afTypeVal").innerHTML=t?esc(t.t):'<span class="ph">Tanlang</span>';
   $("afCurChips").innerHTML=afCurs.length?afCurs.map(c=>`<span class="cchip">${esc(c)}<button type="button" data-rm="${c}" aria-label="${c} ni olib tashlash">✕</button></span>`).join("")
@@ -5609,7 +5611,7 @@ function openCurDD(){
   const left=CURS.filter(x=>!afCurs.includes(x.v));
   dd.innerHTML=(left.length?left.map(x=>`<button type="button" class="dd-opt" data-cur="${x.v}"><b>${esc(x.v)}</b><span class="dd-sym">${esc(x.s)}</span></button>`).join("")
     :'<div class="dd-empty">Hamma valyutalar qo\'shilgan</div>')
-    +`<button type="button" class="dd-opt dd-new" data-cur-add>+ Yangi valyuta</button>`;
+    ;
   dd.hidden=false; $("afCurPlus").setAttribute("aria-expanded","true");
 }
 function renderSums(){
@@ -5625,6 +5627,7 @@ function openAccSheet(acc){
   $("afTitle").textContent=acc?"Hisobni tahrirlash":"Yangi hisob";
   $("afSave").textContent=acc?"Saqlash":"Qo'shish";
   $("afName").value=acc?acc.name:""; $("afNote").value=acc?acc.note:"";
+  $("afEgasi").value=acc&&acc.egasi||""; $("afRaqam").value=acc&&acc.karta||"";
   $("afTypeAdd").hidden=true; $("afCurAdd").hidden=true; closeDD();
   renderSeg();
   const m=$("accSheet"); m.classList.remove("out"); m.hidden=false; m.classList.add("in");
@@ -5674,6 +5677,7 @@ $("afTypeNew").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDef
 ["afCurNewCode","afCurNewSym"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addCurInline(); } }));
 $("afSums").addEventListener("input",e=>{ if(e.target.dataset.cur){ e.target.value=e.target.value.replace(/[^\d.,\s]/g,""); afVals[e.target.dataset.cur]=e.target.value; } });
 $("afCancel").onclick=closeAccSheet;
+$("afRaqam").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,19).replace(/(.{4})(?=.)/g,"$1 "); });
 $("accSheet").addEventListener("click",e=>{ if(e.target.id==="accSheet") closeAccSheet(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeAccSheet(); });
 $("accForm").addEventListener("submit",e=>{
@@ -5685,6 +5689,7 @@ $("accForm").addEventListener("submit",e=>{
   collectVals();
   const bals={}; afCurs.forEach(c=>bals[c]=parseSum(afVals[c]||""));
   const data={name:n,type:afType,curs:[...afCurs],bals,note:$("afNote").value.trim()};
+  data.egasi=afType==="karta"?$("afEgasi").value.trim():""; data.karta=afType==="karta"?$("afRaqam").value.trim():"";
   if(!metalYoz(data)) return;
   if(afEditId){ Object.assign(accounts.find(a=>a.id===afEditId),data); toast("Saqlandi"); }
   else { accounts.push({id:nextAcc++,...data}); toast("Hisob qo'shildi"); }
@@ -9637,7 +9642,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-d3b306", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-6d1383", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
