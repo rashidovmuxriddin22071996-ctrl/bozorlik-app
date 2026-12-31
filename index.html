@@ -4140,7 +4140,16 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 /* Tahrir paytida sahifa klaviatura balandligicha qo'shimcha surilsin (height:100% padding-bottom ni hisobga olmaydi) */
 body.tk-open{height:auto!important;min-height:100%}
 body.tk-open::after{content:"";display:block;height:calc(var(--kbH) + env(safe-area-inset-bottom,0px))}
-</style></head><body class="bz-lock">
+
+/* Hisobot: Mahsulot filtri */
+.an-tabs2{grid-template-columns:1fr 1fr 1fr}
+.pr-q{display:block;width:100%;box-sizing:border-box;height:38px;padding:0 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 5%,transparent);color:var(--fg);font:inherit;font-size:14px;outline:0}
+.pr-q:focus{border-color:var(--accent)}
+.pr-none{padding:10px;font-size:12.5px;color:var(--muted);text-align:center}
+.ap-pop [data-pr][hidden],.fs-list [data-pr][hidden]{display:none!important}
+.pr-r{width:100%;text-align:left;color:var(--fg);font:inherit}
+.pr-x{font-style:normal;font-size:12px;color:var(--muted);flex:none}
+.pr-all{width:100%;height:40px;margin-top:8px;border-radius:13px;border:1px solid var(--line);font-weight:800;font-size:13.5px;color:var(--fg);background:color-mix(in srgb,var(--fg) 5%,transparent)}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -9084,6 +9093,56 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   function shiftPer(dir){ const d=pdD(); if(F.pm==="d") d.setDate(d.getDate()+dir); else if(F.pm==="m"){ d.setDate(1); d.setMonth(d.getMonth()+dir); } else if(F.pm==="y") d.setFullYear(d.getFullYear()+dir); F.pd=iso(d); }
   function fData(a,b){ const out=[]; txs.forEach(t=>{ if(t.kind!==F.kind||t.cur!=="UZS"||!t.date||t.date<a||t.date>b) return; if(F.acc&&String(t.acc)!==F.acc) return;
       (t.lines&&t.lines.length?t.lines:[{path:txTitle(t),name:txTitle(t),sum:t.amt}]).forEach(l=>{ const parts=String(l.path||l.name||"Boshqa").split(" › "); if(F.cat&&parts[0]!==F.cat) return; out.push({t,l,parts,sum:Number(l.sum)||0}); }); }); return out; }
+  // --- Hisobot: «Mahsulot» filtri (bir yoki bir nechta mahsulot bo'yicha) ---
+  const prSel=new Map(); // yo'l -> {name,par}
+  let prQ="";
+  const PICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg>';
+  const prNom=v=>String(v).toLowerCase().replace(/[‘’ʻʼ`]/g,"'");
+  function prData(a,b){ const all=new Map(), recs=[];
+    txs.forEach(t=>{ if((t.kind!=="chiqim"&&t.kind!=="kirim")||t.cur!=="UZS"||!t.date) return;
+      (t.lines||[]).forEach(l=>{ const pth=String(l.path||l.name||""); if(!pth) return; const parts=pth.split(" › "), key=t.kind+"|"+pth;
+        let Q=all.get(key); if(!Q){ Q={key,name:parts[parts.length-1],par:parts.slice(0,-1).join(" › "),kind:t.kind,sum:0,n:0,qty:{}}; all.set(key,Q); }
+        if(t.date<a||t.date>b) return;
+        const v=Number(l.sum)||0, q=parseSum(l.qty), u=l.unit&&l.unit!==NO_UNIT?l.unit:""; Q.sum+=v; Q.n++; if(q>0) Q.qty[u]=(Q.qty[u]||0)+q;
+        if(prSel.has(key)) recs.push({t,l,key,sum:v,q:q>0?q:0,u}); }); });
+    prSel.forEach((s,key)=>{ if(!all.has(key)) all.set(key,{key,name:s.name,par:s.par,kind:key.split("|")[0],sum:0,n:0,qty:{}}); });
+    const list=[...all.values()].sort((x,y)=>y.sum-x.sum||x.name.localeCompare(y.name));
+    return {list,recs}; }
+  const prMiqdor=qty=>Object.entries(qty).map(([u,v])=>`${fmtN(Math.round(v*1000)/1000)}${u?" "+esc(u):""}`).join(" + ");
+  const prYashir=key=>prQ&&!prNom(key.slice(key.indexOf("|")+1)).includes(prNom(prQ));
+  const prSearch=()=>`<input type="search" class="pr-q" data-pr-q placeholder="Mahsulot qidirish…" value="${esc(prQ)}" autocomplete="off">`;
+  function prBar(R,pPop){
+    const sel=[...prSel.values()];
+    const label=!sel.length?"Barchasi":sel.length===1?sel[0].name:`${sel.length} ta mahsulot`;
+    const pick=anPop!=="pr"?"":`<div class="ap-pop">${prSearch()}<div class="ap-list">${prData(R.a,R.b).list.map(q=>`<button type="button" class="ap-o ${prSel.has(q.key)?"on":""}" data-pr="${esc(q.key)}"${prYashir(q.key)?" hidden":""}><span class="ap-oi">${PICO}</span><span>${esc(q.name)}<small class="ap-os">${esc(q.par)}${q.n?`${q.par?" · ":""}${n0(q.sum)} so'm`:""}</small></span><i class="ap-ck">${prSel.has(q.key)?"✓":""}</i></button>`).join("")||'<div class="pr-none">Hali mahsulot yozilmagan</div>'}</div>
+      <div class="ap-acts"><button type="button" class="af-reset" data-pr-clear>Tozalash</button><button type="button" class="af-apply" data-ap-close>Tayyor</button></div></div>`;
+    return `<div class="ap-bar fl"><button type="button" class="ap-b ${anPop==="pr"?"on":""}" data-ap="pr">${PICO}<span>${esc(label)}</span><svg class="ap-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
+      <button type="button" class="ap-b per ${anPop==="per"?"on":""}" data-ap="per"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>${esc(perLabel())}</span><svg class="ap-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
+      ${pick}${anPop==="per"?pPop:""}`; }
+  function prPane(R){
+    const D=prData(R.a,R.b), tanlangan=prSel.size>0;
+    const rows=(tanlangan?D.list.filter(q=>prSel.has(q.key)):D.list.filter(q=>q.n)), max=Math.max(1,...rows.map(q=>q.sum));
+    if(!tanlangan&&!rows.length) return `<div class="fl-empty"><b>Bu davrda mahsulot yozilmagan</b><small>Davrni o'zgartirib ko'ring.</small></div>`;
+    const yig=k=>rows.reduce((s,q)=>s+(q.kind===k?q.sum:0),0), chq=yig("chiqim"), kr=yig("kirim"), n=rows.reduce((s,q)=>s+q.n,0);
+    const qty={}; rows.forEach(q=>Object.entries(q.qty).forEach(([u,v])=>qty[u]=(qty[u]||0)+v));
+    const miq=tanlangan?prMiqdor(qty):"";
+    const title=!tanlangan?"Barcha mahsulotlar":prSel.size===1?[...prSel.values()][0].name:`${prSel.size} ta mahsulot`;
+    const bosh=`<div class="fs-head"><span class="fs-ic">${PICO}</span><span class="fs-t"><b>${esc(title)}</b><small>${n} ta yozuv${miq?" · "+miq:""}${!tanlangan?` · ${rows.length} ta mahsulot`:""}${kr&&chq?` · kirim +${n0(kr)}`:""}</small></span><b class="fs-sum">${n0(chq||kr)}<small> so'm</small></b></div>`;
+    const lst=`<div class="fs-list">${rows.map((q,j)=>`<button type="button" class="fs-r pr-r ${q.kind==="kirim"?"in":""}" style="--j:${j}" data-pr="${esc(q.key)}"${!tanlangan&&prYashir(q.key)?" hidden":""}><span class="fs-n"><b>${esc(q.name)}</b><small>${[esc(q.par),prMiqdor(q.qty),q.n>1?`${q.n} marta`:""].filter(Boolean).join(" · ")}</small><i class="fs-bar"><u style="width:${q.sum/max*100}%"></u></i></span><b class="fs-v">${q.kind==="kirim"?"+":""}${n0(q.sum)}</b>${tanlangan?'<i class="pr-x">✕</i>':""}</button>`).join("")}</div>`;
+    if(!tanlangan) return bosh+prSearch()+lst;
+    const recs=D.recs.sort((a,b)=>b.t.date.localeCompare(a.t.date)||(b.t.ts||0)-(a.t.ts||0));
+    const yozuv=recs.map((r,j)=>{ const izoh=[r.l.note,r.t.place,r.t.note].filter(Boolean)[0]||"", nom=prSel.size>1?prSel.get(r.key).name:"";
+      return `<div class="fs-r pr-rec ${r.t.kind==="kirim"?"in":""}" style="--j:${j}"><span class="fs-n"><b>${esc(dl(fromIso(r.t.date)))}</b><small>${esc([nom,r.q?`${fmtN(r.q)}${r.u?" "+r.u:""}`:"",izoh].filter(Boolean).join(" · "))}</small></span><b class="fs-v">${r.t.kind==="kirim"?"+":""}${n0(r.sum)}</b></div>`; }).join("");
+    return bosh+lst+(recs.length?`<div class="an-sub">Yozuvlar</div><div class="fs-list">${yozuv}</div>`:`<div class="fl-empty"><b>Bu davrda yozuv yo'q</b><small>Davrni o'zgartirib ko'ring.</small></div>`)+`<button type="button" class="pr-all" data-pr-clear>Barcha mahsulotlar</button>`; }
+  $("rpBody").addEventListener("click",e=>{
+    if(e.target.closest("[data-pr-clear]")){ prSel.clear(); prQ=""; anPop=null; paintAn(); return; }
+    const b=e.target.closest("[data-pr]"); if(!b) return;
+    const key=b.dataset.pr, l=b.closest(".ap-list"), top=l?l.scrollTop:0;
+    if(prSel.has(key)) prSel.delete(key); else { const parts=key.slice(key.indexOf("|")+1).split(" › "); prSel.set(key,{name:parts[parts.length-1],par:parts.slice(0,-1).join(" › ")}); }
+    paintAn(); const nl=document.querySelector("#rpBody .an-wrap .ap-list"); if(l&&nl) nl.scrollTop=top; });
+  $("rpBody").addEventListener("input",e=>{ const t=e.target; if(!t.matches("[data-pr-q]")) return; prQ=t.value.trim();
+    t.closest(".an-wrap").querySelectorAll("[data-pr]").forEach(x=>{ x.hidden=!!prYashir(x.dataset.pr); }); });
+
   function anHtml(){
     const R=range(), D=fData(R.a,R.b), P=fData(R.pa,R.pb);
     const tot=D.reduce((s,x)=>s+x.sum,0), ptot=P.reduce((s,x)=>s+x.sum,0), cnt=D.length, chg=ptot?Math.round((tot-ptot)/ptot*100):null;
@@ -9139,9 +9198,9 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
           :`<div class="fl-empty"><b>Bu davrda «${esc(S.name)}» bo'yicha yozuv yo'q</b><small>Davrni o'zgartirib ko'ring yoki filterni Profil › Kategoriyalar'da biriktiring.</small></div>`}`;
     const tahlil=`<div class="an-grid">${cards.map((c,i)=>`<div class="an-c ${c.cls||""}" style="--i:${i}"><span class="an-ic">${c.ic}</span><em>${c.t}</em><b>${c.v}</b><small>${c.s}</small></div>`).join("")}</div>
       ${rows?`<div class="an-sub">${F.cat?esc(F.cat)+" ichida":(F.kind==="chiqim"?"Chiqim":"Kirim")+" kategoriyalari"}</div>${rows}`:`<div class="an-empty">Tanlangan davrda ${kindW} yo'q</div>`}`;
-    return `<div class="an-wrap"><div class="an-sec"><div class="an-tabs2"><button type="button" data-an-tab="an" class="${anTab==="an"?"on":""}">Tahlil</button><button type="button" data-an-tab="flt" class="${anTab==="flt"?"on":""}">Filter${filters.length?`<i>${filters.length}</i>`:""}</button></div>${anTab==="an"?bar:fBar}<div class="an-pane" data-k="${anTab}">${anTab==="an"?tahlil:filterPane}</div></div>
+    return `<div class="an-wrap"><div class="an-sec"><div class="an-tabs2"><button type="button" data-an-tab="an" class="${anTab==="an"?"on":""}">Tahlil</button><button type="button" data-an-tab="flt" class="${anTab==="flt"?"on":""}">Filter${filters.length?`<i>${filters.length}</i>`:""}</button><button type="button" data-an-tab="pr" class="${anTab==="pr"?"on":""}">Mahsulot</button></div>${anTab==="an"?bar:anTab==="pr"?prBar(R,pPop):fBar}<div class="an-pane" data-k="${anTab}">${anTab==="an"?tahlil:anTab==="pr"?prPane(R):filterPane}</div></div>
       <div class="ai-sec"><div class="an-h"><span class="ai-t"><span class="ai-ic">✦</span>AI tahlil</span></div><div id="aiBody">${aiHtml()}</div></div></div>`; }
-  function paintAn(){ const w=document.querySelector("#rpBody .an-wrap"); if(!w) return; const t=document.createElement("div"); t.innerHTML=anHtml(); w.replaceWith(t.firstElementChild); $("rpBody").classList.toggle("flt-only",anTab==="flt"); }
+  function paintAn(){ const w=document.querySelector("#rpBody .an-wrap"); if(!w) return; const t=document.createElement("div"); t.innerHTML=anHtml(); w.replaceWith(t.firstElementChild); $("rpBody").classList.toggle("flt-only",anTab!=="an"); }
   function statsHtml(){ const X=analysis(), m=X.m, keys=X.keys.slice().sort((a,b)=>b.localeCompare(a));
     let tc=0, ti=0; keys.forEach(k=>{ tc+=m[k].chiqim; ti+=m[k].kirim; });
     const bal=accounts.reduce((s,a)=>s+(Number(a.bals&&a.bals.UZS)||0),0);
@@ -9171,7 +9230,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   renderReport=function(anim){
     if(stOpen){ $("rpBody").innerHTML=statsHtml(); $("rpBody").classList.remove("flt-only"); return; }
     const r=_rr.apply(this,arguments);
-    try{ $("rpBody").insertAdjacentHTML("afterbegin",cardHtml()+anHtml()); $("rpBody").classList.toggle("flt-only",anTab==="flt"); }catch(_){}
+    try{ $("rpBody").insertAdjacentHTML("afterbegin",cardHtml()+anHtml()); $("rpBody").classList.toggle("flt-only",anTab!=="an"); }catch(_){}
     return r; };
   $("rpBody").addEventListener("click",e=>{
     const fs=e.target.closest("[data-fl-sel]"); if(fs){ const v=fs.dataset.flSel; const f=filters.find(z=>String(z.id)===v); anSel=f?f.id:v; anPop=null; paintAn(); return; }
@@ -9226,7 +9285,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-af34dc", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-2d2f83", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
