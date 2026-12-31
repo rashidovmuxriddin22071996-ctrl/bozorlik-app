@@ -4239,6 +4239,7 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 .gr3-b.s{min-width:104px;justify-content:flex-end}
 .gh-row.gh-q{gap:5px;padding:5px 6px 5px 9px;min-height:44px;border-radius:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 3%,var(--surface))}.gh-q .pr-nom b{font-size:13px}.gh-q .gh-acts{flex-direction:row;margin-left:0}.gh-q .gh-a{width:30px;height:32px;border-radius:10px}
 .gh-q .pr-box.m{width:auto;min-width:66px}.gh-q .pr-box b{overflow:visible}
+.gr3-b.q{min-width:50px;justify-content:center}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -7997,7 +7998,7 @@ gtRow=function(nm,n,i,ltot,meta,ctx){
   for(const p of [...(ctx||[]),nm]){ node=lvl.find(x=>x.name===p); if(!node) break; lvl=kids(node); }
   const c=PAL[i%PAL.length], pc=ltot?n.sum/ltot*100:0;
   const ic=node&&node.img?`<span class="gr3-ic img"><img src="${node.img}" alt=""></span>`:`<span class="gr3-ic">${node&&CI[node.icon]&&node.icon!=="tag"?svg(CI[node.icon]):esc((nm.trim()[0]||"?").toUpperCase())}</span>`;
-  return `<button type="button" class="gr2 gr3" data-gt="${esc(nm)}" style="--c:${c}">${ic}<span class="gr3-n">${esc(nm)}</span><span class="gr3-b p">${pc<1?"<1":Math.round(pc)}%</span><span class="gr3-b s">${money(Math.round(n.sum*100)/100,gCur)}</span></button>`;
+  return `<button type="button" class="gr2 gr3" data-gt="${esc(nm)}" style="--c:${c}">${ic}<span class="gr3-n">${esc(nm)}</span>${Object.keys(n.kids).length?`<span class="gr3-b p">${pc<1?"<1":Math.round(pc)}%</span>`:mjMiq(n.qb)?`<span class="gr3-b q">${mjMiq(n.qb)}</span>`:""}<span class="gr3-b s">${money(Math.round(n.sum*100)/100,gCur)}</span></button>`;
 };// --- Grafika: kategoriya sahifasi ---
 let gtEdit=null, gtDel=null;
 function gtRow(nm,n,i,ltot,meta,ctx){
@@ -9453,7 +9454,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-bbd669", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-321cc7", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
