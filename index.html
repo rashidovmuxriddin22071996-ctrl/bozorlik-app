@@ -4149,7 +4149,9 @@ body.tk-open::after{content:"";display:block;height:calc(var(--kbH) + env(safe-a
 .ap-pop [data-pr][hidden],.fs-list [data-pr][hidden]{display:none!important}
 .pr-r{width:100%;text-align:left;color:var(--fg);font:inherit}
 .pr-x{font-style:normal;font-size:12px;color:var(--muted);flex:none}
-.pr-all{width:100%;height:40px;margin-top:8px;border-radius:13px;border:1px solid var(--line);font-weight:800;font-size:13.5px;color:var(--fg);background:color-mix(in srgb,var(--fg) 5%,transparent)}</style></head><body class="bz-lock">
+.pr-all{width:100%;height:40px;margin-top:8px;border-radius:13px;border:1px solid var(--line);font-weight:800;font-size:13.5px;color:var(--fg);background:color-mix(in srgb,var(--fg) 5%,transparent)}
+/* Hali kelmagan sanadagi yozuvlar: shaffofroq */
+.j-day.kel,.j-sum.kel .js-row,#jList.kel,.kel-g #gTotal>b,.kel-g #gTotal~*,#gChart [data-gb].kel,#rpBody.kel>.ms-card,#rpBody.kel .rp-sec,.an-pane.kel,.fs-r.kel,.ms-r2.kel{filter:opacity(.48)}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -7045,7 +7047,7 @@ function jAggHtml(inM,mode){
     const rows=Object.values(days[d]).sort((a,b)=>b.sum-a.sum), tot={};
     rows.forEach(r=>{ tot[r.cur]=(tot[r.cur]||0)+(r.kind==="kirim"?r.sum:-r.sum); });
     const dsum=Object.keys(tot).map(c=>`<span class="${tot[c]<0?"neg":"pos"}">${tot[c]<0?"−":"+"}${money(Math.abs(Math.round(tot[c]*100)/100),c)}</span>`).join(" ");
-    return `<div class="j-day"><div class="j-dh"><span>${dayTitle(d)}</span><span class="j-ds">${dsum}</span></div><div class="j-card ja-card">${rows.map((r,i)=>{
+    return `<div class="j-day${d>todayISO()?" kel":""}"><div class="j-dh"><span>${dayTitle(d)}</span><span class="j-ds">${dsum}</span></div><div class="j-card ja-card">${rows.map((r,i)=>{
       const k=KIND_UI[r.kind];
       const meta=mode==="prod"?`${fmtN(Math.round(r.qty*1000)/1000)} ${esc(r.unit||"ta")}${r.n>1?` · ${r.n} marta`:""}`:`${r.kids.size} ta mahsulot · ${r.n} marta`;
       return `<div class="ja-row ${mode}" style="--i:${i}"><span class="ja-ic ${k.cls}">${ICO[mode]}</span><span class="ja-t"><b>${esc(r.name)}</b><small>${r.sub?esc(r.sub)+" · ":""}${meta}</small></span><span class="ja-amt ${k.cls}">${k.sign}${money(Math.round(r.sum*100)/100,r.cur)}</span></div>`; }).join("")}</div></div>`;
@@ -7061,6 +7063,7 @@ function renderJournal(){
   const fmtTot=o=>{ const k=Object.keys(o); return k.length?k.map(c=>`<b>${money(Math.round(o[c]*100)/100,c)}</b>`).join(""):"<b>0</b>"; };
   $("jSum").innerHTML=`<div class="js-h"><span class="ym-nav j"><button type="button" class="ym-ar" data-jsh="-1" aria-label="Oldingi oy">‹</button><button type="button" class="ym-btn" data-ymj data-ym-anchor>${capM(jM)} ${jY}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="ym-ar" data-jsh="1" aria-label="Keyingi oy" ${atNow?"disabled":""}>›</button></span><span>${inM.length} ta yozuv</span></div>
     <div class="js-row"><div class="js-c in"><span>Kirim</span>${fmtTot(tot.kirim)}</div><div class="js-c out"><span>Chiqim</span>${fmtTot(tot.chiqim)}</div></div>`;
+  const kelOy=ym>todayISO().slice(0,7); $("jSum").classList.toggle("kel",kelOy); $("jList").classList.toggle("kel",kelOy&&["fold","cat"].includes(jFilter));
   if(jFilter==="prod"||jFilter==="fold"||jFilter==="cat"){ $("jList").innerHTML=jAggHtml(inM,jFilter); return; }
   const list=inM.filter(t=>jFilter==="all"||t.kind===jFilter||!["chiqim","kirim","tranzit"].includes(jFilter)).slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
   if(!list.length){ $("jList").innerHTML=`<div class="empty j-empty">${capM(jM)} ${jY} oyida ${jFilter==="all"?"":{chiqim:"chiqim ",kirim:"kirim ",tranzit:"tranzit "}[jFilter]}yozuv yo'q</div>`; return; }
@@ -7068,7 +7071,7 @@ function renderJournal(){
   $("jList").innerHTML=Object.keys(groups).map(d=>{
     const g=groups[d], day={}; g.forEach(t=>{ if(t.kind!=="tranzit"){ const k=t.cur; day[k]=(day[k]||0)+(t.kind==="kirim"?t.amt:-t.amt); } });
     const dsum=Object.keys(day).map(c=>`<span class="${day[c]<0?"neg":"pos"}">${day[c]<0?"−":"+"}${money(Math.abs(Math.round(day[c]*100)/100),c)}</span>`).join(" ");
-    return `<div class="j-day"><div class="j-dh"><span>${dayTitle(d)}</span><span class="j-ds">${dsum}</span></div><div class="j-card">${g.map(t=>{
+    return `<div class="j-day${d>todayISO()?" kel":""}"><div class="j-dh"><span>${dayTitle(d)}</span><span class="j-ds">${dsum}</span></div><div class="j-card">${g.map(t=>{
       const k=KIND_UI[t.kind], open=jOpen===t.id;
       if(jEdit===t.id) return jEditor(t);
       if(jDel===t.id&&!open) return `<div class="j-ask j-ask2"><p><b>${esc(txTitle(t))} · ${money(t.amt,t.cur)}</b> o'chirilsinmi?<small>Hisob balansi qaytariladi.</small></p><button type="button" class="sm" data-jno>Yo'q</button><button type="button" class="sm danger" data-jyes="${t.id}">O'chirish</button></div>`;
@@ -7511,6 +7514,8 @@ function renderGraph(anim=true){
       return gtRow(nm,n,i,ltot,meta);
     }).join("")}</div>`:`<div class="g-none">Bu davrda ${gKind} yo'q</div>`);
   }
+  $("gTotal").parentElement.classList.toggle("kel-g",pool.length>0&&pool.every(t=>t.date>todayISO()));
+  document.querySelectorAll("#gChart [data-gb]").forEach(g=>{ const b=B[+g.dataset.gb], m=b?pool.filter(t=>t.kind===gKind&&b.match(t)):[]; g.classList.toggle("kel",m.length>0&&m.every(t=>t.date>todayISO())&&!pool.every(t=>t.date>todayISO())); });
   // taqqoslash
   const diff=kir-chq, tot=kir+chq||1;
   $("gCmp").innerHTML=`<div class="gc-bar"><span class="in" style="width:${kir/tot*100}%"></span><span class="out" style="width:${chq/tot*100}%"></span></div>
@@ -9132,7 +9137,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     if(!tanlangan) return bosh+prSearch()+lst;
     const recs=D.recs.sort((a,b)=>b.t.date.localeCompare(a.t.date)||(b.t.ts||0)-(a.t.ts||0));
     const yozuv=recs.map((r,j)=>{ const izoh=[r.l.note,r.t.place,r.t.note].filter(Boolean)[0]||"", nom=prSel.size>1?prSel.get(r.key).name:"";
-      return `<div class="fs-r pr-rec ${r.t.kind==="kirim"?"in":""}" style="--j:${j}"><span class="fs-n"><b>${esc(dl(fromIso(r.t.date)))}</b><small>${esc([nom,r.q?`${fmtN(r.q)}${r.u?" "+r.u:""}`:"",izoh].filter(Boolean).join(" · "))}</small></span><b class="fs-v">${r.t.kind==="kirim"?"+":""}${n0(r.sum)}</b></div>`; }).join("");
+      return `<div class="fs-r pr-rec ${r.t.kind==="kirim"?"in":""}${r.t.date>todayISO()&&R.a<=todayISO()?" kel":""}" style="--j:${j}"><span class="fs-n"><b>${esc(dl(fromIso(r.t.date)))}</b><small>${esc([nom,r.q?`${fmtN(r.q)}${r.u?" "+r.u:""}`:"",izoh].filter(Boolean).join(" · "))}</small></span><b class="fs-v">${r.t.kind==="kirim"?"+":""}${n0(r.sum)}</b></div>`; }).join("");
     return bosh+lst+(recs.length?`<div class="an-sub">Yozuvlar</div><div class="fs-list">${yozuv}</div>`:`<div class="fl-empty"><b>Bu davrda yozuv yo'q</b><small>Davrni o'zgartirib ko'ring.</small></div>`)+`<button type="button" class="pr-all" data-pr-clear>Barcha mahsulotlar</button>`; }
   $("rpBody").addEventListener("click",e=>{
     if(e.target.closest("[data-pr-clear]")){ prSel.clear(); prQ=""; anPop=null; paintAn(); return; }
@@ -9198,7 +9203,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
           :`<div class="fl-empty"><b>Bu davrda «${esc(S.name)}» bo'yicha yozuv yo'q</b><small>Davrni o'zgartirib ko'ring yoki filterni Profil › Kategoriyalar'da biriktiring.</small></div>`}`;
     const tahlil=`<div class="an-grid">${cards.map((c,i)=>`<div class="an-c ${c.cls||""}" style="--i:${i}"><span class="an-ic">${c.ic}</span><em>${c.t}</em><b>${c.v}</b><small>${c.s}</small></div>`).join("")}</div>
       ${rows?`<div class="an-sub">${F.cat?esc(F.cat)+" ichida":(F.kind==="chiqim"?"Chiqim":"Kirim")+" kategoriyalari"}</div>${rows}`:`<div class="an-empty">Tanlangan davrda ${kindW} yo'q</div>`}`;
-    return `<div class="an-wrap"><div class="an-sec"><div class="an-tabs2"><button type="button" data-an-tab="an" class="${anTab==="an"?"on":""}">Tahlil</button><button type="button" data-an-tab="flt" class="${anTab==="flt"?"on":""}">Filter${filters.length?`<i>${filters.length}</i>`:""}</button><button type="button" data-an-tab="pr" class="${anTab==="pr"?"on":""}">Mahsulot</button></div>${anTab==="an"?bar:anTab==="pr"?prBar(R,pPop):fBar}<div class="an-pane" data-k="${anTab}">${anTab==="an"?tahlil:anTab==="pr"?prPane(R):filterPane}</div></div>
+    return `<div class="an-wrap"><div class="an-sec"><div class="an-tabs2"><button type="button" data-an-tab="an" class="${anTab==="an"?"on":""}">Tahlil</button><button type="button" data-an-tab="flt" class="${anTab==="flt"?"on":""}">Filter${filters.length?`<i>${filters.length}</i>`:""}</button><button type="button" data-an-tab="pr" class="${anTab==="pr"?"on":""}">Mahsulot</button></div>${anTab==="an"?bar:anTab==="pr"?prBar(R,pPop):fBar}<div class="an-pane${R.a>todayISO()?" kel":""}" data-k="${anTab}">${anTab==="an"?tahlil:anTab==="pr"?prPane(R):filterPane}</div></div>
       <div class="ai-sec"><div class="an-h"><span class="ai-t"><span class="ai-ic">✦</span>AI tahlil</span></div><div id="aiBody">${aiHtml()}</div></div></div>`; }
   function paintAn(){ const w=document.querySelector("#rpBody .an-wrap"); if(!w) return; const t=document.createElement("div"); t.innerHTML=anHtml(); w.replaceWith(t.firstElementChild); $("rpBody").classList.toggle("flt-only",anTab!=="an"); }
   function statsHtml(){ const X=analysis(), m=X.m, keys=X.keys.slice().sort((a,b)=>b.localeCompare(a));
@@ -9207,7 +9212,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     let lastY=null, rows=""; const mx=Math.max(1,...keys.map(k=>Math.max(m[k].chiqim,m[k].kirim)));
     keys.forEach((k,i)=>{ const [y,mm]=k.split("-"), o=m[k], b=o.kirim-o.chiqim;
       if(y!==lastY){ rows+=`<div class="ms-y"><span>${y}</span></div>`; lastY=y; }
-      rows+=`<button type="button" class="ms-r2" data-ms-go="${k}" style="--i:${i}"><span class="ms-mo"><b>${MN[+mm-1].slice(0,3)}</b><small>${y}</small></span>
+      rows+=`<button type="button" class="ms-r2${k>todayISO().slice(0,7)?" kel":""}" data-ms-go="${k}" style="--i:${i}"><span class="ms-mo"><b>${MN[+mm-1].slice(0,3)}</b><small>${y}</small></span>
         <span class="ms-mid"><span class="ms-line"><em class="o">Chiqim</em><i><u class="o" style="width:${o.chiqim/mx*100}%"></u></i><b class="o">${n0(o.chiqim)}</b></span><span class="ms-line"><em class="i">Kirim</em><i><u class="i" style="width:${o.kirim/mx*100}%"></u></i><b class="i">${n0(o.kirim)}</b></span></span>
         <span class="ms-bl ${b<0?"neg":"pos"}">${b<0?"−":b>0?"+":""}${n0(Math.abs(b))}</span></button>`; });
     const fmtP=v=>v==null?"—":(v>0?"+":"")+v+"%";
@@ -9229,7 +9234,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   const _rr=renderReport;
   renderReport=function(anim){
     if(stOpen){ $("rpBody").innerHTML=statsHtml(); $("rpBody").classList.remove("flt-only"); return; }
-    const r=_rr.apply(this,arguments);
+    const r=_rr.apply(this,arguments); $("rpBody").classList.toggle("kel",`${rY}-${String(rM+1).padStart(2,"0")}`>todayISO().slice(0,7));
     try{ $("rpBody").insertAdjacentHTML("afterbegin",cardHtml()+anHtml()); $("rpBody").classList.toggle("flt-only",anTab!=="an"); }catch(_){}
     return r; };
   $("rpBody").addEventListener("click",e=>{
@@ -9285,7 +9290,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-2d2f83", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-531338", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
