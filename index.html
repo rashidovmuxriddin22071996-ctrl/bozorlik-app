@@ -4313,6 +4313,12 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 #valQ:focus{outline:none;border-color:var(--accent)}
 .val-tan .bank-list{flex:1 0 100%;margin-top:0}
 body.tk-open #valList{max-height:calc(100vh - var(--tk-h,260px) - 90px)}
+
+/* o'tkazma komissiyasi */
+#txFeeBox{margin-top:10px}
+.tx-fee{display:flex;align-items:center;gap:8px}
+.tx-fee input{flex:1;min-width:0}
+.tx-fee span{font-size:13px;color:var(--muted);font-weight:700}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -4418,7 +4424,7 @@ body.tk-open #valList{max-height:calc(100vh - var(--tk-h,260px) - 90px)}
     const E = {}, add = (a, c, n) => { const k = a + "|" + c; E[k] = (E[k] || 0) + n; };
     for (const t of st.txs || []) {
       const n = Number(t.amt) || 0;
-      if (t.kind === "tranzit") { add(t.from, t.cur, -n); add(t.to, t.cur, n); }
+      if (t.kind === "tranzit") { add(t.from, t.cur, -n - (Number(t.fee) || 0)); add(t.to, t.cur, n); }
       else add(t.acc, t.cur, t.kind === "chiqim" ? -n : n);
     }
     for (const a of st.accounts || []) for (const h of a.hist || []) { add(a.id, h.from, -(Number(h.amt) || 0)); add(a.id, h.to, Number(h.out) || 0); }
@@ -4969,6 +4975,7 @@ window.bzLS = BZ.LS;
         <div class="cv-col"><span class="fl">Qaysi hisobga</span><select id="txTo" aria-label="Qaysi hisobga"></select></div>
       </div>
     </div>
+    <div id="txFeeBox" hidden><label class="fl" for="txFee">Komissiya (ixtiyoriy)</label><div class="tx-fee"><input id="txFee" type="text" inputmode="none" placeholder="0" autocomplete="off"><span id="txFeeCur"></span></div></div>
     <div class="tx-avail" id="txAvail"></div>
 
     <label class="fl" for="txNote">Izoh</label>
@@ -6550,7 +6557,7 @@ function orCard(pool){
   const row=(k,nm,list,n)=>`<button type="button" class="or-row ${k}${gKind===k?" on":""}" ${k==="tranzit"?"data-ortr":`data-ork="${k}"`}><i></i><span><b>${nm}</b><small>${n} ta yozuv</small></span><span class="or-amts">${gAmts(list)}</span></button>`;
   const of=k=>pool.filter(t=>t.kind===k);
   box.innerHTML=`<div class="or-card">${row("kirim","Kirim",of("kirim"),of("kirim").length)}${row("chiqim","Chiqim",of("chiqim"),of("chiqim").length)}${row("tranzit","Tranzit",tr,tr.length)}
-    ${tr.length?`<div class="or-trs">${tr.map(t=>`<div class="or-tr"><small>${orDay(t.date)}</small><span>${esc(accName(t.from))} → ${esc(accName(t.to))}</span><b>${money(t.amt,t.cur)}</b></div>`).join("")}</div>`:""}</div>`;
+    ${tr.length?`<div class="or-trs">${tr.map(t=>`<div class="or-tr"><small>${orDay(t.date)}</small><span>${esc(accName(t.from))} → ${esc(accName(t.to))}</span><b>${money(t.amt,t.cur)}${t.fee?`<small> + ${money(t.fee,t.cur)} komissiya</small>`:""}</b></div>`).join("")}</div>`:""}</div>`;
 }
 
 // Sana tanlash oynasi
@@ -6843,6 +6850,7 @@ function renderTx(){
   if(txKind!=="tranzit"){
     renderLevels(); renderLines();
   }
+  $("txFeeBox").hidden=!(txKind==="tranzit"&&["txFrom","txTo"].some(i=>accounts.find(a=>a.id===+$(i).value)?.type==="karta")); $("txFeeCur").textContent=$("txCurSym").textContent;
   $("txAvail").textContent=acc&&txCur&&txKind!=="kirim"?`Hisobda: ${money(acc.bals[txCur]||0,txCur)}`:"";
 }
 function openTx(){
@@ -6851,7 +6859,7 @@ function openTx(){
   $("txAcc").innerHTML=accOpts(pulli()[0].id);
   $("txFrom").innerHTML='<option value=""></option>'+accOpts(-1); $("txFrom").value="";
   $("txTo").innerHTML='<option value=""></option>'+accOpts(-1); $("txTo").value="";
-  $("txSum").value=""; $("txNote").value=""; $("txDate").value=todayISO();
+  $("txSum").value=""; $("txFee").value=""; $("txNote").value=""; $("txDate").value=todayISO();
   renderTx();
   const m=$("txSheet"); m.classList.remove("out"); m.hidden=false; m.classList.add("in");
   setTimeout(()=>$("txSum").focus(),150);
@@ -6873,6 +6881,7 @@ $("txCurs").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); 
 ["txAcc","txFrom","txTo"].forEach(id=>$(id).addEventListener("change",renderTx));
 $("txSwap").onclick=()=>{ const f=$("txFrom").value; $("txFrom").value=$("txTo").value; $("txTo").value=f; renderTx(); };
 $("txSum").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,\s+\-]/g,""); });
+$("txFee").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,\s+\-]/g,""); });
 $("txCancel").onclick=closeTx;
 $("txSheet").addEventListener("click",e=>{ /* faqat Bekor qilish yoki Saqlash orqali yopiladi */ });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeTx(); });
@@ -6887,11 +6896,13 @@ $("txForm").addEventListener("submit",e=>{
     if(!amt){ toast("Summani yozing"); $("txSum").focus(); return; }
     const from=accounts.find(a=>a.id===+$("txFrom").value), to=accounts.find(a=>a.id===+$("txTo").value);
     if(!from||!to||from===to){ toast("Ikki xil hisob tanlang"); return; }
-    if(amt>(from.bals[txCur]||0)){ toast("Hisobda yetarli mablag' yo'q"); return; }
-    from.bals[txCur]=r2((from.bals[txCur]||0)-amt);
+    if($("txFeeBox").hidden) $("txFee").value=""; else if(/\d[+\-]/.test($("txFee").value)) kpEval($("txFee"));
+    const fee=r2(Math.abs(parseSum($("txFee").value)||0));
+    if(r2(amt+fee)>(from.bals[txCur]||0)){ toast("Hisobda yetarli mablag' yo'q"); return; }
+    from.bals[txCur]=r2((from.bals[txCur]||0)-amt-fee);
     if(!to.curs.includes(txCur)) to.curs.push(txCur);
     to.bals[txCur]=r2((to.bals[txCur]||0)+amt);
-    txs.push({id:Date.now(),ts:Date.now(),place:txPlace||"",...base,amt,from:from.id,to:to.id}); toast(`${from.name} → ${to.name} o'tkazildi`);
+    txs.push({id:Date.now(),ts:Date.now(),place:txPlace||"",...base,amt,...(fee?{fee}:{}),from:from.id,to:to.id}); toast(`${from.name} → ${to.name} o'tkazildi`);
   } else {
     syncLines();
     if(!txLines.length){ toast("Qidiruvdan mahsulot qo'shing"); $("txSearch").focus(); return; }
@@ -6929,9 +6940,11 @@ kp.addEventListener("pointerdown",e=>e.preventDefault());
 function fire(el){ el.dispatchEvent(new Event("input",{bubbles:true})); }
 function kpCalc(str){ const t=String(str).replace(/\s/g,"").replace(/,/g,".").replace(/[+\-]$/,""); if(!/^-?[\d.]+([+\-][\d.]+)*$/.test(t)) return parseSum(t)||0; let sum=0; (t.match(/[+\-]?[\d.]+/g)||[]).forEach(x=>sum+=parseFloat(x)||0); return Math.round(sum*100)/100; }
 function kpEval(el){ if(el&&/\d[+\-]/.test(el.value)){ const r=kpCalc(el.value); el.value=r>0?String(r):""; el.dispatchEvent(new Event("input",{bubbles:true})); } }
-document.addEventListener("focusout",e=>{ if(e.target.matches&&e.target.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum,#txSum")) kpEval(e.target); },true);
+document.addEventListener("focusout",e=>{ if(e.target.matches&&e.target.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum,#txSum,#txFee")) kpEval(e.target); },true);
 $("txSum").addEventListener("focusin",()=>{ const st=$("kpSaveT"); if(st) st.textContent="O'tkazish"; const dk=kp.querySelector('[data-k="done"]'); if(dk) dk.textContent="✓"; kpShow(true); });
-$("txSum").addEventListener("focusout",()=>{ setTimeout(()=>{ const a=document.activeElement; if(!a||!a.matches||!a.matches("[data-lq],[data-lp],#txSum")) kpShow(false); },0); });
+$("txFee").addEventListener("focusin",()=>{ const st=$("kpSaveT"); if(st) st.textContent="O'tkazish"; const dk=kp.querySelector('[data-k="done"]'); if(dk) dk.textContent="✓"; kpShow(true); requestAnimationFrame(()=>requestAnimationFrame(()=>fitAboveKp($("txFee")))); });
+$("txFee").addEventListener("focusout",()=>{ setTimeout(()=>{ const a=document.activeElement; if(!a||!a.matches||!a.matches("[data-lq],[data-lp],#txSum,#txFee")) kpShow(false); },0); });
+$("txSum").addEventListener("focusout",()=>{ setTimeout(()=>{ const a=document.activeElement; if(!a||!a.matches||!a.matches("[data-lq],[data-lp],#txSum,#txFee")) kpShow(false); },0); });
 function splitTxs(){ let n=0; const out=[]; txs.forEach(t=>{ if(t.kind!=="tranzit"&&(t.lines||[]).length>1){ t.lines.forEach((l,i)=>{ out.push({...t,id:t.id<1e12?t.id*100+i:(i?nextT++:t.id),ts:(t.ts||t.id)+i,amt:Math.round((l.sum||0)*100)/100,lines:[l]}); }); n++; } else out.push(t); });
   if(n){ txs.length=0; out.forEach(x=>txs.push(x)); } return n; }
 function txFieldRows(){ // ko'rinish tartibida: qidiruv, qatorlar (tepadan pastga), izoh
@@ -6946,7 +6959,7 @@ function txVert(el,dir){ const R=txFieldRows(); let ri=-1, ci=0; R.forEach((row,
 function moveTo(el,atEnd){ if(!el) return false; el.focus(); const n=atEnd?el.value.length:0; try{ el.setSelectionRange(n,n); }catch(_){} return true; }
 kp.addEventListener("click",e=>{
   const b=e.target.closest("[data-k]"); if(!b) return;
-  const el=document.activeElement; if(!el||!el.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum,#txSum")) return;
+  const el=document.activeElement; if(!el||!el.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum,#txSum,#txFee")) return;
   const tahrir=el.id==="lnEditQty"||el.id==="lnEditSum";
   if(tahrir){ const k1=b.dataset.k, q=$("lnEditQty"), s=$("lnEditSum");
     if(k1==="edit"||k1==="del"||k1==="note") return;
@@ -7358,7 +7371,7 @@ function renderJournal(){
       const single=t.kind!=="tranzit"&&(t.lines||[]).length<=1;
       if(single){ return jDel===t.id?row+`<div class="j-det j-det1"><div class="j-ask"><p>Yozuv o'chirilsinmi? Hisob balansi qaytariladi.</p><button type="button" class="sm" data-jno>Yo'q</button><button type="button" class="sm danger" data-jyes="${t.id}">O'chirish</button></div></div>`:row; }
       if(!open) return row;
-      const det=t.kind==="tranzit"?`<div class="j-li"><span>${esc(accName(t.from))} → ${esc(accName(t.to))}</span><b>${money(t.amt,t.cur)}</b></div>`
+      const det=t.kind==="tranzit"?`<div class="j-li"><span>${esc(accName(t.from))} → ${esc(accName(t.to))}</span><b>${money(t.amt,t.cur)}</b></div>${t.fee?`<div class="j-li"><span>Komissiya</span><b>${money(t.fee,t.cur)}</b></div>`:""}`
         :(t.lines||[]).map((l,li)=>{
           if(jLE&&jLE.t===t.id&&jLE.i===li){ const uu=unitOfPath(l.path||l.name,t.kind);
             return `<div class="jl-ed" data-jl-ed><div class="cpk-wrap"><em class="cpk-l">Kategoriya</em>${cpkHtml(l.path||l.name,t.kind)}</div>
@@ -7381,7 +7394,7 @@ function unitOfPath(path,kind){ const n=nodeOfPath(path,kind); if(n&&n.unit===NO
 function jEditor(t){
   const accOpts=sel=>pulli().map(a=>`<option value="${a.id}"${a.id===sel?" selected":""}>${esc(a.name)}</option>`).join("");
   const head=`<div class="gte-it j-eh"><label class="gte-f"><span>Sana</span><input type="date" data-jf2="date" value="${t.date}"></label>${t.kind==="tranzit"
-    ?`<label class="gte-f"><span>Summa (${esc(t.cur)})</span><input data-jf2="amt" inputmode="decimal" value="${t.amt}"></label><label class="gte-f"><span>Qaysi hisobdan</span><select data-jf2="from">${accOpts(t.from)}</select></label><label class="gte-f"><span>Qaysi hisobga</span><select data-jf2="to">${accOpts(t.to)}</select></label>`
+    ?`<label class="gte-f"><span>Summa (${esc(t.cur)})</span><input data-jf2="amt" inputmode="decimal" value="${t.amt}"></label>${t.fee||[t.from,t.to].some(i=>accounts.find(a=>a.id===i)?.type==="karta")?`<label class="gte-f"><span>Komissiya (${esc(t.cur)})</span><input data-jf2="fee" inputmode="decimal" value="${t.fee||""}" placeholder="0"></label>`:""}<label class="gte-f"><span>Qaysi hisobdan</span><select data-jf2="from">${accOpts(t.from)}</select></label><label class="gte-f"><span>Qaysi hisobga</span><select data-jf2="to">${accOpts(t.to)}</select></label>`
     :`<label class="gte-f"><span>Hisob</span><select data-jf2="acc">${accOpts(t.acc)}</select></label>`}</div>`;
   const lines=t.kind==="tranzit"?"":(t.lines||[]).map((l,i)=>{ const units=[...new Set([...(l.unit?[l.unit]:[]),...UNITS])];
     return `<div class="gte-it j-li2" data-li="${i}"><div class="cpk-wrap"><em class="cpk-l">Kategoriya</em>${cpkHtml(l.path||l.name,t.kind)}</div>
@@ -7395,7 +7408,7 @@ function jSave(id){
   const t=txs.find(x=>x.id===id), box=document.querySelector(`.j-ed[data-jid="${id}"]`); if(!t||!box) return false;
   const g=f=>box.querySelector(`[data-jf2="${f}"]`)?.value, date=g("date"); if(!date){ toast("Sanani tanlang"); return false; }
   if(t.kind==="tranzit"){ const amt=parseSum(g("amt")), from=+g("from"), to=+g("to"); if(!amt){ toast("Summani yozing"); return false; } if(from===to){ toast("Hisoblar har xil bo'lsin"); return false; }
-    revertTx(t); Object.assign(t,{date,amt,from,to}); const A=i=>accounts.find(a=>a.id===i), f=A(from), tt=A(to); if(f) f.bals[t.cur]=Math.round(((f.bals[t.cur]||0)-amt)*100)/100; if(tt) tt.bals[t.cur]=Math.round(((tt.bals[t.cur]||0)+amt)*100)/100; return true; }
+    const fee=g("fee")==null?(t.fee||0):Math.abs(parseSum(g("fee"))||0); revertTx(t); Object.assign(t,{date,amt,from,to}); if(fee) t.fee=fee; else delete t.fee; const A=i=>accounts.find(a=>a.id===i), f=A(from), tt=A(to); if(f) f.bals[t.cur]=Math.round(((f.bals[t.cur]||0)-amt-fee)*100)/100; if(tt) tt.bals[t.cur]=Math.round(((tt.bals[t.cur]||0)+amt)*100)/100; return true; }
   const ed=[...box.querySelectorAll(".j-li2")].map(el=>{ const q=f=>el.querySelector(`[data-f="${f}"]`).value; const pth=el.querySelector('input[data-f="path"]').value, uu=unitOfPath(pth,t.kind); return {i:+el.dataset.li,path:pth,qty:uu===null?0:parseSum(q("qty")),unit:uu||"",sum:parseSum(q("sum"))}; });
   if(ed.some(e=>!e.sum)){ toast("Narx bo'sh bo'lmasin"); return false; }
   revertTx(t); t.date=date; t.acc=+g("acc");
@@ -7404,7 +7417,7 @@ function jSave(id){
 }
 function revertTx(t){
   const r2=n=>Math.round(n*100)/100, A=id=>accounts.find(a=>a.id===id);
-  if(t.kind==="tranzit"){ const f=A(t.from), to=A(t.to); if(f) f.bals[t.cur]=r2((f.bals[t.cur]||0)+t.amt); if(to) to.bals[t.cur]=r2((to.bals[t.cur]||0)-t.amt); }
+  if(t.kind==="tranzit"){ const f=A(t.from), to=A(t.to); if(f) f.bals[t.cur]=r2((f.bals[t.cur]||0)+t.amt+(t.fee||0)); if(to) to.bals[t.cur]=r2((to.bals[t.cur]||0)-t.amt); }
   else { const a=A(t.acc); if(a) a.bals[t.cur]=r2((a.bals[t.cur]||0)+(t.kind==="chiqim"?t.amt:-t.amt)); }
 }
 $("jSum").addEventListener("click",e=>{ const a=e.target.closest("[data-jsh]"); if(a){ jShift(+a.dataset.jsh); return; } const b=e.target.closest("[data-ymj]"); if(b){ if(ymState){ ymClose(); return; } ymOpen(b,jY,jM,false,(y,m)=>{ jY=y; jM=m; jOpen=jDel=null; renderJournal(); }); } });
@@ -9244,7 +9257,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
   up.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5l6-6 6 6"/></svg>';
   sh.appendChild(up);
   let lastF=null;
-  document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.closest&&t.closest("#txForm")&&t.matches("#txSearch,#txNote,#txSum,[data-lp],[data-lq],#lnEditQty,#lnEditSum,[data-ln]")) lastF=t; });
+  document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.closest&&t.closest("#txForm")&&t.matches("#txSearch,#txNote,#txSum,#txFee,[data-lp],[data-lq],#lnEditQty,#lnEditSum,[data-ln]")) lastF=t; });
   ["pointerdown","mousedown"].forEach(ev=>up.addEventListener(ev,e=>e.preventDefault()));
   up.addEventListener("click",()=>{ let t=lastF&&document.contains(lastF)&&lastF.offsetParent?lastF:null;
     if(!t) t=document.getElementById(sh.querySelector('#txForm[data-kind="tranzit"]')?"txSum":"txSearch");
@@ -9642,7 +9655,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-6d1383", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-f4989b", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
