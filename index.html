@@ -9228,7 +9228,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     const label=!sel.length?"Barchasi":sel.length===1?sel[0].name:`${sel.length} ta mahsulot`;
     const pick=anPop!=="pr"?"":`<div class="ap-pop">${prSearch()}<div class="ap-list">${prData(R.a,R.b).list.map(q=>`<button type="button" class="ap-o ${prSel.has(q.key)?"on":""}" data-pr="${esc(q.key)}"${prYashir(q.key)?" hidden":""}><span class="ap-oi">${PICO}</span><span>${esc(q.name)}<small class="ap-os">${esc(q.par)}${q.n?`${q.par?" · ":""}${n0(q.sum)} so'm`:""}</small></span><i class="ap-ck">${prSel.has(q.key)?"✓":""}</i></button>`).join("")||'<div class="pr-none">Hali mahsulot yozilmagan</div>'}</div>
       <div class="ap-acts"><button type="button" class="af-reset" data-pr-clear>Tozalash</button><button type="button" class="af-apply" data-ap-close>Tayyor</button></div></div>`;
-    return `<div class="ap-bar fl"><button type="button" class="ap-b ${anPop==="pr"?"on":""}" data-ap="pr">${PICO}<span>${esc(label)}</span><svg class="ap-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
+    return `${sel.length?"":prTugma()}<div class="ap-bar fl"><button type="button" class="ap-b ${anPop==="pr"?"on":""}" data-ap="pr">${PICO}<span>${esc(label)}</span><svg class="ap-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>
       <button type="button" class="ap-b per ${anPop==="per"?"on":""}" data-ap="per"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>${esc(perLabel())}</span><svg class="ap-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button></div>
       ${pick}${anPop==="per"?pPop:""}`; }
   function prPane(R){
@@ -9242,12 +9242,12 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     const bosh=`<div class="fs-head"><span class="fs-ic">${PICO}</span><span class="fs-t"><b>${esc(title)}</b><small>${n} ta yozuv${miq?" · "+miq:""}${!tanlangan?` · ${rows.length} ta mahsulot`:""}${kr&&chq?` · kirim +${n0(kr)}`:""}</small></span><b class="fs-sum">${!tanlangan&&kr?"+":""}${n0(chq||kr)}<small> so'm</small></b></div>`;
     const lst=`<div class="fs-list">${rows.map((q,j)=>`<button type="button" class="fs-r pr-r ${q.kind==="kirim"?"in":""}" style="--j:${j}" data-pr="${esc(q.key)}"${!tanlangan&&prYashir(q.key)?" hidden":""}><span class="fs-n"><b>${esc(q.name)}</b><small>${[esc(q.par),prMiqdor(q.qty),q.n>1?`${q.n} marta`:""].filter(Boolean).join(" · ")}</small><i class="fs-bar"><u style="width:${q.sum/max*100}%"></u></i></span><b class="fs-v">${q.kind==="kirim"?"+":""}${n0(q.sum)}</b>${tanlangan?'<i class="pr-x">✕</i>':""}</button>`).join("")}</div>`;
     if(!tanlangan){
-      if(!rows.length) return prTugma()+`<div class="fl-empty"><b>Bu davrda ${prKind==="kirim"?"kirim":"chiqim"} mahsuloti yo'q</b><small>Davrni yoki turni o'zgartirib ko'ring.</small></div>`;
+      if(!rows.length) return `<div class="fl-empty"><b>Bu davrda ${prKind==="kirim"?"kirim":"chiqim"} mahsuloti yo'q</b><small>Davrni yoki turni o'zgartirib ko'ring.</small></div>`;
       const qism=PR_DAR.filter(d=>prLv.has(d[0])).map(([lv,nom])=>{ let h=lst;
         if(lv!=="mah"){ const G=prGuruh(rows,lv), m=Math.max(1,...G.map(q=>q.sum));
           h=G.length?`<div class="fs-list">${G.map((q,j)=>`<div class="fs-r pr-g ${q.kind==="kirim"?"in":""}" style="--j:${j}" data-prg="${esc(q.key)}"${prYashir(q.key)?" hidden":""}><span class="fs-n"><b>${esc(q.name)}</b><small>${[esc(q.par),prMiqdor(q.qty),`${q.m} ta mahsulot`].filter(Boolean).join(" · ")}</small><i class="fs-bar"><u style="width:${q.sum/m*100}%"></u></i></span><b class="fs-v">${q.kind==="kirim"?"+":""}${n0(q.sum)}</b></div>`).join("")}</div>`:`<div class="pr-none">Bo'lim yo'q</div>`; }
         return (prLv.size>1?`<div class="an-sub">${nom}</div>`:"")+h; }).join("");
-      return prTugma()+bosh+prSearch()+qism; }
+      return bosh+prSearch()+qism; }
     const recs=D.recs.sort((a,b)=>b.t.date.localeCompare(a.t.date)||(b.t.ts||0)-(a.t.ts||0));
     const yozuv=recs.map((r,j)=>{ const izoh=[r.l.note,r.t.place,r.t.note].filter(Boolean)[0]||"", nom=prSel.size>1?prSel.get(r.key).name:"";
       return `<div class="fs-r pr-rec ${r.t.kind==="kirim"?"in":""}${r.t.date>todayISO()&&R.a<=todayISO()?" kel":""}" style="--j:${j}"><span class="fs-n"><b>${esc(dl(fromIso(r.t.date)))}</b><small>${esc([nom,r.q?`${fmtN(r.q)}${r.u?" "+r.u:""}`:"",izoh].filter(Boolean).join(" · "))}</small></span><b class="fs-v">${r.t.kind==="kirim"?"+":""}${n0(r.sum)}</b></div>`; }).join("");
@@ -9405,7 +9405,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-864130", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-8b8ea2", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
