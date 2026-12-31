@@ -4253,6 +4253,8 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 .ms-hero .ms-ht .c{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 9px;border-radius:10px;margin:0}
 .ms-hero .ms-ht .c em{margin:0}.ms-hero .ms-ht .c b{font-size:13px;margin:0}
 .ms-hero .ms-chart{height:78px;margin-top:8px}.ms-hero .ms-leg{margin-top:3px;font-size:10px}
+.ms-kart{display:block;width:100%;text-align:left;color:var(--fg);margin-bottom:8px}.ms-kart>span{display:flex}.ms-kart>.bc-stats{display:grid}.ms-kart .ms-ch{color:var(--danger)}.ms-kart.kel{opacity:.48}
+.b-card.ms-kart{padding:12px 11px}.ms-kart>.bc-stats{margin-top:9px}.ms-kart>.bc-prog{align-items:center;margin-top:11px}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -9389,9 +9391,11 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     let lastY=null, rows=""; const mx=Math.max(1,...keys.map(k=>Math.max(m[k].chiqim,m[k].kirim)));
     keys.forEach((k,i)=>{ const [y,mm]=k.split("-"), o=m[k], b=o.kirim-o.chiqim;
       if(y!==lastY){ rows+=`<div class="ms-y"><span>${y}</span></div>`; lastY=y; }
-      rows+=`<button type="button" class="ms-r2${k>todayISO().slice(0,7)?" kel":""}" data-ms-go="${k}" style="--i:${i}"><span class="ms-mo"><b>${MN[+mm-1].slice(0,3)}</b><small>${y}</small></span>
-        <span class="ms-mid"><span class="ms-line"><em class="o">Chiqim</em><i><u class="o" style="width:${o.chiqim/mx*100}%"></u></i><b class="o">${n0(o.chiqim)}</b></span><span class="ms-line"><em class="i">Kirim</em><i><u class="i" style="width:${o.kirim/mx*100}%"></u></i><b class="i">${n0(o.kirim)}</b></span></span>
-        <span class="ms-bl ${b<0?"neg":"pos"}">${b<0?"−":b>0?"+":""}${n0(Math.abs(b))}</span></button>`; });
+      const pc=o.kirim?Math.round(o.chiqim/o.kirim*100):null, q=b<0?"neg":"";
+      rows+=`<button type="button" class="b-card bm-card ms-kart${k>todayISO().slice(0,7)?" kel":""}${b<0?" over":""}" data-ms-go="${k}" style="--ac:var(--accent);--i:${i}">
+        <span class="bc-top"><span class="bc-hd"><span class="b-ic">${MN[+mm-1].charAt(0).toUpperCase()}</span><span class="bc-nm"><b>${MN[+mm-1].charAt(0).toUpperCase()+MN[+mm-1].slice(1)}</b><small>${y} ›</small></span></span></span>
+        <span class="bc-stats"><span><em>Chiqim</em><b class="ms-ch">${n0(o.chiqim)}</b></span><span><em>Kirim</em><b>${n0(o.kirim)}</b></span><span><em>Balans</em><b class="rm ${q}">${b<0?"−":b>0?"+":""}${n0(Math.abs(b))}</b></span></span>
+        <span class="bc-prog"><span class="b-bar"><i style="--w:${pc==null?(o.chiqim?100:0):Math.min(100,pc)}%"></i></span>${pc==null?"":`<em class="${pc>100?"over":"ok"}">${pc}%</em>`}</span></button>`; });
     const fmtP=v=>v==null?"—":(v>0?"+":"")+v+"%";
     const cards=[
       {ic:"📊",t:"O'rtacha oylik chiqim",v:n0(X.avgC),s:"so'm / oy"},
@@ -9467,7 +9471,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-2e865f", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-9b0479", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
