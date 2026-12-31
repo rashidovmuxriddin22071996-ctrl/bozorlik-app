@@ -4255,7 +4255,38 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 .ms-hero .ms-chart{height:78px;margin-top:8px}.ms-hero .ms-leg{margin-top:3px;font-size:10px}
 .ms-kart{display:block;width:100%;text-align:left;color:var(--fg);margin-bottom:8px}.ms-kart>span{display:flex}.ms-kart>.bc-stats{display:grid}.ms-kart .ms-ch{color:var(--danger)}.ms-kart.kel{opacity:.48}
 .b-card.ms-kart{padding:12px 11px}.ms-kart>.bc-stats{margin-top:9px}.ms-kart>.bc-prog{align-items:center;margin-top:11px}
-</style></head><body class="bz-lock">
+
+/* ---------- AI maslahatchi ---------- */
+.bz-chatbtn{margin-top:10px;background:linear-gradient(135deg,#149a6b,#1f7fc4);box-shadow:0 8px 20px -10px rgba(30,170,130,.9)}
+#bzChat{position:fixed;left:0;right:0;top:0;height:100%;z-index:145;display:flex;flex-direction:column;background:var(--bg,#121614);color:var(--fg);font-family:var(--font);padding-top:env(safe-area-inset-top,0px);box-sizing:border-box}
+#bzChat[hidden]{display:none}
+#bzChat button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.cht-bosh{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cht-bosh>div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.cht-bosh b{font-size:15px}.cht-bosh small{font-size:11.5px;opacity:.65}
+#bzChat .cht-bosh [data-yop]{width:38px;height:38px;border-radius:12px;font-size:26px;line-height:1;background:var(--surface);border:1px solid var(--line)}
+#bzChat .cht-toz{font-size:12px;font-weight:700;opacity:.75;padding:8px}
+.cht-list{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 14px;display:flex;flex-direction:column;gap:9px}
+.cht-list>*{flex:none}
+.cht-eslatma{margin:0;font-size:11.5px;line-height:1.45;opacity:.7;text-align:center;padding:8px 10px;border:1px dashed var(--line);border-radius:12px}
+.cht-namuna{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+#bzChat .cht-namuna button{text-align:left;padding:11px 13px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:13.5px}
+.cht-m{max-width:90%;padding:10px 12px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.cht-m.men{align-self:flex-end;background:linear-gradient(135deg,#149a6b,#1f7fc4);color:#fff;border-bottom-right-radius:5px}
+.cht-m.ai{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+.cht-src{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;white-space:normal;font-size:12px}
+.cht-src span{width:100%;opacity:.65}
+.cht-src a{color:#7cc4ff;text-decoration:none;padding:3px 9px;border-radius:999px;border:1px solid rgba(124,196,255,.35)}
+.cht-kut{display:flex;gap:5px;padding:14px}
+.cht-kut i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;animation:chtNuqta 1s infinite}
+.cht-kut i:nth-child(2){animation-delay:.15s}.cht-kut i:nth-child(3){animation-delay:.3s}
+@keyframes chtNuqta{50%{opacity:1;transform:translateY(-3px)}}
+.cht-xato{font-size:13px;color:#ff9b8f;text-align:center}
+#bzChat .cht-xato button{display:block;margin:6px auto 0;padding:7px 14px;border-radius:10px;border:1px solid var(--line);color:var(--fg)}
+.cht-yoz{display:flex;align-items:flex-end;gap:8px;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#bzChat .cht-yoz textarea{flex:1;min-width:0;resize:none;box-sizing:border-box;height:44px;max-height:110px;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:14.5px;line-height:20px;outline:none}
+#bzChat .cht-send{flex:none;width:44px;height:44px;border-radius:14px;color:#fff;font-size:18px;background:linear-gradient(135deg,#149a6b,#1f7fc4)}
+#bzChat .cht-send:disabled{opacity:.45}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -9229,7 +9260,7 @@ Oylar: ${JSON.stringify(last)}
 Joriy oy (${X.curK}) chiqim kategoriyalari: ${JSON.stringify(X.cats.slice(0,8).map(([c,v])=>({kategoriya:c,summa:Math.round(v)})))}
 Joriy oy eng ko'p xarajat qilingan mahsulotlar: ${JSON.stringify(X.prods.slice(0,8).map(([c,v])=>({mahsulot:c,summa:Math.round(v)})))}
 O'rtacha oylik chiqim: ${Math.round(X.avgC)}, o'rtacha oylik kirim: ${Math.round(X.avgI)}. Oy oxirigacha prognoz chiqim: ${Math.round(X.forecast)}.
-O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2-3 gaplik umumiy xulosa","tips":["3-4 ta raqamlarga asoslangan tahliliy kuzatuv"],"suggestions":["3-4 ta aniq taklif: nima qilish kerak, masalan qaysi kategoriyaga oylik qancha byudjet qo'yish, qaysi xarajatni qancha kamaytirish, qancha jamg'arish"],"warning":"agar jiddiy xavf bo'lsa bitta qisqa ogohlantirish, bo'lmasa bo'sh satr"}`;
+Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimor va boshqa harom yo'llarni hech qachon tavsiya qilma, faqat halol takliflar ber. O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2-3 gaplik umumiy xulosa","tips":["3-4 ta raqamlarga asoslangan tahliliy kuzatuv"],"suggestions":["3-4 ta aniq taklif: nima qilish kerak, masalan qaysi kategoriyaga oylik qancha byudjet qo'yish, qaysi xarajatni qancha kamaytirish, qancha jamg'arish"],"warning":"agar jiddiy xavf bo'lsa bitta qisqa ogohlantirish, bo'lmasa bo'sh satr"}`;
       const r=await sf.json(prompt,{modelTier:"default"});
       const o=r&&(r.summary||r.tips)?r:(r&&r.data)||r; if(!o||(!o.summary&&!o.tips)) throw new Error("AI javobini o'qib bo'lmadi");
       A.res={summary:String(o.summary||""),tips:Array.isArray(o.tips)?o.tips.map(String).slice(0,5):[],sugg:Array.isArray(o.suggestions)?o.suggestions.map(String).slice(0,5):[],warning:String(o.warning||"")}; A.closed=false; try{ bzLS.removeItem("bz-ai-closed"); }catch(_){}
@@ -9383,7 +9414,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     const tahlil=`<div class="an-grid">${cards.map((c,i)=>`<div class="an-c ${c.cls||""}" style="--i:${i}"><span class="an-ic">${c.ic}</span><em>${c.t}</em><b>${c.v}</b><small>${c.s}</small></div>`).join("")}</div>
       ${rows?`<div class="an-sub">${F.cat?esc(F.cat)+" ichida":(F.kind==="chiqim"?"Chiqim":"Kirim")+" kategoriyalari"}</div>${rows}`:`<div class="an-empty">Tanlangan davrda ${kindW} yo'q</div>`}`;
     return `<div class="an-wrap"><div class="an-sec"><div class="an-tabs2"><button type="button" data-an-tab="an" class="${anTab==="an"?"on":""}">Tahlil</button><button type="button" data-an-tab="flt" class="${anTab==="flt"?"on":""}">Filter${filters.length?`<i>${filters.length}</i>`:""}</button><button type="button" data-an-tab="pr" class="${anTab==="pr"?"on":""}">Mahsulot</button></div>${anTab==="an"?bar:anTab==="pr"?prBar(R,pPop):fBar}<div class="an-pane${R.a>todayISO()?" kel":""}" data-k="${anTab}">${anTab==="an"?tahlil:anTab==="pr"?prPane(R):filterPane}</div></div>
-      <div class="ai-sec"><div class="an-h"><span class="ai-t"><span class="ai-ic">✦</span>AI tahlil</span></div><div id="aiBody">${aiHtml()}</div></div></div>`; }
+      <div class="ai-sec"><div class="an-h"><span class="ai-t"><span class="ai-ic">✦</span>AI tahlil</span></div><div id="aiBody">${aiHtml()}</div><button type="button" class="ai-btn bz-chatbtn" data-chat>💬 AI maslahatchi bilan suhbat</button></div></div>`; }
   function paintAn(){ const w=document.querySelector("#rpBody .an-wrap"); if(!w) return; const t=document.createElement("div"); t.innerHTML=anHtml(); w.replaceWith(t.firstElementChild); $("rpBody").classList.toggle("flt-only",anTab!=="an"); }
   function statsHtml(){ const X=analysis(), m=X.m, keys=X.keys.slice().sort((a,b)=>b.localeCompare(a));
     let tc=0, ti=0; keys.forEach(k=>{ tc+=m[k].chiqim; ti+=m[k].kirim; });
@@ -9471,13 +9502,13 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-9b0479", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-5f7e41", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
 
   // Shu oynadagi maydonlar telefonning oddiy klaviaturasini ishlatadi: ilovaning o'z klaviatura kodi aralashmasin
-  ["focusin", "focusout"].forEach(ev => addEventListener(ev, e => { if (e.target && e.target.closest && e.target.closest("#bzOv")) e.stopImmediatePropagation(); }, true));
+  ["focusin", "focusout"].forEach(ev => addEventListener(ev, e => { if (e.target && e.target.closest && e.target.closest("#bzOv,#bzChat")) e.stopImmediatePropagation(); }, true));
 
   // ---------- oyna ----------
   // gate=true — ilova yopiq (kirish kerak); gate=false — ustiga ochilgan oyna, yopsa bo'ladi
@@ -9619,7 +9650,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     },
   };
   const row = (a, t, s, c = "") => `<button type="button" class="bz-row ${c}" data-b="${a}"><b>${t}</b><span>${h(s)}</span></button>`;
-  const AIT = `<p class="bz-p">Chek skaneri va tahlil ishlaganda chek rasmi, mahsulot nomlari va oylik summalar internet orqali Google'ning Gemini xizmatiga yuboriladi. Bizning serverda rasm saqlanmaydi.</p><p class="bz-p">Gemini'ning <b>tekin</b> tarifida Google yuborilgan ma'lumotni o'z xizmatlarini yaxshilashda ishlatishi va xodimlari ko'rishi mumkin. Karta raqami yoki shaxsiy hujjat tushgan rasmni yubormang.</p>`;
+  const AIT = `<p class="bz-p">Chek skaneri, tahlil va AI suhbat ishlaganda chek rasmi, yozgan savollaringiz, mahsulot nomlari va oylik summalar internet orqali Google'ning Gemini xizmatiga yuboriladi. Bizning serverda rasm saqlanmaydi.</p><p class="bz-p">Gemini'ning <b>tekin</b> tarifida Google yuborilgan ma'lumotni o'z xizmatlarini yaxshilashda ishlatishi va xodimlari ko'rishi mumkin. Karta raqami yoki shaxsiy hujjat tushgan rasmni yubormang.</p>`;
 
   // ---------- amallar ----------
   const acts = {
@@ -9769,6 +9800,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   const seen = el => el && !el.hidden && el.getClientRects().length > 0;
   function back() {
     if (seen(ov)) { if (!onClose) return false; const b = box.querySelector(".bz-x"); if (b) b.click(); else close(); return true; }
+    if (window.bzChat && bzChat.ochiq()) { bzChat.yop(); return true; }
     if (seen($("modal"))) { $("mdNo").click(); return true; }
     if (seen($("txCurDD"))) { $("txCurBtn").click(); return true; }
     if ($("ymPop")) { ymClose(); return true; }
@@ -9857,7 +9889,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     if (!want) return;
     const a = document.activeElement;
     if (a && a.matches && a.matches("input,textarea,select")) return;
-    if (shown($("modal")) || shown($("bzOv"))) return;
+    if (shown($("modal")) || shown($("bzOv")) || (window.bzChat && bzChat.ochiq())) return;
     const el = target(); if (!shown(el)) return;
     el.focus({ preventScroll: true });
     try { const n = el.value.length; el.setSelectionRange(n, n); } catch (_) { }
@@ -9882,7 +9914,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   // klaviatura turganda boshqa joyni (tashqariga chiqqan ro'yxatlarni ham) bosish fokusni olib ketmasin
   ["pointerdown", "mousedown"].forEach(ev => document.addEventListener(ev, e => {
     if (!open() || !(sh.classList.contains("tk-on") || sh.classList.contains("kp-on"))) return;
-    if (e.target.closest && !e.target.closest("input,textarea,select,[contenteditable],#bzOv,#modal")) e.preventDefault();
+    if (e.target.closest && !e.target.closest("input,textarea,select,[contenteditable],#bzOv,#bzChat,#modal")) e.preventDefault();
   }, true));
 
   // qatorlar qayta chizilganda (valyuta, hisob, menyu, tahrir) klaviatura shu zahoti qaytadi
@@ -9893,6 +9925,109 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   document.addEventListener("click", later, true);
   document.addEventListener("change", e => { if (e.target.tagName === "SELECT" && sh.contains(e.target)) e.target.blur(); later(); }, true);
   new MutationObserver(later).observe(sh, { attributes: true, attributeFilter: ["class", "hidden"] });
+})();
+
+</script>
+<script>
+// AI maslahatchi: moliya bo'yicha suhbat (Islom moliyasi qoidalari serverda). Tarix faqat shu telefonda saqlanadi.
+(function () {
+  "use strict";
+  const K = "ai-chat", MAX = 60;
+  const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const matn = s => h(s).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/^[ \t]*[*-] +/gm, "• ").replace(/^#+ */gm, "");
+  const NAMUNA = ["Pulimni qanday halol ko'paytirsam bo'ladi?", "Barakani oshirish uchun nima qilay?", "Bu oy xarajatimni qanday kamaytiraman?", "Zakot qanday hisoblanadi?"];
+  let el = null, busy = false, xato = "";
+
+  const tarix = () => { try { const a = JSON.parse(bzLS.getItem(K) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+  const saqla = a => { try { bzLS.setItem(K, JSON.stringify(a.slice(-MAX))); } catch (_) { } };
+
+  // AI'ga beriladigan qisqa hisobot: oxirgi 4 oy va joriy oyning eng katta xarajatlari (faqat so'm)
+  function info() {
+    const oy = {}, kat = {}, d = new Date(), cur = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    txs.forEach(t => {
+      if (t.kind === "tranzit" || t.cur !== "UZS" || !t.date) return;
+      const k = t.date.slice(0, 7), o = oy[k] || (oy[k] = { chiqim: 0, kirim: 0 }); o[t.kind] += Number(t.amt) || 0;
+      if (k !== cur || t.kind !== "chiqim") return;
+      (t.lines || []).forEach(l => { const c = String(l.path || l.name || "Boshqa").split(" › ")[0]; kat[c] = (kat[c] || 0) + (Number(l.sum) || 0); });
+    });
+    const oylar = Object.keys(oy).filter(k => k <= cur).sort().slice(-4).map(k => k + ": kirim " + Math.round(oy[k].kirim) + ", chiqim " + Math.round(oy[k].chiqim));
+    if (!oylar.length) return "";
+    const top = Object.entries(kat).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, v]) => n + " " + Math.round(v));
+    return "Joriy oy: " + cur + "\n" + oylar.join("\n") + (top.length ? "\nJoriy oy chiqim bo'limlari: " + top.join(", ") : "");
+  }
+
+  const manbalar = s => (s || []).filter(x => /^https:\/\//.test(x.u)).map(x => `<a href="${h(x.u)}" target="_blank" rel="noopener noreferrer">${h(x.t)}</a>`).join("");
+
+  function chiz(pastga = true) {
+    if (!el) return;
+    const a = tarix(), list = el.querySelector(".cht-list");
+    list.innerHTML = `<p class="cht-eslatma">Islom moliyasi asosida (Hanafiy mazhabi): ribo va harom yo'llar tavsiya qilinmaydi. AI xato qilishi mumkin — manbani tekshiring. Bu fatvo emas. Savolingiz va oylik summalaringiz Google Gemini xizmatiga yuboriladi.</p>`
+      + (a.length ? "" : `<div class="cht-namuna">${NAMUNA.map(q => `<button type="button" data-q="${h(q)}">${h(q)}</button>`).join("")}</div>`)
+      + a.map(m => m.r === "u" ? `<div class="cht-m men">${h(m.t)}</div>`
+        : `<div class="cht-m ai">${matn(m.t)}${m.s && m.s.length ? `<div class="cht-src"><span>Internetdagi havolalar:</span>${manbalar(m.s)}</div>` : ""}</div>`).join("")
+      + (busy ? `<div class="cht-m ai cht-kut"><i></i><i></i><i></i></div>` : "")
+      + (xato ? `<div class="cht-xato">${h(xato)}<button type="button" data-qayta>Qayta urinish</button></div>` : "");
+    el.querySelector(".cht-send").disabled = busy;
+    if (!pastga) return;
+    // yangi javob boshidan o'qiladi, savol yuborilganda esa eng pastga tushiladi
+    const last = list.querySelector(".cht-m:last-of-type");
+    list.scrollTop = last && !busy && !xato && last.classList.contains("ai") ? last.offsetTop - 8 : list.scrollHeight;
+  }
+
+  async function sora() {
+    if (busy) return;
+    xato = "";
+    if (!(await BZ.aiRozi())) return;
+    busy = true; chiz();
+    try {
+      const r = await BZ.call("/chat", { json: { msgs: tarix().slice(-10).map(m => ({ r: m.r, t: m.t.slice(0, 4000) })), info: info() }, timeout: 100000 });
+      const a = tarix(); a.push({ r: "a", t: String(r.text || ""), s: r.sources || [] }); saqla(a);
+    } catch (e) { xato = e.message || "AI javob bermadi."; }
+    busy = false; chiz();
+  }
+
+  async function yubor(q) {
+    q = String(q || "").trim();
+    if (!q || busy || !(await BZ.aiRozi())) return;
+    const a = tarix(); a.push({ r: "u", t: q }); saqla(a);
+    const i = el.querySelector("textarea"); i.value = ""; i.style.height = "";
+    sora();
+  }
+
+  // klaviatura chiqqanda yozish maydoni uning ustida qolsin
+  const olcham = () => { const v = window.visualViewport; if (el && !el.hidden && v) { el.style.height = v.height + "px"; el.style.top = v.offsetTop + "px"; } };
+
+  function yasa() {
+    el = document.createElement("div"); el.id = "bzChat"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "AI maslahatchi");
+    el.innerHTML = `<div class="cht-bosh"><button type="button" data-yop aria-label="Orqaga">‹</button><div><b>AI maslahatchi</b><small>Halol moliya · Hanafiy</small></div><button type="button" class="cht-toz" data-toz>Tozalash</button></div>
+      <div class="cht-list"></div>
+      <form class="cht-yoz"><textarea rows="1" maxlength="2000" placeholder="Savolingizni yozing…" aria-label="Savol"></textarea><button type="submit" class="cht-send" aria-label="Yuborish">➤</button></form>`;
+    document.body.appendChild(el);
+    const i = el.querySelector("textarea"), toz = el.querySelector("[data-toz]");
+    i.addEventListener("input", () => { i.style.height = "auto"; i.style.height = Math.min(i.scrollHeight + 2, 110) + "px"; });
+    el.querySelector("form").addEventListener("submit", e => { e.preventDefault(); e.stopPropagation(); yubor(i.value); });
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-yop")) yop();
+      else if (b.dataset.q) yubor(b.dataset.q);
+      else if (b.hasAttribute("data-qayta")) sora();
+      else if (b === toz && !busy) {
+        if (toz.dataset.tayyor) { delete toz.dataset.tayyor; toz.textContent = "Tozalash"; bzLS.removeItem(K); xato = ""; chiz(); }
+        else { toz.dataset.tayyor = "1"; toz.textContent = "O'chirilsinmi?"; setTimeout(() => { delete toz.dataset.tayyor; toz.textContent = "Tozalash"; }, 3000); }
+      }
+    });
+    if (window.visualViewport) { visualViewport.addEventListener("resize", olcham); visualViewport.addEventListener("scroll", olcham); }
+  }
+  function och() {
+    if (!el) yasa();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    el.hidden = false; olcham(); chiz();
+    history.state && history.state.bz || history.pushState({ bz: 1 }, "");
+  }
+  function yop() { if (el) { el.querySelector("textarea").blur(); el.hidden = true; } }
+  window.bzChat = { och, yop, ochiq: () => !!el && !el.hidden };
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-chat]")) och(); });
 })();
 
 </script>
