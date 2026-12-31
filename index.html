@@ -4316,6 +4316,9 @@ body.tk-open #valList{max-height:calc(100vh - var(--tk-h,260px) - 90px)}
 
 /* o'tkazma komissiyasi */
 #txFeeBox{margin-top:10px}
+#txFeeCur{font:inherit;font-weight:700;min-width:52px;align-self:stretch;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+#txFeeHint{display:block;margin-top:4px;opacity:.75}
+#txFeeHint:empty{display:none}
 .tx-fee{display:flex;align-items:center;gap:8px}
 .tx-fee input{flex:1;min-width:0}
 .tx-fee span{font-size:13px;color:var(--muted);font-weight:700}
@@ -4975,7 +4978,7 @@ window.bzLS = BZ.LS;
         <div class="cv-col"><span class="fl">Qaysi hisobga</span><select id="txTo" aria-label="Qaysi hisobga"></select></div>
       </div>
     </div>
-    <div id="txFeeBox" hidden><label class="fl" for="txFee">Komissiya (ixtiyoriy)</label><div class="tx-fee"><input id="txFee" type="text" inputmode="none" placeholder="0" autocomplete="off"><span id="txFeeCur"></span></div></div>
+    <div id="txFeeBox" hidden><label class="fl" for="txFee">Komissiya (ixtiyoriy)</label><div class="tx-fee"><input id="txFee" type="text" inputmode="none" placeholder="0" autocomplete="off"><button type="button" id="txFeeCur">%</button></div><small id="txFeeHint"></small></div>
     <div class="tx-avail" id="txAvail"></div>
 
     <label class="fl" for="txNote">Izoh</label>
@@ -6876,7 +6879,7 @@ function renderTx(){
   if(txKind!=="tranzit"){
     renderLevels(); renderLines();
   }
-  $("txFeeBox").hidden=!(txKind==="tranzit"&&["txFrom","txTo"].some(i=>accounts.find(a=>a.id===+$(i).value)?.type==="karta")); $("txFeeCur").textContent=$("txCurSym").textContent;
+  $("txFeeBox").hidden=!(txKind==="tranzit"&&["txFrom","txTo"].some(i=>accounts.find(a=>a.id===+$(i).value)?.type==="karta")); feeHint();
   $("txAvail").textContent=acc&&txCur&&txKind!=="kirim"?`Hisobda: ${money(acc.bals[txCur]||0,txCur)}`:"";
 }
 function openTx(){
@@ -6907,6 +6910,11 @@ $("txCurs").addEventListener("click",e=>{ const b=e.target.closest("[data-c]"); 
 ["txAcc","txFrom","txTo"].forEach(id=>$(id).addEventListener("change",renderTx));
 $("txSwap").onclick=()=>{ const f=$("txFrom").value; $("txFrom").value=$("txTo").value; $("txTo").value=f; renderTx(); };
 $("txSum").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,\s+\-]/g,""); });
+var feePct=true; // komissiya foizda yoki summada
+function feeCalc(amt){ const v=Math.abs(parseSum($("txFee").value)||0); return Math.round((feePct?amt*v/100:v)*100)/100; }
+function feeHint(){ const c=$("txCurSym").textContent, a=Math.abs(parseSum($("txSum").value)||0), f=feeCalc(a), n=v=>v.toLocaleString("ru-RU",{maximumFractionDigits:2}); $("txFeeCur").textContent=feePct?"%":c; $("txFeeHint").textContent=f?`Komissiya ${n(f)} ${c} · hisobdan ${n(a+f)} ${c} yechiladi`:""; }
+for(const i of ["txSum","txFee"]) $(i).addEventListener("input",()=>feeHint());
+$("txFeeCur").onclick=()=>{ feePct=!feePct; $("txFee").value=""; feeHint(); };
 $("txFee").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,\s+\-]/g,""); });
 $("txCancel").onclick=closeTx;
 $("txSheet").addEventListener("click",e=>{ /* faqat Bekor qilish yoki Saqlash orqali yopiladi */ });
@@ -6923,7 +6931,7 @@ $("txForm").addEventListener("submit",e=>{
     const from=accounts.find(a=>a.id===+$("txFrom").value), to=accounts.find(a=>a.id===+$("txTo").value);
     if(!from||!to||from===to){ toast("Ikki xil hisob tanlang"); return; }
     if($("txFeeBox").hidden) $("txFee").value=""; else if(/\d[+\-]/.test($("txFee").value)) kpEval($("txFee"));
-    const fee=r2(Math.abs(parseSum($("txFee").value)||0));
+    const fee=feeCalc(amt);
     if(r2(amt+fee)>(from.bals[txCur]||0)){ toast("Hisobda yetarli mablag' yo'q"); return; }
     from.bals[txCur]=r2((from.bals[txCur]||0)-amt-fee);
     if(!to.curs.includes(txCur)) to.curs.push(txCur);
@@ -9681,7 +9689,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-6d3759", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-9c9337", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
