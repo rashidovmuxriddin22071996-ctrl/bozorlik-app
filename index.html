@@ -4128,6 +4128,17 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 .ozg b{text-align:right}
 .ozg.up b{color:#5fe08f}
 .ozg.down b{color:#ff8a80}
+
+#kfBox{margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08));border:1px solid rgba(127,127,127,.2)}
+#kfBox .kf-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;font-weight:700}
+#kfBox .kf-top small{display:block;font-weight:400;opacity:.6;font-size:12px}
+#kfBox .kf-top b{font-size:19px;white-space:nowrap}
+#kfBox .kf-top.up b{color:#16a34a}
+#kfBox .kf-top.down b{color:#dc2626}
+#kfBox .ozg{border-top-color:rgba(127,127,127,.2)}
+#kfBox .ozg.up b{color:#16a34a}
+#kfBox .ozg.down b{color:#dc2626}
+#kfBox .ozg b{white-space:nowrap}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -4198,12 +4209,24 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
     }
     return out;
   }
+  // Kurs foyda/zarar: har valyuta yozuvi butun olinadi (maydonlari aralashsa hisob buziladi);
+  // ikkalasida o'zgargan bo'lsa oldinroq boshlangani (tarixi uzunrog'i), teng bo'lsa shu telefondagisi
+  function mKurs(b, l, r) {
+    const out = {};
+    for (const c of new Set([...Object.keys(l), ...Object.keys(r)])) {
+      const L = l[c], R = r[c];
+      const v = !L ? R : !R ? L : eq(L, b[c]) ? R : eq(R, b[c]) ? L : R.dan < L.dan ? R : L;
+      out[c] = v;
+    }
+    return out;
+  }
   function m3(b, l, r, name, atom) {
     if (eq(r, b)) return l;
     if (eq(l, b)) return r;
     if (l === undefined) return r;
     if (r === undefined) return l;
     if (atom || eq(l, r)) return l;
+    if (name === "kursFoyda") return mKurs(b || {}, l, r);
     if (Array.isArray(l) && Array.isArray(r)) return mArr(Array.isArray(b) ? b : [], l, r, name);
     if (isObj(l) && isObj(r)) return mObj(b, l, r);
     return l;
@@ -4552,6 +4575,7 @@ window.bzLS = BZ.LS;
       <div class="w-dist" id="wDist"></div>
       <span class="w-cnt" id="wCount"></span>
     </div>
+    <div id="kfBox" hidden></div>
     <div class="w-head"><h2>Hisoblarim</h2><button class="w-add" id="wAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Qo'shish</button></div>
     <div class="w-grid" id="wList"></div>
   </div>
@@ -6144,6 +6168,50 @@ setInterval(()=>oltinYangila(),15*60e3);
 addEventListener("online",()=>oltinYangila());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") oltinYangila(); });
 $("navAccount").addEventListener("click",()=>oltinYangila());
+
+// ---- Kurs foyda / zarar: faqat hisobdagi valyutadan, hisoblash boshlangan kundagi kursdan ----
+// Har valyuta uchun oxirgi kurs va qoldiq eslab qolinadi. Kurs o'zgarsa: foyda += eski qoldiq × (yangi − eski kurs).
+// Qoldiq o'zgarishi (kirim, chiqim, konvertatsiya) foyda ham, zarar ham emas.
+const kursFoyda={}; // { USD: {dan:"2026-12-31", r, bal, pl} }
+function kfQoldiq(){
+  const t={}; accounts.forEach(a=>a.curs.forEach(c=>{ if(c!=="UZS") t[c]=(t[c]||0)+(Number(a.bals[c])||0); }));
+  for(const c in t) t[c]=Math.round(t[c]*100)/100;
+  return t;
+}
+// Yangi hisob faqat yangi kursdan boshlanadi: eskirib qolgan kursdan boshlansa o'tgan kunlar farqi qo'shilib ketadi
+function kfYangiKurs(c,r){
+  if(!cbuAvto()||rateList.some(x=>x.a===c&&x.b==="UZS"&&x.man)) return true;
+  return !!(cbuKesh()&&Date.now()-cbu.at<12*36e5&&cbuKurs(c,"UZS")===r);
+}
+function kfHisobla(){
+  if(!loaded) return;
+  const q=kfQoldiq();
+  for(const c of new Set([...Object.keys(q),...Object.keys(kursFoyda)])){
+    const r=getRate(c,"UZS"), bal=q[c]||0, e=kursFoyda[c];
+    if(!r) continue;
+    if(!e){ if(bal&&kfYangiKurs(c,r)){ const d=new Date(); kursFoyda[c]={dan:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,r,bal,pl:0}; } continue; }
+    if(e.r===r&&e.bal===bal) continue;
+    kursFoyda[c]={dan:e.dan,r,bal,pl:Math.round((e.pl+e.bal*(r-e.r))*100)/100};
+  }
+}
+function kfKorsat(){
+  const box=$("kfBox"); if(!box) return;
+  const L=Object.entries(kursFoyda).filter(([,e])=>e.bal||e.pl);
+  box.hidden=!L.length; if(!L.length) return;
+  const son=v=>Math.round(v).toLocaleString("ru-RU"), cls=v=>Math.round(v)>0?"up":Math.round(v)<0?"down":"";
+  const pul=v=>`${Math.round(v)>0?"▲ +":Math.round(v)<0?"▼ −":""}${son(Math.abs(v))} so'm`;
+  const kun=s=>s.split("-").reverse().join("."), jami=L.reduce((s,[,e])=>s+e.pl,0), dan=L.map(([,e])=>e.dan).sort()[0];
+  box.innerHTML=`<div class="kf-top ${cls(jami)}"><span>${Math.round(jami)<0?"Kursdan zarar":"Kursdan foyda"}<small>${kun(dan)} dan boshlab</small></span><b>${pul(jami)}</b></div>`+
+    L.map(([c,e])=>`<div class="ozg ${cls(e.pl)}"><span>${money(e.bal,c)}<small>1 ${esc(curSym(c))} = ${e.r.toLocaleString("ru-RU")} · hozir ${son(e.bal*e.r)} so'm</small></span><b>${pul(e.pl)}</b></div>`).join("");
+}
+const kfSnapshot=snapshot, kfHydrate=hydrate, kfWallet=renderWallet;
+snapshot=function(){ kfHisobla(); const s=kfSnapshot(); if(Object.keys(kursFoyda).length){ s.kursFoyda=kursFoyda; if(!$("viewWallet").hidden) kfKorsat(); } return s; };
+hydrate=function(st){
+  const ok=kfHydrate(st);
+  if(ok){ for(const c in kursFoyda) delete kursFoyda[c]; Object.assign(kursFoyda,JSON.parse(JSON.stringify(st.kursFoyda||{}))); }
+  return ok;
+};
+renderWallet=function(){ kfWallet(); kfHisobla(); kfKorsat(); };
 
 // --- Grafika: «Oraliq» (istalgan sanalar) va hamma valyutalar birga ---
 var gRange=null; // {a:"2026-12-01", b:"2026-12-31"}; faqat gPer==="oraliq" paytida ishlaydi
@@ -9155,7 +9223,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-132738", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-bd4975", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
