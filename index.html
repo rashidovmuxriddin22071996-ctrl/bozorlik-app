@@ -4213,7 +4213,9 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 #viewReport .ap-b svg{width:13px;height:13px}
 .pr-kind,.pr-lv{gap:5px;margin-bottom:5px}
 .pr-kind button{height:28px;border-radius:9px;font-size:11.5px}
-.pr-lv button{height:26px;border-radius:9px;font-size:10.5px}</style></head><body class="bz-lock">
+.pr-lv button{height:26px;border-radius:9px;font-size:10.5px}
+#viewReport .pr-all+.fs-head{margin-top:8px;margin-bottom:0}
+</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -9261,10 +9263,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     const miq=prMiqdor(qty), title=prSel.size===1?[...prSel.values()][0].name:`${prSel.size} ta mahsulot`;
     const bosh=`<div class="fs-head"><span class="fs-ic">${PICO}</span><span class="fs-t"><b>${esc(title)}</b><small>${n} ta yozuv${miq?" · "+miq:""}${kr&&chq?` · kirim +${n0(kr)}`:""}</small></span><b class="fs-sum">${n0(chq||kr)}<small> so'm</small></b></div>`;
     const lst=`<div class="fs-list">${rows.map((q,j)=>`<button type="button" class="fs-r pr-r ${q.kind==="kirim"?"in":""}" style="--j:${j}" data-pr="${esc(q.key)}"><span class="fs-n"><b>${esc(q.name)}</b><small>${[esc(q.par),prMiqdor(q.qty),q.n>1?`${q.n} marta`:""].filter(Boolean).join(" · ")}</small><i class="fs-bar"><u style="width:${q.sum/max*100}%"></u></i></span><b class="fs-v">${q.kind==="kirim"?"+":""}${n0(q.sum)}</b><i class="pr-x">✕</i></button>`).join("")}</div>`;
-    const recs=D.recs.sort((a,b)=>b.t.date.localeCompare(a.t.date)||(b.t.ts||0)-(a.t.ts||0));
-    const yozuv=recs.map((r,j)=>{ const izoh=[r.l.note,r.t.place,r.t.note].filter(Boolean)[0]||"", nom=prSel.size>1?prSel.get(r.key).name:"";
-      return `<div class="fs-r pr-rec ${r.t.kind==="kirim"?"in":""}${r.t.date>todayISO()&&R.a<=todayISO()?" kel":""}" style="--j:${j}"><span class="fs-n"><b>${esc(dl(fromIso(r.t.date)))}</b><small>${esc([nom,r.q?`${fmtN(r.q)}${r.u?" "+r.u:""}`:"",izoh].filter(Boolean).join(" · "))}</small></span><b class="fs-v">${r.t.kind==="kirim"?"+":""}${n0(r.sum)}</b></div>`; }).join("");
-    return bosh+lst+(recs.length?`<div class="an-sub">Yozuvlar</div><div class="fs-list">${yozuv}</div>`:`<div class="fl-empty"><b>Bu davrda yozuv yo'q</b><small>Davrni o'zgartirib ko'ring.</small></div>`)+`<button type="button" class="pr-all" data-pr-clear>Barcha mahsulotlar</button>`; }
+    return lst+`<button type="button" class="pr-all" data-pr-clear>Barcha mahsulotlar</button>`+bosh; }
   $("rpBody").addEventListener("click",e=>{
     if(e.target.closest("[data-pr-clear]")){ prSel.clear(); prQ=""; anPop=null; paintAn(); return; }
     const k=e.target.closest("[data-prk]"); if(k){ prKind=k.dataset.prk; prEsla(); paintAn(); return; }
@@ -9421,7 +9420,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-a07156", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-495b81", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
