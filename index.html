@@ -4286,7 +4286,12 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 .cht-yoz{display:flex;align-items:flex-end;gap:8px;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 #bzChat .cht-yoz textarea{flex:1;min-width:0;resize:none;box-sizing:border-box;height:44px;max-height:110px;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:14.5px;line-height:20px;outline:none}
 #bzChat .cht-send{flex:none;width:44px;height:44px;border-radius:14px;color:#fff;font-size:18px;background:linear-gradient(135deg,#149a6b,#1f7fc4)}
-#bzChat .cht-send:disabled{opacity:.45}</style></head><body class="bz-lock">
+#bzChat .cht-send:disabled{opacity:.45}
+.kun-m{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.55;margin-top:8px;user-select:text;-webkit-user-select:text}
+.kun-s{display:block;margin-top:8px;font-size:11px;opacity:.6}
+.kun-kut{align-items:center;justify-content:center;font-size:12.5px}
+.kun-kut span{width:auto;height:auto;margin-left:6px;opacity:.7}
+</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -9414,7 +9419,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
     const tahlil=`<div class="an-grid">${cards.map((c,i)=>`<div class="an-c ${c.cls||""}" style="--i:${i}"><span class="an-ic">${c.ic}</span><em>${c.t}</em><b>${c.v}</b><small>${c.s}</small></div>`).join("")}</div>
       ${rows?`<div class="an-sub">${F.cat?esc(F.cat)+" ichida":(F.kind==="chiqim"?"Chiqim":"Kirim")+" kategoriyalari"}</div>${rows}`:`<div class="an-empty">Tanlangan davrda ${kindW} yo'q</div>`}`;
     return `<div class="an-wrap"><div class="an-sec"><div class="an-tabs2"><button type="button" data-an-tab="an" class="${anTab==="an"?"on":""}">Tahlil</button><button type="button" data-an-tab="flt" class="${anTab==="flt"?"on":""}">Filter${filters.length?`<i>${filters.length}</i>`:""}</button><button type="button" data-an-tab="pr" class="${anTab==="pr"?"on":""}">Mahsulot</button></div>${anTab==="an"?bar:anTab==="pr"?prBar(R,pPop):fBar}<div class="an-pane${R.a>todayISO()?" kel":""}" data-k="${anTab}">${anTab==="an"?tahlil:anTab==="pr"?prPane(R):filterPane}</div></div>
-      <div class="ai-sec"><div class="an-h"><span class="ai-t"><span class="ai-ic">✦</span>AI tahlil</span></div><div id="aiBody">${aiHtml()}</div><button type="button" class="ai-btn bz-chatbtn" data-chat>💬 AI maslahatchi bilan suhbat</button></div></div>`; }
+      ${window.bzChat?bzChat.kun():""}<div class="ai-sec"><div class="an-h"><span class="ai-t"><span class="ai-ic">✦</span>AI tahlil</span></div><div id="aiBody">${aiHtml()}</div><button type="button" class="ai-btn bz-chatbtn" data-chat>💬 AI maslahatchi bilan suhbat</button></div></div>`; }
   function paintAn(){ const w=document.querySelector("#rpBody .an-wrap"); if(!w) return; const t=document.createElement("div"); t.innerHTML=anHtml(); w.replaceWith(t.firstElementChild); $("rpBody").classList.toggle("flt-only",anTab!=="an"); }
   function statsHtml(){ const X=analysis(), m=X.m, keys=X.keys.slice().sort((a,b)=>b.localeCompare(a));
     let tc=0, ti=0; keys.forEach(k=>{ tc+=m[k].chiqim; ti+=m[k].kirim; });
@@ -9502,7 +9507,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-5f7e41", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-2075d1", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -10026,8 +10031,46 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
     history.state && history.state.bz || history.pushState({ bz: 1 }, "");
   }
   function yop() { if (el) { el.querySelector("textarea").blur(); el.hidden = true; } }
-  window.bzChat = { och, yop, ochiq: () => !!el && !el.hidden };
-  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-chat]")) och(); });
+  // ---------- kunlik maslahat: savolsiz, ilovaning o'zi tahlil qilib beradi ----------
+  const KUN = "ai-kun";
+  const MAVZU = ["halol savdo va rostgo'ylik barakasi", "sadaqa va uning rizqqa ta'siri", "isrofdan saqlanib tejash", "istig'for va rizq", "halol qo'shimcha daromad (hunar, savdo)", "qarzdan qutulish va qarzni yozib borish", "shukr va baraka", "jamg'armani halol sarmoya qilish (mudoraba, mushoraka)", "erta turib ishlash", "silai rahm va rizq", "zakot va molni poklash", "taqvo va tavakkul bilan mehnat", "oila byudjetini rejalashtirish"];
+  let kBusy = false, kXato = "", kSiljish = 0;
+  const bugun = () => new Date().toLocaleDateString("sv");
+  const kunOl = () => { try { return JSON.parse(bzLS.getItem(KUN) || "null"); } catch (_) { return null; } };
+  const rozi = () => bzLS.getItem("ai-rozi") === "1";
+
+  function kunIch() {
+    const k = kunOl();
+    const eski = k ? `<div class="kun-m">${matn(k.text)}${k.s && k.s.length ? `<div class="cht-src"><span>Internetdagi havolalar:</span>${manbalar(k.s)}</div>` : ""}</div><small class="kun-s">${h(k.d.split("-").reverse().join("."))} · AI xato qilishi mumkin, manbani tekshiring. Bu fatvo emas.</small>` : "";
+    if (kBusy) return eski + `<div class="cht-kut kun-kut"><i></i><i></i><i></i> <span>Yozuvlaringiz tahlil qilinyapti…</span></div>`;
+    if (kXato) return eski + `<div class="cht-xato">${h(kXato)}</div><button type="button" class="ai-btn ghost" data-kun-yangi>Qayta urinish</button>`;
+    if (!rozi()) return `<p class="ai-intro">Yozuvlaringizni tahlil qilib, Islom asosida boylik va baraka bo'yicha har kuni maslahat beradi. Buning uchun oylik summalaringiz Google Gemini xizmatiga yuboriladi.</p><button type="button" class="ai-btn bz-chatbtn" data-kun-yangi>Yoqish</button>`;
+    return eski + `<button type="button" class="ai-btn ghost" data-kun-yangi>Yana bitta maslahat</button>`;
+  }
+  const kunChiz = () => document.querySelectorAll("[data-kun]").forEach(x => { x.innerHTML = kunIch(); });
+
+  async function kunYukla(majbur) {
+    if (kBusy || !(majbur ? await BZ.aiRozi() : rozi())) return;
+    const k = kunOl(), d = bugun();
+    if (!majbur && ((k && k.d === d) || kXato)) return;
+    if (majbur && k) kSiljish++;
+    const mavzu = MAVZU[(Math.floor(Date.now() / 864e5) + kSiljish) % MAVZU.length];
+    const savol = `Men savol bermayman: yozuvlarimni o'zing tahlil qilib, Islom asosida boylik va baraka bo'yicha bugungi maslahatni ber. Tartib: 1) «Tahlil:» kirim-chiqimimdan 2-3 gaplik xulosa (yozuv bo'lmasa, buni qisqa ayt); 2) «Boylik:» halol yo'l bilan ko'paytirish uchun bitta aniq qadam; 3) «Baraka:» bitta amal. Bugungi mavzu: ${mavzu}. 180 so'zdan oshmasin. Har bir maslahatning manbasini ko'rsat.`;
+    kBusy = true; kXato = ""; kunChiz();
+    try {
+      const r = await BZ.call("/chat", { json: { msgs: [{ r: "u", t: savol }], info: info() }, timeout: 100000 });
+      bzLS.setItem(KUN, JSON.stringify({ d, text: String(r.text || ""), s: r.sources || [] }));
+    } catch (e) { kXato = e.message || "AI javob bermadi."; }
+    kBusy = false; kunChiz();
+  }
+  // Hisobot chizilganda chaqiriladi; karta ekranda bo'lsagina so'raladi
+  function kun() {
+    setTimeout(() => { const x = document.querySelector("[data-kun]"); if (x && x.getClientRects().length) kunYukla(false); }, 300);
+    return `<div class="ai-sec bz-kun"><div class="an-h"><span class="ai-t"><span class="ai-ic">☪</span>Boylik va baraka</span></div><div data-kun>${kunIch()}</div></div>`;
+  }
+
+  window.bzChat = { och, yop, kun, ochiq: () => !!el && !el.hidden };
+  document.addEventListener("click", e => { if (!e.target.closest) return; if (e.target.closest("[data-chat]")) och(); else if (e.target.closest("[data-kun-yangi]")) kunYukla(true); });
 })();
 
 </script>
