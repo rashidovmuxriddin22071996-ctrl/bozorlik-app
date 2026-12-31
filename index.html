@@ -4228,7 +4228,15 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 .pr-box b{font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis}
 .pr-box em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}
 .pr-q1{min-height:44px}.pr-nom b{white-space:normal;overflow-wrap:anywhere}.pr-box.m{width:66px}.pr-box.s{width:100px}
-</style></head><body class="bz-lock">
+
+.gr2.gr3{gap:5px;padding:5px 6px;min-height:44px;border-radius:13px;background:color-mix(in srgb,var(--fg) 3%,var(--surface))}
+.gr3-ic{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;overflow:hidden;font-weight:800;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.gr3-ic svg{width:18px;height:18px}
+.gr3-ic img{width:100%;height:100%;object-fit:cover}
+.gr3-n{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;padding-left:3px}
+.gr3-b{flex:none;display:flex;align-items:center;height:32px;box-sizing:border-box;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 5%,transparent);font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gr3-b.p{width:50px;justify-content:center;color:var(--c)}
+.gr3-b.s{min-width:104px;justify-content:flex-end}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -7976,7 +7984,18 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
     return chiz2.apply(this,a); };
   label();
 })();
-// --- Grafika: kategoriya sahifasi ---
+
+// Grafika ro'yxati: ixcham qator - rasm, nom, foiz, summa
+const gtRowEski=gtRow;
+gtRow=function(nm,n,i,ltot,meta,ctx){
+  const key=[...(ctx||[]),nm].join(" › ");
+  if(gtEdit===key||gtDel===key) return gtRowEski(nm,n,i,ltot,meta,ctx);
+  let lvl=cats.filter(c=>kindOf(c)===gKind), node=null;
+  for(const p of [...(ctx||[]),nm]){ node=lvl.find(x=>x.name===p); if(!node) break; lvl=kids(node); }
+  const c=PAL[i%PAL.length], pc=ltot?n.sum/ltot*100:0;
+  const ic=node&&node.img?`<span class="gr3-ic img"><img src="${node.img}" alt=""></span>`:`<span class="gr3-ic">${node&&CI[node.icon]&&node.icon!=="tag"?svg(CI[node.icon]):esc((nm.trim()[0]||"?").toUpperCase())}</span>`;
+  return `<button type="button" class="gr2 gr3" data-gt="${esc(nm)}" style="--c:${c}">${ic}<span class="gr3-n">${esc(nm)}</span><span class="gr3-b p">${pc<1?"<1":Math.round(pc)}%</span><span class="gr3-b s">${money(Math.round(n.sum*100)/100,gCur)}</span></button>`;
+};// --- Grafika: kategoriya sahifasi ---
 let gtEdit=null, gtDel=null;
 function gtRow(nm,n,i,ltot,meta,ctx){
   const c=PAL[i%PAL.length], pc=ltot?n.sum/ltot*100:0, pcs=pc<1?"<1":Math.round(pc), key=[...(ctx||[]),nm].join(" › ");
@@ -9435,7 +9454,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-88f642", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-d18a73", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
