@@ -4759,10 +4759,10 @@ window.bzLS = BZ.LS;
       <button class="ib" id="accBack" aria-label="Orqaga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
       <h2>Hisob</h2>
     </div>
-    <div class="tabs tabs3" role="tablist" id="accTabs">
+    <div class="tabs" role="tablist" id="accTabs">
       <button class="tab" role="tab" data-pane="main" aria-selected="true">Hisob</button>
       <button class="tab" role="tab" data-pane="types" aria-selected="false">Tip</button>
-      <button class="tab" role="tab" data-pane="curs" aria-selected="false">Valyuta</button>
+      
     </div>
     <div id="accPaneMain">
     <div class="acc-total"><span>Jami balans</span><div class="tot" id="accTotal"></div></div>
@@ -9637,7 +9637,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-17c566", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-d3b306", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
