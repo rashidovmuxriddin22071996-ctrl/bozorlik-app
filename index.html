@@ -6621,6 +6621,7 @@ $("txForm").addEventListener("submit",e=>{
     txLines.forEach((l,i)=>{ const sm=lineSum(l); txs.push({id:now0+i,ts:now0+i,place:txPlace||"",...base,amt:r2(sm),acc:acc.id,lines:[{name:l.name,path:l.path,unit:l.unit,qty:parseSum(l.qty),sum:sm,note:(l.note||"").trim()}]}); });
     toast((txKind==="chiqim"?"Chiqim saqlandi: ":"Kirim saqlandi: ")+money(amt,txCur)+(txLines.length>1?` · ${txLines.length} ta yozuv`:""));
   }
+  if(base.date>todayISO()){ const d=fromIso(base.date); jY=d.getFullYear(); jM=d.getMonth(); toast(`${d.getDate()}-${OY[jM]} ${jY} sanasiga yozildi, hisob hozir o'zgardi`); }
   closeTx(); renderAccounts();
 });
 // --- o'z raqam klaviaturasi: ← → ↑ ↓ ---
@@ -7045,7 +7046,7 @@ function renderJournal(){
   updZapBadge();
   document.querySelectorAll("#jFilters .jf").forEach(b=>b.setAttribute("aria-selected",b.dataset.jf===jFilter));
   // oy bo'yicha xulosa
-  const now=new Date(), ym=`${jY}-${String(jM+1).padStart(2,"0")}`, atNow=jY===now.getFullYear()&&jM>=now.getMonth();
+  const now=new Date(), ym=`${jY}-${String(jM+1).padStart(2,"0")}`, atNow=ymFuture(jY,jM+1);
   const inM=txs.filter(t=>t.date.startsWith(ym)), tot={chiqim:{},kirim:{}};
   inM.forEach(t=>{ if(tot[t.kind]) tot[t.kind][t.cur]=(tot[t.kind][t.cur]||0)+t.amt; });
   const fmtTot=o=>{ const k=Object.keys(o); return k.length?k.map(c=>`<b>${money(Math.round(o[c]*100)/100,c)}</b>`).join(""):"<b>0</b>"; };
@@ -7300,7 +7301,7 @@ const OYQ=["Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","De
 // ===== Oy / yil tanlagich (umumiy) =====
 const capM=m=>OY[m][0].toUpperCase()+OY[m].slice(1);
 const NOWD=()=>new Date();
-function ymFuture(y,m){ const n=NOWD(); return y>n.getFullYear()||(y===n.getFullYear()&&m>n.getMonth()); }
+function ymFuture(y,m){ const n=NOWD(); return y*12+m>n.getFullYear()*12+n.getMonth()+120; }
 let ymState=null;
 function ymOpen(anchor,y,m,yearOnly,onPick,ahead){
   ymState={y,m,yearOnly,onPick,view:y,anchor,ahead:ahead||0}; ymRender();
@@ -7310,11 +7311,11 @@ function ymRender(){
   const S=ymState; if(!S) return; let p=$("ymPop"); if(!p){ p=document.createElement("div"); p.id="ymPop"; p.className="ym-pop"; document.body.appendChild(p); }
   const n=NOWD(), ny=n.getFullYear();
   let body;
-  if(S.yearOnly){ const base=S.view-(S.view%12===0?0:0); const ys=[]; for(let y=S.view-11;y<=S.view;y++) ys.push(y);
-    body=`<div class="ym-h"><button type="button" data-ymv="-12" aria-label="Oldingi">‹</button><b>${ys[0]} – ${ys[11]}</b><button type="button" data-ymv="12" aria-label="Keyingi" ${S.view>=ny?"disabled":""}>›</button></div>
-      <div class="ym-g">${ys.map(y=>`<button type="button" class="ym-c${y===S.y?" on":""}${y===ny?" now":""}" data-ymy="${y}" ${y>ny?"disabled":""}>${y}</button>`).join("")}</div>`; }
-  else body=`<div class="ym-h"><button type="button" data-ymv="-1" aria-label="Oldingi yil">‹</button><b>${S.view}</b><button type="button" data-ymv="1" aria-label="Keyingi yil" ${S.view>=ny+(S.ahead?1:0)?"disabled":""}>›</button></div>
-      <div class="ym-g">${OYQ.map((q,m)=>`<button type="button" class="ym-c${S.view===S.y&&m===S.m?" on":""}${S.view===ny&&m===n.getMonth()?" now":""}" data-ymm="${m}" ${S.view*12+m>ny*12+n.getMonth()+S.ahead?"disabled":""}>${q}</button>`).join("")}</div>`;
+  if(S.yearOnly){ const base=S.view-(S.view%12===0?0:0); const ys=[]; for(let y=S.view-8;y<=S.view+3;y++) ys.push(y);
+    body=`<div class="ym-h"><button type="button" data-ymv="-12" aria-label="Oldingi">‹</button><b>${ys[0]} – ${ys[11]}</b><button type="button" data-ymv="12" aria-label="Keyingi" ${S.view+3>=ny+10?"disabled":""}>›</button></div>
+      <div class="ym-g">${ys.map(y=>`<button type="button" class="ym-c${y===S.y?" on":""}${y===ny?" now":""}" data-ymy="${y}" ${y>ny+10?"disabled":""}>${y}</button>`).join("")}</div>`; }
+  else body=`<div class="ym-h"><button type="button" data-ymv="-1" aria-label="Oldingi yil">‹</button><b>${S.view}</b><button type="button" data-ymv="1" aria-label="Keyingi yil" ${S.view>=ny+10?"disabled":""}>›</button></div>
+      <div class="ym-g">${OYQ.map((q,m)=>`<button type="button" class="ym-c${S.view===S.y&&m===S.m?" on":""}${S.view===ny&&m===n.getMonth()?" now":""}" data-ymm="${m}" ${S.view*12+m>ny*12+n.getMonth()+120?"disabled":""}>${q}</button>`).join("")}</div>`;
   p.innerHTML=body+`<button type="button" class="ym-today" data-ymt>${S.yearOnly?"Shu yil":"Shu oy"}</button>`;
   const r=S.anchor.getBoundingClientRect(), W=Math.min(260,innerWidth-24);
   p.style.width=W+"px"; p.style.left=Math.max(12,Math.min(innerWidth-W-12,r.left+r.width/2-W/2))+"px";
@@ -7335,7 +7336,7 @@ addEventListener("resize",()=>ymClose());
 $("gTotal").addEventListener("click",e=>{ const a=e.target.closest("[data-gsh]"); if(a){ gShift(+a.dataset.gsh); return; } const b=e.target.closest("[data-ymg]"); if(b){ if(ymState){ ymClose(); return; } ymOpen(b,gY,gM,gPer==="yil",(y,m)=>{ gY=y; gM=m; gSel=null; renderGraph(); }); } });
 // grafika uchun tanlangan oy/yil
 let gY=new Date().getFullYear(), gM=new Date().getMonth();
-function gShift(dir){ if(gPer==="yil"){ gY+=dir; } else { gM+=dir; if(gM<0){ gM=11; gY--; } if(gM>11){ gM=0; gY++; } } const n=NOWD(); if(gY>n.getFullYear()||(gPer!=="yil"&&ymFuture(gY,gM))){ gY=n.getFullYear(); gM=n.getMonth(); } gSel=null; renderGraph(); }
+function gShift(dir){ if(gPer==="yil"){ gY+=dir; } else { gM+=dir; if(gM<0){ gM=11; gY--; } if(gM>11){ gM=0; gY++; } } const n=NOWD(); if(gPer==="yil"?gY>n.getFullYear()+10:ymFuture(gY,gM)){ gY=n.getFullYear(); gM=n.getMonth(); } gSel=null; renderGraph(); }
 function gPerLabel(){
   if(gPer==="oraliq") return orLabel();
   const n=NOWD(), isCurM=gY===n.getFullYear()&&gM===n.getMonth();
@@ -7345,7 +7346,7 @@ function gPerLabel(){
 }
 function gPerNav(){
   if(gPer==="oraliq") return orNav();
-  const n=NOWD(), atNow=gPer==="yil"?gY>=n.getFullYear():(gY===n.getFullYear()&&gM>=n.getMonth());
+  const n=NOWD(), atNow=gPer==="yil"?gY>=n.getFullYear()+10:ymFuture(gY,gM+1);
   return `<span class="ym-nav"><button type="button" class="ym-ar" data-gsh="-1" aria-label="Oldingi">‹</button><button type="button" class="ym-btn" data-ymg data-ym-anchor>${gPerLabel()}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="ym-ar" data-gsh="1" aria-label="Keyingi" ${atNow?"disabled":""}>›</button></span>`;
 }
 function gBuckets(){
@@ -7543,7 +7544,7 @@ function rpData(y,m){
   return D;
 }
 function renderReport(anim){
-  const n=NOWD(), D=rpData(rY,rM), pm=rM?rM-1:11, py=rM?rY:rY-1, P=rpData(py,pm), net=D.kirim-D.chiqim, atNow=rY===n.getFullYear()&&rM>=n.getMonth();
+  const n=NOWD(), D=rpData(rY,rM), pm=rM?rM-1:11, py=rM?rY:rY-1, P=rpData(py,pm), net=D.kirim-D.chiqim, atNow=ymFuture(rY,rM+1);
   const isCur=rY===n.getFullYear()&&rM===n.getMonth(), dim=isCur?n.getDate():new Date(rY,rM+1,0).getDate();
   const dlt=(a,b)=>{ if(!b) return ""; const p=Math.round((a-b)/b*100); return `<small class="${p>0?"up":p<0?"dn":""}">${p>0?"▲ +":p<0?"▼ −":""}${Math.abs(p)}% · o'tgan oyga nisbatan</small>`; };
   const tot=D.kirim+D.chiqim, wIn=tot?(D.kirim/tot*100).toFixed(1):50;
@@ -7629,7 +7630,7 @@ function bHideSave(){ try{ bzLS.setItem("bz-bhide",JSON.stringify(bHide)); }catc
 function bShown(list,key){ return list.filter(c=>{ const k=key?key+" › "+c.name:c.name; return (k in budgets)||bHasBelow(k); }); }
 function bSpentB(node,key,sp){ if(budgets[key]>0||((key in budgets)&&!bHasBelow(key))) return sp[key]||0; let t=0; kids(node).forEach(c=>{ const k=key+" › "+c.name; if((k in budgets)||bHasBelow(k)) t+=bSpentB(c,k,sp); }); return t; }
 function bKidsBudget(node,key){ let s=0; kids(node).forEach(c=>{ const k=key+" › "+c.name; s+=budgets[k]>0?budgets[k]:bKidsBudget(c,k); }); return s; }
-function bShift(d){ bM+=d; if(bM<0){ bM=11; bY--; } if(bM>11){ bM=0; bY++; } const n=NOWD(), mx=n.getFullYear()*12+n.getMonth()+12; if(bY*12+bM>mx){ bY=Math.floor(mx/12); bM=mx%12; } bEdit=null; bAnim=true; renderBudget(); }
+function bShift(d){ bM+=d; if(bM<0){ bM=11; bY--; } if(bM>11){ bM=0; bY++; } const n=NOWD(), mx=n.getFullYear()*12+n.getMonth()+120; if(bY*12+bM>mx){ bY=Math.floor(mx/12); bM=mx%12; } bEdit=null; bAnim=true; renderBudget(); }
 function bState(sp,bu){ if(!bu) return "none"; const r=sp/bu; return r>1?"over":r>=.8?"warn":"ok"; }
 function bYm(){ return `${bY}-${String(bM+1).padStart(2,"0")}`; }
 function bInherited(ym){ if(ym>"2026-12") return {}; const ks=Object.keys(budgetsByMonth).filter(k=>k<ym).sort(); return ks.length?budgetsByMonth[ks[ks.length-1]]:{}; }
@@ -7646,7 +7647,7 @@ function renderBudget(){
   if(!bPath.length){ tB=0; tS=0; shown.forEach(c=>{ const k=c.name; tB+=budgets[k]>0?budgets[k]:bKidsBudget(c,k); tS+=bSpentB(c,k,sp); }); }
   else { tB=budgets[key]>0?budgets[key]:bKidsBudget(at.node,key); tS=bSpentB(at.node,key,sp); }
   const pc=tB?Math.round(tS/tB*100):0, st=bState(tS,tB), rem=tB-tS, R=34, C=2*Math.PI*R, frac=tB?Math.min(1,tS/tB):0;
-  const navAt=bY*12+bM>=n.getFullYear()*12+n.getMonth()+12;
+  const navAt=bY*12+bM>=n.getFullYear()*12+n.getMonth()+120;
   $("bHero").innerHTML=`<div class="b-top"><span class="b-ttl">${bPath.length?esc(bPath[bPath.length-1]):"Oylik byudjet"}</span><span class="ym-nav"><button type="button" class="ym-ar" data-bsh="-1" aria-label="Oldingi oy">‹</button><button type="button" class="ym-btn" data-ymb data-ym-anchor>${capM(bM)} ${bY}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="ym-ar" data-bsh="1" aria-label="Keyingi oy" ${navAt?"disabled":""}>›</button></span></div>
     <div class="b-main"><svg viewBox="0 0 84 84" class="b-ring ${st}"><circle cx="42" cy="42" r="${R}" class="b-rt"/><circle cx="42" cy="42" r="${R}" class="b-rv" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)" style="--c:${C.toFixed(1)}"/><text x="42" y="40" class="b-rp">${tB?pc+"%":"—"}</text><text x="42" y="52" class="b-rs">${tB?(st==="over"?"oshdi":"sarflandi"):"byudjet yo'q"}</text></svg>
       <div class="b-nums"><span class="b-k">Sarflandi</span><b class="b-sp ${st}"><span data-cu="${Math.round(tS)}">${numStr(Math.round(tS))}</span><small>so'm</small></b>
@@ -9078,7 +9079,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
     else if(F.pm==="m"){ a=new Date(d.getFullYear(),d.getMonth(),1); b=new Date(d.getFullYear(),d.getMonth()+1,0); }
     else if(F.pm==="y"){ a=new Date(d.getFullYear(),0,1); b=new Date(d.getFullYear(),11,31); }
     else { a=F.ra?new Date(F.ra+"T00:00:00"):new Date(today); b=F.rb?new Date(F.rb+"T00:00:00"):new Date(today); if(b<a){ const t=a; a=b; b=t; } }
-    const bEff=b>today?today:b, days=Math.max(1,Math.round((bEff-a)/864e5)+1), len=Math.round((b-a)/864e5)+1, pb=new Date(a.getTime()-864e5), pa=new Date(pb.getTime()-(len-1)*864e5);
+    const bEff=b>today&&a<=today?today:b, days=Math.max(1,Math.round((bEff-a)/864e5)+1), len=Math.round((b-a)/864e5)+1, pb=new Date(a.getTime()-864e5), pa=new Date(pb.getTime()-(len-1)*864e5);
     return {a:iso(a),b:iso(b),days,pa:iso(pa),pb:iso(pb)}; }
   function shiftPer(dir){ const d=pdD(); if(F.pm==="d") d.setDate(d.getDate()+dir); else if(F.pm==="m"){ d.setDate(1); d.setMonth(d.getMonth()+dir); } else if(F.pm==="y") d.setFullYear(d.getFullYear()+dir); F.pd=iso(d); }
   function fData(a,b){ const out=[]; txs.forEach(t=>{ if(t.kind!==F.kind||t.cur!=="UZS"||!t.date||t.date<a||t.date>b) return; if(F.acc&&String(t.acc)!==F.acc) return;
@@ -9225,7 +9226,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-3a5438", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-af34dc", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
