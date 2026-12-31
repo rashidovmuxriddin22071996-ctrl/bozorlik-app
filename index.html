@@ -4301,7 +4301,11 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 #amPul[hidden]{display:none}
 .am-cur{display:flex;flex-wrap:wrap;gap:6px}
 #amPul select,#amPul input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
-#amQol{color:var(--muted);font-size:12px}</style></head><body class="bz-lock">
+#amQol{color:var(--muted);font-size:12px}
+#rateForm{display:none}
+.val-tan{margin-bottom:10px}
+#valList button small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -5962,7 +5966,7 @@ function fillRateSelects(){
 }
 function renderRates(){
   fillRateSelects();
-  if(!rateList.length){ $("rateList").innerHTML='<div class="empty">Hozircha kurs yo\'q. Yuqoridan qo\'shing, masalan 1 USD = 12 800 UZS.</div>'; return; }
+  if(!rateList.length){ $("rateList").innerHTML='<div class="empty">Hozircha kurs yo\'q. «Valyuta» tugmasidan tanlang.</div>'; return; }
   $("rateList").innerHTML=rateList.map((x,i)=>{
     if(x.id===rateEdit) return `<div class="cr"><span class="rf-lbl">1 ${esc(x.a)} =</span><input id="rateEditInput" inputmode="decimal" value="${x.r}" aria-label="Kurs"><span class="rf-lbl">${esc(x.b)}</span><button class="sm" data-r="cancel">Bekor</button><button class="sm ok" data-r="save" data-id="${x.id}">Saqlash</button></div>`;
     if(x.id===rateDel) return `<div class="cr ask"><p>1 ${esc(x.a)} kursi o'chirilsinmi?</p><button class="sm" data-r="cancel">Yo'q</button><button class="sm danger" data-r="delok" data-id="${x.id}">O'chirish</button></div>`;
@@ -6122,17 +6126,17 @@ function cbuKorsat(ozgardi){
   if(!$("viewAcc").hidden&&curAcc) convUI();
 }
 async function cbuYangila(majbur){
-  if(!loaded||cbuBand||!cbuAvto()) return false;
+  if(!loaded||cbuBand||(!cbuAvto()&&majbur!=="royxat")) return false;
   const eski=cbuKesh(), hozir=Date.now();
   if(!majbur&&((eski&&hozir-eski.at<10*60e3)||hozir-cbuSinov<60e3)){ cbuQoy(); return true; }
   cbuBand=true; cbuSinov=hozir; let ok=false;
   try{
     const res=await fetch(CBU_URL,{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(15000)});
     if(!res.ok) throw new Error("cbu "+res.status);
-    const k={}; let sana="";
-    for(const v of await res.json()){ const r=Number(v.Rate)/Number(v.Nominal||1); if(/^[A-Z]{3}$/.test(v.Ccy)&&r>0&&isFinite(r)){ k[v.Ccy]=r; if(v.Ccy==="USD") sana=String(v.Date).replace(/[^\d.]/g,""); } }
+    const k={}, n={}; let sana="";
+    for(const v of await res.json()){ const r=Number(v.Rate)/Number(v.Nominal||1); if(/^[A-Z]{3}$/.test(v.Ccy)&&r>0&&isFinite(r)){ k[v.Ccy]=r; n[v.Ccy]=String(v.CcyNm_UZ||v.Ccy); if(v.Ccy==="USD") sana=String(v.Date).replace(/[^\d.]/g,""); } }
     if(!k.USD) throw new Error("cbu javobi boshqacha");
-    cbu={at:hozir,sana,k}; try{ bzLS.setItem("cbu",JSON.stringify(cbu)); }catch(_){}
+    cbu={at:hozir,sana,k,n}; try{ bzLS.setItem("cbu",JSON.stringify(cbu)); }catch(_){}
     ok=true;
   }catch(_){}
   cbuBand=false; cbuQoy(); cbuKorsat(false); usdYangila();
@@ -6225,7 +6229,40 @@ setInterval(()=>cbuYangila(),15*60e3);
 addEventListener("online",()=>cbuYangila());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") cbuYangila(); });
 $("pfRates").addEventListener("click",()=>{ cbuKorsat(false); cbuYangila(); oltinYangila(); usdYangila(); });
-$("navAccount").addEventListener("click",()=>cbuYangila());// ---- Profil tepasi: yozuv/hisob/kategoriya o'rniga ilova foydalanuvchilari tahlili (faqat egasida) ----
+$("navAccount").addEventListener("click",()=>cbuYangila());
+
+// ---- «Valyuta» tugmasi: ro'yxatdan tanlangan valyuta pastdagi kurslarga qo'shiladi (qo'lda yozish formasi o'rniga) ----
+(function(){
+  const w=document.createElement("div"); w.className="bank-tan val-tan";
+  w.innerHTML='<button type="button" class="bank-btn" id="valBtn" aria-expanded="false"><span>+</span><b>Valyuta</b><i>▾</i></button><div class="bank-list" id="valList" hidden></div>';
+  $("rateForm").after(w);
+  const OLDIN=["USD","EUR","RUB","KZT","KGS","TJS","TMT","CNY","TRY","AED","SAR","GBP","KRW","JPY","CHF"];
+  const BELGI={GBP:"£",CNY:"¥",JPY:"¥",KZT:"₸",TRY:"₺",KRW:"₩",INR:"₹",UAH:"₴"};
+  function royxat(){
+    cbuKesh();
+    const k=cbu&&cbu.k;
+    if(!k){ $("valList").innerHTML=`<p>${cbuBand?"Valyutalar yuklanmoqda…":"Valyutalar ro'yxati olinmadi (internet kerak)"}</p>`; return; }
+    const tartib=c=>{ const i=OLDIN.indexOf(c); return i<0?OLDIN.length:i; };
+    const bor=Object.keys(k).filter(c=>c!=="UZS"&&!rateList.some(x=>x.a===c&&x.b==="UZS")).sort((p,q)=>tartib(p)-tartib(q)||p.localeCompare(q));
+    $("valList").innerHTML=bor.map(c=>`<button type="button" data-val="${c}"><b>${c}<small>${esc(cbu.n&&cbu.n[c]||"")}</small></b><span>${fmtN(cbuKurs(c,"UZS"))} so'm</span></button>`).join("")||"<p>Hamma valyutalar qo'shilgan</p>";
+  }
+  function och(on){ $("valList").hidden=!on; $("valBtn").setAttribute("aria-expanded",on); }
+  $("valBtn").onclick=async()=>{
+    const on=$("valList").hidden; och(on); if(!on) return;
+    bankOch(false); royxat();
+    if(!cbuKesh()||!cbu.n){ cbuSinov=0; await cbuYangila("royxat"); royxat(); }
+  };
+  $("valList").addEventListener("click",e=>{
+    const t=e.target.closest("[data-val]"); if(!t) return;
+    const c=t.dataset.val, r=cbuKurs(c,"UZS"); if(!r) return;
+    if(!CURS.some(x=>x.v===c)) CURS.push({v:c,s:BELGI[c]||c});
+    cbuYoqSaqla(cbuYoq().filter(x=>x!==c+">UZS"));
+    setRate(c,"UZS",r); rateEdit=rateDel=null; och(false); renderRates(); scheduleSave(); toast(c+" qo'shildi");
+  });
+  $("bankBtn").addEventListener("click",()=>och(false));
+  $("pfRates").addEventListener("click",()=>och(false));
+})();
+// ---- Profil tepasi: yozuv/hisob/kategoriya o'rniga ilova foydalanuvchilari tahlili (faqat egasida) ----
 let tahlil=null, tahlilBand=false, tahlilOchiq=false;
 const egasiMi=()=>BZ.sess?.user?.login==="egasi";
 function tahlilChiz(){
@@ -9586,7 +9623,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-f6c584", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-e9c529", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
