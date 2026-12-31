@@ -3910,10 +3910,6 @@ body.bz-lock{overflow:hidden}
 #btnClose,#btnChat,#btnShare,#btnMore{display:none!important}
 
 /* Yozuv qatorida tanlangan maydon kattaroq va nurli */
-#txLines .tl .tl-in{transition:flex-basis .16s ease,box-shadow .16s ease}
-#txLines .tl .tl-in:focus-within{border:1.5px solid color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent),0 0 10px color-mix(in srgb,var(--accent) 24%,transparent)}
-#txLines .tl .tl-in:focus-within input{font-size:19px;padding:10px 0}
-#txLines .tl .tl-in:focus-within em{font-size:12px;color:var(--accent)}
 
 /* Boshqa yozish joylari ham: tanlangani kattaroq va nurli */
 :is(.tx-amount,.rc-f,.jl-in,.el-f .tl-in,.tm,.tx-search,.rc-cs):focus-within,
@@ -3921,7 +3917,6 @@ body.bz-lock{overflow:hidden}
 #txNote:focus,.tl-ename:focus,.tl-note-in input:focus{border-color:color-mix(in srgb,var(--accent) 65%,transparent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent),0 0 10px color-mix(in srgb,var(--accent) 24%,transparent)!important}
 :is(.rc-f,.jl-in,.el-f .tl-in){transition:transform .16s ease,box-shadow .16s ease}
 :is(.rc-f,.jl-in,.el-f .tl-in):focus-within{transform:scale(1.07);z-index:2;position:relative}
-:is(.rc-f,.jl-in,.el-f .tl-in):focus-within input,
 :is(.add-form,.cat-add,.price-row,.acc-form,.conv,.rate-form,.cv-ed,.b-inp,.gr2-ed-in,.gte-f,.pd-form) input:focus{font-size:18px!important}
 
 /* Qidiruv oynasi ixcham, nuri past; ichida ikkinchi ramka yo'q */
@@ -3937,11 +3932,8 @@ body.bz-lock{overflow:hidden}
 #txLines .tl .tl-in{padding:0 6px}
 #txLines .tl .tl-in.q{flex:0 0 76px}
 #txLines .tl .tl-in.m,#txLines .tl .tl-in.m.wide{flex:0 0 108px}
-#txLines .tl .tl-in.q:focus-within{flex-basis:92px}
-#txLines .tl .tl-in.m:focus-within{flex-basis:128px}
 #txLines .tl .tl-in input{font-size:12.5px!important;padding:5px 0!important}
-#txLines .tl .tl-in:focus-within input{font-size:14px!important;padding:7px 0!important}
-#txLines .tl .tl-in em,#txLines .tl .tl-in:focus-within em{font-size:9.5px}
+#txLines .tl .tl-in em{font-size:9.5px}
 #txLines .tl .tl-m{width:24px;height:28px}
 
 /* Rasm joyi: tayyor ikonkalar oynasi */
@@ -4185,7 +4177,15 @@ body.tk-open::after{content:"";display:block;height:calc(var(--kbH) + env(safe-a
 .bm-yil{position:relative;display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}
 .bm-yil::-webkit-scrollbar{display:none}
 .bm-yil button{flex:1 0 auto;min-height:40px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
-.bm-yil button.on{border-color:var(--accent);background:var(--accent);color:var(--bg)}</style></head><body class="bz-lock">
+.bm-yil button.on{border-color:var(--accent);background:var(--accent);color:var(--bg)}
+/* Miqdor va summa: tanlanganda ko'rinishi o'zgarmaydi, kattalashadi va muz ramka chiqadi */
+body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in){position:relative;transition:transform .28s cubic-bezier(.2,.9,.3,1.5),box-shadow .25s ease,border-color .25s ease}
+body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within{z-index:5;transform:scale(1.2);border:1.5px solid #b9e4ff!important;box-shadow:0 0 0 2px rgba(150,212,255,.35),inset 0 0 9px rgba(185,230,255,.5),0 0 14px rgba(130,200,255,.55)!important}
+body #txLines .tl .tl-in.m:focus-within{transform-origin:70% 50%}
+body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within::after{content:"";position:absolute;inset:-2px;padding:6px;border-radius:inherit;pointer-events:none;background:var(--muz) center/100% 100%,linear-gradient(135deg,rgba(235,249,255,.75),rgba(150,205,245,.15) 40%,rgba(150,205,245,.15) 60%,rgba(225,245,255,.7));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:muzla .5s ease-out both}
+body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within::before{content:"";position:absolute;left:7px;right:7px;top:100%;height:9px;pointer-events:none;background:var(--sumalak) left top/150px 11px repeat-x;animation:muzla .5s ease-out both}
+body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{border:0!important;box-shadow:none!important;outline:0!important;background:none!important}
+</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -7908,7 +7908,7 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
   $("bList").addEventListener("click",e=>{ if(muzda()&&e.target.closest("[data-bset],[data-bquick],[data-baskdel]")){ e.stopPropagation(); toast("O'tgan oy muzlatilgan — avval «Tahrirlash»ni bosing"); } },true);
   $("navBudget").addEventListener("click",()=>{ ochiq=null; },true);
   // muz rasmi: chetlardan o'sgan qirov kristallari va sumalaklar (bir marta chiziladi)
-  let muzTayyor=false;
+  let muzTayyor=false; setTimeout(()=>muzRasm(),300);
   function muzRasm(){
     if(muzTayyor) return; muzTayyor=true;
     let s=7; const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -9372,7 +9372,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-ed72e9", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-91ee45", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
