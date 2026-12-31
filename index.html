@@ -4236,7 +4236,10 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 .gr3-n{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;padding-left:3px}
 .gr3-b{flex:none;display:flex;align-items:center;height:32px;box-sizing:border-box;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 5%,transparent);font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gr3-b.p{width:50px;justify-content:center;color:var(--c)}
-.gr3-b.s{min-width:104px;justify-content:flex-end}</style></head><body class="bz-lock">
+.gr3-b.s{min-width:104px;justify-content:flex-end}
+.gh-row.gh-q{gap:5px;padding:5px 6px 5px 9px;min-height:44px;border-radius:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 3%,var(--surface))}.gh-q .pr-nom b{font-size:13px}.gh-q .gh-acts{flex-direction:row;margin-left:0}.gh-q .gh-a{width:30px;height:32px;border-radius:10px}
+.gh-q .pr-box.m{width:auto;min-width:66px}.gh-q .pr-box b{overflow:visible}
+</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -8125,11 +8128,7 @@ function renderGDet(){
           <label class="gte-f"><span>Hisob</span><select data-f="acc">${pulli().map(a=>`<option value="${a.id}"${a.id===t.acc?" selected":""}>${esc(a.name)}</option>`).join("")}</select></label>
         </div><div class="gr2-ed-b"><button type="button" class="sm" data-ghno>Bekor</button><button type="button" class="sm ok" data-ghsave="${id}">Saqlash</button></div></div>`; }
       if(ghDel===id) return `<div class="gh-ed gh-ask"><p><b>${l.qty?`${fmtN(l.qty)} ${esc(l.unit)}`:esc(l.name)} · ${money(l.sum,t.cur)}</b> yozuvi o'chirilsinmi?<small>${esc(dayTitle(t.date).split(",")[0])} · ${esc(accName(t.acc))}. Hisob balansi qaytariladi.</small></p><div class="gr2-ed-b"><button type="button" class="sm" data-ghno>Yo'q</button><button type="button" class="sm danger" data-ghyes="${id}">O'chirish</button></div></div>`;
-      return `<div class="gh-row" style="--d:${k*40}ms">
-      <span class="gh-dt"><b>${esc(dayTitle(t.date).split(",")[0])}</b><small>${tm(t)}</small></span>
-      <span class="gh-mid"><b>${l.qty?`${fmtN(l.qty)} ${esc(l.unit)}`:esc(l.name)}</b><small>${esc(accName(t.acc))}${t.place?` · 📍 ${esc(t.place)}`:""}</small>${l.note?`<i>${esc(l.note)}</i>`:""}</span>
-      <span class="gh-s ${t.kind==="kirim"?"in":"out"}">${t.kind==="kirim"?"+":"−"}${money(l.sum,t.cur)}</span>
-      <span class="gh-acts"><button type="button" class="gh-a" data-ghe="${id}" aria-label="Tahrirlash">${PEN}</button><button type="button" class="gh-a gh-ad" data-ghd="${id}" aria-label="O'chirish">${svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>')}</button></span></div>`; }).join("")}</div>`:"";
+      return `<div class="gh-row gh-q" style="--d:${k*40}ms"><span class="pr-nom"><b>${esc(dayTitle(t.date).split(",")[0])}</b></span>${l.qty?`<span class="pr-box m"><b>${fmtN(l.qty)}</b><em>${esc(l.unit||"dona")}</em></span>`:""}<span class="pr-box s"><b>${t.kind==="kirim"?"+":""}${fmtN(l.sum||0)}</b><em>${t.cur==="UZS"?"so'm":esc(t.cur)}</em></span><span class="gh-acts"><button type="button" class="gh-a" data-ghe="${id}" aria-label="Tahrirlash">${PEN}</button><button type="button" class="gh-a gh-ad" data-ghd="${id}" aria-label="O'chirish">${svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>')}</button></span></div>`; }).join("")}</div>`:"";
 }
 let ghEdit=null, ghDel=null;
 // ===== Kategoriya tanlagich (chiroyli) =====
@@ -9454,7 +9453,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-d18a73", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-bbd669", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
