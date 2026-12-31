@@ -4226,7 +4226,9 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 .pr-box.m{flex:none;width:72px}
 .pr-box.s{flex:none;width:112px}
 .pr-box b{font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis}
-.pr-box em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}</style></head><body class="bz-lock">
+.pr-box em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}
+.pr-q1{min-height:44px}.pr-nom b{white-space:normal;overflow-wrap:anywhere}.pr-box.m{width:66px}.pr-box.s{width:100px}
+</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -9268,14 +9270,14 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
       ${pick}${anPop==="per"?pPop:""}`; }
   function prPane(R){
     if(!prSel.size) return "";
-    const D=prData(R.a,R.b), rows=D.list.filter(q=>prSel.has(q.key));
+    const D=prData(R.a,R.b), rows=D.list.filter(q=>prSel.has(q.key)), bor=rows.filter(q=>q.n);
     const yig=k=>rows.reduce((s,q)=>s+(q.kind===k?q.sum:0),0), chq=yig("chiqim"), kr=yig("kirim"), n=rows.reduce((s,q)=>s+q.n,0);
     const qty={}; rows.forEach(q=>Object.entries(q.qty).forEach(([u,v])=>qty[u]=(qty[u]||0)+v));
-    const miq=prMiqdor(qty), title=prSel.size===1?[...prSel.values()][0].name:`${prSel.size} ta mahsulot`;
+    const miq=prMiqdor(qty), title=bor.length===1?bor[0].name:bor.length?`${bor.length} ta mahsulot`:"Bu davrda yozuv yo'q";
     const bosh=`<div class="fs-head"><span class="fs-ic">${PICO}</span><span class="fs-t"><b>${esc(title)}</b><small>${n} ta yozuv${miq?" · "+miq:""}${kr&&chq?` · kirim +${n0(kr)}`:""}</small></span><b class="fs-sum">${n0(chq||kr)}<small> so'm</small></b></div>`;
     // Yozuv qo'shish oynasidagi qatordek: nom va yo'l, miqdor qutisi, summa qutisi
-    const miqQuti=qty=>{ const e=Object.entries(qty); return e.length===1?`<b>${fmtN(Math.round(e[0][1]*1000)/1000)}</b><em>${esc(e[0][0])}</em>`:`<b>${prMiqdor(qty)||"—"}</b>`; };
-    const lst=`<div class="fs-list">${rows.map((q,j)=>`<button type="button" class="pr-r pr-q1 ${q.kind==="kirim"?"in":""}" style="--j:${j}" data-pr="${esc(q.key)}"><span class="pr-nom"><b>${esc(q.name)}</b><small>${esc(q.par)}</small></span><span class="pr-box m">${miqQuti(q.qty)}</span><span class="pr-box s"><b>${q.kind==="kirim"?"+":""}${n0(q.sum)}</b><em>so'm</em></span></button>`).join("")}</div>`;
+    const miqQuti=qty=>{ const e=Object.entries(qty); return e.length===1?`<b>${fmtN(Math.round(e[0][1]*1000)/1000)}</b><em>${esc(e[0][0])}</em>`:`<b>${prMiqdor(qty)}</b>`; };
+    const lst=`<div class="fs-list">${bor.map((q,j)=>`<button type="button" class="pr-r pr-q1 ${q.kind==="kirim"?"in":""}" style="--j:${j}" data-pr="${esc(q.key)}"><span class="pr-nom"><b>${esc(q.name)}</b></span><span class="pr-box m">${miqQuti(q.qty)}</span><span class="pr-box s"><b>${q.kind==="kirim"?"+":""}${n0(q.sum)}</b><em>so'm</em></span></button>`).join("")}</div>`;
     return lst+`<button type="button" class="pr-all" data-pr-clear>Barcha mahsulotlar</button>`+bosh; }
   $("rpBody").addEventListener("click",e=>{
     if(e.target.closest("[data-pr-clear]")){ prSel.clear(); prQ=""; anPop=null; paintAn(); return; }
@@ -9433,7 +9435,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-c982d2", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-88f642", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
