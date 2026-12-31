@@ -4188,7 +4188,14 @@ body #txLines .tl .tl-in.m:focus-within{transform-origin:70% 50%}
 body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within::after{content:"";position:absolute;inset:-2px;padding:6px;border-radius:inherit;pointer-events:none;background:var(--muz) center/100% 100%,linear-gradient(135deg,rgba(235,249,255,.75),rgba(150,205,245,.15) 40%,rgba(150,205,245,.15) 60%,rgba(225,245,255,.7));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:muzla .5s ease-out both}
 body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within::before{content:"";position:absolute;left:7px;right:7px;top:100%;height:9px;pointer-events:none;background:var(--sumalak) left top/150px 11px repeat-x;animation:muzla .5s ease-out both}
 body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{border:0!important;box-shadow:none!important;outline:0!important;background:none!important}
-</style></head><body class="bz-lock">
+
+/* Hisobot → Mahsulot: Chiqim/Kirim va ko'rinish tugmalari */
+.pr-kind,.pr-lv{display:flex;gap:6px;margin-bottom:8px}
+.pr-kind button,.pr-lv button{flex:1;min-width:0;height:36px;padding:0 4px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 5%,transparent);color:var(--fg);font:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.pr-lv button{height:32px;font-size:12px;font-weight:600;opacity:.6}
+.pr-lv button[aria-pressed="true"]{opacity:1;border-color:color-mix(in srgb,var(--fg) 55%,transparent);background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.pr-kind button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.fs-list [data-prg][hidden]{display:none!important}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -9203,6 +9210,19 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
   const prMiqdor=qty=>Object.entries(qty).map(([u,v])=>`${fmtN(Math.round(v*1000)/1000)}${u?" "+esc(u):""}`).join(" + ");
   const prYashir=key=>prQ&&!prNom(key.slice(key.indexOf("|")+1)).includes(prNom(prQ));
   const prSearch=()=>`<input type="search" class="pr-q" data-pr-q placeholder="Mahsulot qidirish…" value="${esc(prQ)}" autocomplete="off">`;
+  // Ro'yxat turi (Chiqim/Kirim) va unda nimalar chiqishi — oxirgi tanlov eslab qolinadi
+  const PR_DAR=[["kat","Kategoriya"],["bol","Bo'limlar"],["mah","Mahsulotlar"]];
+  let prKind="chiqim", prLv=new Set(["mah"]);
+  try{ const s=JSON.parse(localStorage.getItem("bmPrKorinish")||"null"); if(s){ if(s.k==="kirim") prKind="kirim"; const l=(s.l||[]).filter(x=>PR_DAR.some(d=>d[0]===x)); if(l.length) prLv=new Set(l); } }catch(e){}
+  const prEsla=()=>{ try{ localStorage.setItem("bmPrKorinish",JSON.stringify({k:prKind,l:[...prLv]})); }catch(e){} };
+  // Kategoriya — yo'lning birinchi qismi, bo'limlar — o'rtadagilari; summa ichidagi mahsulotlardan yig'iladi
+  function prGuruh(rows,lv){ const g=new Map();
+    rows.forEach(q=>{ const p=q.key.slice(q.key.indexOf("|")+1).split(" › ");
+      for(let i=lv==="kat"?1:2; i<=(lv==="kat"?Math.min(1,p.length-1):p.length-1); i++){ const yol=p.slice(0,i).join(" › ");
+        let G=g.get(yol); if(!G){ G={key:q.kind+"|"+yol,name:p[i-1],par:p.slice(0,i-1).join(" › "),kind:q.kind,sum:0,n:0,m:0,qty:{}}; g.set(yol,G); }
+        G.sum+=q.sum; G.n+=q.n; G.m++; Object.entries(q.qty).forEach(([u,v])=>G.qty[u]=(G.qty[u]||0)+v); } });
+    return [...g.values()].sort((x,y)=>y.sum-x.sum||x.name.localeCompare(y.name)); }
+  const prTugma=()=>`<div class="pr-kind">${[["chiqim","Chiqim"],["kirim","Kirim"]].map(([k,n])=>`<button type="button" class="${k}" data-prk="${k}" aria-pressed="${prKind===k}">${n}</button>`).join("")}</div><div class="pr-lv">${PR_DAR.map(([k,n])=>`<button type="button" data-prl="${k}" aria-pressed="${prLv.has(k)}">${prLv.has(k)?"✓ ":""}${n}</button>`).join("")}</div>`;
   function prBar(R,pPop){
     const sel=[...prSel.values()];
     const label=!sel.length?"Barchasi":sel.length===1?sel[0].name:`${sel.length} ta mahsulot`;
@@ -9213,27 +9233,35 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
       ${pick}${anPop==="per"?pPop:""}`; }
   function prPane(R){
     const D=prData(R.a,R.b), tanlangan=prSel.size>0;
-    const rows=(tanlangan?D.list.filter(q=>prSel.has(q.key)):D.list.filter(q=>q.n)), max=Math.max(1,...rows.map(q=>q.sum));
-    if(!tanlangan&&!rows.length) return `<div class="fl-empty"><b>Bu davrda mahsulot yozilmagan</b><small>Davrni o'zgartirib ko'ring.</small></div>`;
+    const bor=D.list.filter(q=>q.n), rows=(tanlangan?D.list.filter(q=>prSel.has(q.key)):bor.filter(q=>q.kind===prKind)), max=Math.max(1,...rows.map(q=>q.sum));
+    if(!tanlangan&&!bor.length) return `<div class="fl-empty"><b>Bu davrda mahsulot yozilmagan</b><small>Davrni o'zgartirib ko'ring.</small></div>`;
     const yig=k=>rows.reduce((s,q)=>s+(q.kind===k?q.sum:0),0), chq=yig("chiqim"), kr=yig("kirim"), n=rows.reduce((s,q)=>s+q.n,0);
     const qty={}; rows.forEach(q=>Object.entries(q.qty).forEach(([u,v])=>qty[u]=(qty[u]||0)+v));
     const miq=tanlangan?prMiqdor(qty):"";
     const title=!tanlangan?"Barcha mahsulotlar":prSel.size===1?[...prSel.values()][0].name:`${prSel.size} ta mahsulot`;
-    const bosh=`<div class="fs-head"><span class="fs-ic">${PICO}</span><span class="fs-t"><b>${esc(title)}</b><small>${n} ta yozuv${miq?" · "+miq:""}${!tanlangan?` · ${rows.length} ta mahsulot`:""}${kr&&chq?` · kirim +${n0(kr)}`:""}</small></span><b class="fs-sum">${n0(chq||kr)}<small> so'm</small></b></div>`;
+    const bosh=`<div class="fs-head"><span class="fs-ic">${PICO}</span><span class="fs-t"><b>${esc(title)}</b><small>${n} ta yozuv${miq?" · "+miq:""}${!tanlangan?` · ${rows.length} ta mahsulot`:""}${kr&&chq?` · kirim +${n0(kr)}`:""}</small></span><b class="fs-sum">${!tanlangan&&kr?"+":""}${n0(chq||kr)}<small> so'm</small></b></div>`;
     const lst=`<div class="fs-list">${rows.map((q,j)=>`<button type="button" class="fs-r pr-r ${q.kind==="kirim"?"in":""}" style="--j:${j}" data-pr="${esc(q.key)}"${!tanlangan&&prYashir(q.key)?" hidden":""}><span class="fs-n"><b>${esc(q.name)}</b><small>${[esc(q.par),prMiqdor(q.qty),q.n>1?`${q.n} marta`:""].filter(Boolean).join(" · ")}</small><i class="fs-bar"><u style="width:${q.sum/max*100}%"></u></i></span><b class="fs-v">${q.kind==="kirim"?"+":""}${n0(q.sum)}</b>${tanlangan?'<i class="pr-x">✕</i>':""}</button>`).join("")}</div>`;
-    if(!tanlangan) return bosh+prSearch()+lst;
+    if(!tanlangan){
+      if(!rows.length) return prTugma()+`<div class="fl-empty"><b>Bu davrda ${prKind==="kirim"?"kirim":"chiqim"} mahsuloti yo'q</b><small>Davrni yoki turni o'zgartirib ko'ring.</small></div>`;
+      const qism=PR_DAR.filter(d=>prLv.has(d[0])).map(([lv,nom])=>{ let h=lst;
+        if(lv!=="mah"){ const G=prGuruh(rows,lv), m=Math.max(1,...G.map(q=>q.sum));
+          h=G.length?`<div class="fs-list">${G.map((q,j)=>`<div class="fs-r pr-g ${q.kind==="kirim"?"in":""}" style="--j:${j}" data-prg="${esc(q.key)}"${prYashir(q.key)?" hidden":""}><span class="fs-n"><b>${esc(q.name)}</b><small>${[esc(q.par),prMiqdor(q.qty),`${q.m} ta mahsulot`].filter(Boolean).join(" · ")}</small><i class="fs-bar"><u style="width:${q.sum/m*100}%"></u></i></span><b class="fs-v">${q.kind==="kirim"?"+":""}${n0(q.sum)}</b></div>`).join("")}</div>`:`<div class="pr-none">Bo'lim yo'q</div>`; }
+        return (prLv.size>1?`<div class="an-sub">${nom}</div>`:"")+h; }).join("");
+      return prTugma()+bosh+prSearch()+qism; }
     const recs=D.recs.sort((a,b)=>b.t.date.localeCompare(a.t.date)||(b.t.ts||0)-(a.t.ts||0));
     const yozuv=recs.map((r,j)=>{ const izoh=[r.l.note,r.t.place,r.t.note].filter(Boolean)[0]||"", nom=prSel.size>1?prSel.get(r.key).name:"";
       return `<div class="fs-r pr-rec ${r.t.kind==="kirim"?"in":""}${r.t.date>todayISO()&&R.a<=todayISO()?" kel":""}" style="--j:${j}"><span class="fs-n"><b>${esc(dl(fromIso(r.t.date)))}</b><small>${esc([nom,r.q?`${fmtN(r.q)}${r.u?" "+r.u:""}`:"",izoh].filter(Boolean).join(" · "))}</small></span><b class="fs-v">${r.t.kind==="kirim"?"+":""}${n0(r.sum)}</b></div>`; }).join("");
     return bosh+lst+(recs.length?`<div class="an-sub">Yozuvlar</div><div class="fs-list">${yozuv}</div>`:`<div class="fl-empty"><b>Bu davrda yozuv yo'q</b><small>Davrni o'zgartirib ko'ring.</small></div>`)+`<button type="button" class="pr-all" data-pr-clear>Barcha mahsulotlar</button>`; }
   $("rpBody").addEventListener("click",e=>{
     if(e.target.closest("[data-pr-clear]")){ prSel.clear(); prQ=""; anPop=null; paintAn(); return; }
+    const k=e.target.closest("[data-prk]"); if(k){ prKind=k.dataset.prk; prEsla(); paintAn(); return; }
+    const v=e.target.closest("[data-prl]"); if(v){ const x=v.dataset.prl; if(!prLv.has(x)) prLv.add(x); else if(prLv.size>1) prLv.delete(x); prEsla(); paintAn(); return; }
     const b=e.target.closest("[data-pr]"); if(!b) return;
     const key=b.dataset.pr, l=b.closest(".ap-list"), top=l?l.scrollTop:0;
     if(prSel.has(key)) prSel.delete(key); else { const parts=key.slice(key.indexOf("|")+1).split(" › "); prSel.set(key,{name:parts[parts.length-1],par:parts.slice(0,-1).join(" › ")}); }
     paintAn(); const nl=document.querySelector("#rpBody .an-wrap .ap-list"); if(l&&nl) nl.scrollTop=top; });
   $("rpBody").addEventListener("input",e=>{ const t=e.target; if(!t.matches("[data-pr-q]")) return; prQ=t.value.trim();
-    t.closest(".an-wrap").querySelectorAll("[data-pr]").forEach(x=>{ x.hidden=!!prYashir(x.dataset.pr); }); });
+    t.closest(".an-wrap").querySelectorAll("[data-pr],[data-prg]").forEach(x=>{ x.hidden=!!prYashir(x.dataset.pr||x.dataset.prg); }); });
 
   function anHtml(){
     const R=range(), D=fData(R.a,R.b), P=fData(R.pa,R.pb);
@@ -9377,7 +9405,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-e3fe5a", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-864130", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
