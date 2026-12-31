@@ -4136,7 +4136,11 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 #kfBox b{white-space:nowrap;font-size:12.5px}
 #kfBox .ozg{padding:4px 0;font-size:11.5px;border-top-color:rgba(127,127,127,.2)}
 #kfBox .up b{color:#16a34a}
-#kfBox .down b{color:#dc2626}</style></head><body class="bz-lock">
+#kfBox .down b{color:#dc2626}
+/* Tahrir paytida sahifa klaviatura balandligicha qo'shimcha surilsin (height:100% padding-bottom ni hisobga olmaydi) */
+body.tk-open{height:auto!important;min-height:100%}
+body.tk-open::after{content:"";display:block;height:calc(var(--kbH) + env(safe-area-inset-bottom,0px))}
+</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -9221,7 +9225,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-c82938", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-3a5438", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
