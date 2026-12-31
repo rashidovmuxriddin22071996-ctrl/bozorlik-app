@@ -4176,7 +4176,11 @@ body.tk-open::after{content:"";display:block;height:calc(var(--kbH) + env(safe-a
 .ms-g.kichik b{font-size:11.5px!important}
 .ms-g.ustun{grid-template-columns:1fr!important}
 .ms-g.ustun .c{display:flex;align-items:center;justify-content:space-between}
-.ms-g.ustun .c em{margin:0}</style></head><body class="bz-lock">
+.ms-g.ustun .c em{margin:0}
+/* Oylar ro'yxati tugmaning o'z oynasi ichida ochiladi */
+#viewBudget.bm-ochiq .bm-btn{margin-bottom:0;border-radius:18px 18px 0 0;border-width:1.5px;border-bottom:0;transform:none}
+#viewBudget.bm-ochiq .bm-box{padding:10px 8px 8px;border:1.5px solid rgba(139,150,255,.35);border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#1b1d2e,rgba(27,29,46,.35) 160px,rgba(27,29,46,.2));color:var(--fg)}
+#viewBudget.bm-ochiq .bm-box~*{display:none!important}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -7802,7 +7806,7 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
   const btn=document.createElement("button"); btn.type="button"; btn.className="bm-btn"; btn.setAttribute("aria-expanded","false");
   const box=document.createElement("div"); box.className="bm-box"; box.hidden=true;
   view.insertBefore(btn,hero); view.insertBefore(box,hero);
-  const label=()=>{ btn.innerHTML=`<span class="bm-ic">📅</span><span class="bm-tx">${box.hidden?"Oylar bo'yicha byudjet":"Ro'yxatni yopish"}</span><i>▾</i>`; btn.classList.toggle("open",!box.hidden); btn.setAttribute("aria-expanded",String(!box.hidden)); };
+  const label=()=>{ btn.innerHTML=`<span class="bm-ic">📅</span><span class="bm-tx">${box.hidden?"Oylar bo'yicha byudjet":"Ro'yxatni yopish"}</span><i>▾</i>`; btn.classList.toggle("open",!box.hidden); btn.setAttribute("aria-expanded",String(!box.hidden)); view.classList.toggle("bm-ochiq",!box.hidden); };
 
   // bitta oyning jami: tanlangan oyga tegmasdan hisoblanadi
   function totals(i){
@@ -9357,7 +9361,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-ff9510", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-6e6b7d", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
