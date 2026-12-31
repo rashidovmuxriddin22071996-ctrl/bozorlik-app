@@ -4173,10 +4173,13 @@ body.tk-open::after{content:"";display:block;height:calc(var(--kbH) + env(safe-a
 #viewBudget.bm-ochiq .bm-btn{margin-bottom:0;border-radius:18px 18px 0 0;border-width:1.5px;border-bottom:0;transform:none}
 #viewBudget.bm-ochiq .bm-box{padding:10px 8px 8px;border:1.5px solid rgba(139,150,255,.35);border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#1b1d2e,rgba(27,29,46,.35) 160px,rgba(27,29,46,.2));color:var(--fg)}
 #viewBudget.bm-ochiq .bm-box~*{display:none!important}
-/* Yil tanlash */
-.bm-yil{position:relative;display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}
-.bm-yil::-webkit-scrollbar{display:none}
-.bm-yil button{flex:1 0 auto;min-height:40px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+/* Yil tanlash: tugma bosilganda ro'yxat chiqadi */
+.bm-yilb{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;margin:0 0 10px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.bm-yilb span{flex:1}
+.bm-yilb i{font-style:normal;transition:transform .25s}
+.bm-yilb[aria-expanded=true] i{transform:rotate(180deg)}
+.bm-yil{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.bm-yil button{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
 .bm-yil button.on{border-color:var(--accent);background:var(--accent);color:var(--bg)}
 /* Miqdor va summa: tanlanganda ko'rinishi o'zgarmaydi, kattalashadi va muz ramka chiqadi */
 body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in){position:relative;transition:transform .28s cubic-bezier(.2,.9,.3,1.5),box-shadow .25s ease,border-color .25s ease}
@@ -7826,7 +7829,7 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
       return {y,m,bu,s,own:!!budgetsByMonth[ym]};
     } finally { put(keep); bY=ky; bM=km; }
   }
-  let yil=0; // 0 — hammasi
+  let yil=0, yilOchiq=false; // yil 0 — hammasi
   function months(){
     const cur=now(), idx=ym=>+ym.slice(0,4)*12+ +ym.slice(5,7)-1;
     const used=[...Object.keys(budgetsByMonth), ...txs.filter(t=>t.kind==="chiqim"&&t.date).map(t=>t.date.slice(0,7))].map(idx).filter(Number.isFinite);
@@ -7840,7 +7843,7 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
   function paint(anim){
     bCommit();
     const cur=now(), num=v=>numStr(Math.round(v)), m=months(), buYil=Math.floor(cur/12), eski=Math.floor((m.past.length?m.past[m.past.length-1]:cur)/12);
-    const yillar=[]; for(let y=Math.min(eski,buYil);y<=buYil+3;y++) yillar.push(y);
+    const yillar=[]; for(let y=Math.min(eski,buYil);y<=buYil+5;y++) yillar.push(y);
     const next=yil?Array.from({length:12},(_,k)=>yil*12+k):m.next, past=yil?[]:m.past, all={}; [cur,...next,...past].forEach(i=>all[i]=totals(i));
     const foiz=(s,bu)=>bu?Math.min(100,Math.round(s/bu*100)):0;
     const holat=(s,bu)=>!bu?"":s>bu?"neg":s>bu*.8?"warn":"ok";
@@ -7857,11 +7860,11 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
     // umumiy: shu oydan ro'yxatdagi oxirgi oygacha
     const bu=next.reduce((a,i)=>a+all[i].bu,0), s=next.reduce((a,i)=>a+(all[i].bu?all[i].s:0),0), oxir=all[next[next.length-1]];
     const bosh=all[next[0]];
-    box.innerHTML=`<div class="bm-yil" role="group" aria-label="Yil">${[0,...yillar].map(y=>`<button type="button" data-yil="${y}" class="${y===yil?"on":""}" aria-pressed="${y===yil}">${y||"Hammasi"}</button>`).join("")}</div>
+    box.innerHTML=`<button type="button" class="bm-yilb" data-yilb aria-expanded="${yilOchiq}"><span>Yil</span><b>${yil||"Hammasi"}</b><i>▾</i></button>
+      ${yilOchiq?`<div class="bm-yil" role="group" aria-label="Yil">${[0,...yillar].map(y=>`<button type="button" data-yil="${y}" class="${y===yil?"on":""}" aria-pressed="${y===yil}">${y||"Hammasi"}</button>`).join("")}</div>`:""}
       ${karta("bm-sum","","Σ",yil?`${yil}-yil byudjeti`:"Umumiy byudjet",`${next.length} oy · ${capM(bosh.m)} ${bosh.y} – ${capM(oxir.m)} ${oxir.y}`,bu,s)}
       ${next.map(row).join("")}${past.length?`<div class="bm-sep">O'tgan oylar</div>${past.map(row).join("")}`:""}<p class="bm-hint">Oyni bosing — o'sha oyning byudjetini o'zgartirasiz. Har oyning byudjeti alohida; boshqa oynikini «Boshqa oydan byudjet olish» tugmasi bilan chaqirasiz. O'tgan oylar muzlatilgan: o'zgartirish uchun «Tahrirlash»ni bosing. «Ishlatildi» — byudjet qo'yilgan bo'limlar bo'yicha.</p>`;
     box.classList.toggle("anim",!!anim&&!sokin());
-    const tanlangan=box.querySelector(".bm-yil .on"), qator=tanlangan.parentNode; qator.scrollLeft=tanlangan.offsetLeft-qator.clientWidth/2+tanlangan.clientWidth/2;
     if(box.classList.contains("anim")) box.querySelectorAll("[data-n]").forEach(sana);
   }
   // boshqa oyning byudjetini shu oyga chaqirib olish (o'zi o'tmaydi)
@@ -7887,8 +7890,8 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
     for(const k in src) delete bHide[k]; bHideSave();
     olYop(); bEdit=bAskDel=bQuick=bChoice=null; bAnim=true; scheduleSave&&scheduleSave(); renderBudget(); toast(`${oyNomi(ym)} byudjeti olindi`); });
   $("navBudget").addEventListener("click",()=>{ olYop(); olChiz(); });
-  btn.onclick=()=>{ box.hidden=!box.hidden; if(!box.hidden) paint(true); label(); };
-  box.addEventListener("click",e=>{ const yb=e.target.closest("[data-yil]"); if(yb){ yil=+yb.dataset.yil; paint(true); return; } const r=e.target.closest("[data-bmo]"); if(!r) return; const i=+r.dataset.bmo;
+  btn.onclick=()=>{ yilOchiq=false; box.hidden=!box.hidden; if(!box.hidden) paint(true); label(); };
+  box.addEventListener("click",e=>{ const yb=e.target.closest("[data-yil]"); if(yb){ yil=+yb.dataset.yil; yilOchiq=false; paint(true); return; } if(e.target.closest("[data-yilb]")){ yilOchiq=!yilOchiq; paint(); return; } const r=e.target.closest("[data-bmo]"); if(!r) return; const i=+r.dataset.bmo;
     bY=Math.floor(i/12); bM=i%12; bEdit=bAskDel=bQuick=bChoice=null; bPath=[]; bAddOpen=false; box.hidden=true; label(); bAnim=true; if(e.target.closest("[data-bed]")) och(); renderBudget(); scrollTo(0,0); });
   $("navBudget").addEventListener("click",()=>{ box.hidden=true; label(); });
   // ro'yxat ochiq turganda byudjet yoki oy o'zgarsa, u ham yangilanadi
@@ -9372,7 +9375,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-91ee45", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-adedf7", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
