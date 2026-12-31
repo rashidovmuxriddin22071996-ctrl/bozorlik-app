@@ -4129,17 +4129,14 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 .ozg.up b{color:#5fe08f}
 .ozg.down b{color:#ff8a80}
 
-#kfBox{margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08));border:1px solid rgba(127,127,127,.2)}
-#kfBox .kf-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;font-weight:700}
-#kfBox .kf-top small{display:block;font-weight:400;opacity:.6;font-size:12px}
-#kfBox .kf-top b{font-size:19px;white-space:nowrap}
-#kfBox .kf-top.up b{color:#16a34a}
-#kfBox .kf-top.down b{color:#dc2626}
-#kfBox .ozg{border-top-color:rgba(127,127,127,.2)}
-#kfBox .ozg.up b{color:#16a34a}
-#kfBox .ozg.down b{color:#dc2626}
-#kfBox .ozg b{white-space:nowrap}
-</style></head><body class="bz-lock">
+#kfBox{margin:6px 0 0;padding:0 10px;border-radius:10px;border:1px solid rgba(127,127,127,.2);font-size:12px;font-variant-numeric:tabular-nums}
+#kfBox summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;list-style:none;cursor:pointer}
+#kfBox summary::-webkit-details-marker{display:none}
+#kfBox summary small{margin-left:5px;opacity:.55;font-size:10.5px}
+#kfBox b{white-space:nowrap;font-size:12.5px}
+#kfBox .ozg{padding:4px 0;font-size:11.5px;border-top-color:rgba(127,127,127,.2)}
+#kfBox .up b{color:#16a34a}
+#kfBox .down b{color:#dc2626}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -6201,8 +6198,9 @@ function kfKorsat(){
   const son=v=>Math.round(v).toLocaleString("ru-RU"), cls=v=>Math.round(v)>0?"up":Math.round(v)<0?"down":"";
   const pul=v=>`${Math.round(v)>0?"▲ +":Math.round(v)<0?"▼ −":""}${son(Math.abs(v))} so'm`;
   const kun=s=>s.split("-").reverse().join("."), jami=L.reduce((s,[,e])=>s+e.pl,0), dan=L.map(([,e])=>e.dan).sort()[0];
-  box.innerHTML=`<div class="kf-top ${cls(jami)}"><span>${Math.round(jami)<0?"Kursdan zarar":"Kursdan foyda"}<small>${kun(dan)} dan boshlab</small></span><b>${pul(jami)}</b></div>`+
-    L.map(([c,e])=>`<div class="ozg ${cls(e.pl)}"><span>${money(e.bal,c)}<small>1 ${esc(curSym(c))} = ${e.r.toLocaleString("ru-RU")} · hozir ${son(e.bal*e.r)} so'm</small></span><b>${pul(e.pl)}</b></div>`).join("");
+  const ochiq=box.querySelector("details")?.open;
+  box.innerHTML=`<details${ochiq?" open":""}><summary class="${cls(jami)}"><span>${Math.round(jami)<0?"Kursdan zarar":"Kursdan foyda"}<small>${kun(dan).slice(0,5)} dan</small></span><b>${pul(jami)}</b></summary>`+
+    L.map(([c,e])=>`<div class="ozg ${cls(e.pl)}"><span>${money(e.bal,c)} × ${e.r.toLocaleString("ru-RU")}</span><b>${pul(e.pl)}</b></div>`).join("")+"</details>";
 }
 const kfSnapshot=snapshot, kfHydrate=hydrate, kfWallet=renderWallet;
 snapshot=function(){ kfHisobla(); const s=kfSnapshot(); if(Object.keys(kursFoyda).length){ s.kursFoyda=kursFoyda; if(!$("viewWallet").hidden) kfKorsat(); } return s; };
@@ -9223,7 +9221,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-bd4975", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-c82938", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
