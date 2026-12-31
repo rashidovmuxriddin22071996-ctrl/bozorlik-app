@@ -4151,7 +4151,15 @@ body.tk-open::after{content:"";display:block;height:calc(var(--kbH) + env(safe-a
 .pr-x{font-style:normal;font-size:12px;color:var(--muted);flex:none}
 .pr-all{width:100%;height:40px;margin-top:8px;border-radius:13px;border:1px solid var(--line);font-weight:800;font-size:13.5px;color:var(--fg);background:color-mix(in srgb,var(--fg) 5%,transparent)}
 /* Hali kelmagan sanadagi yozuvlar: shaffofroq */
-.j-day.kel,.j-sum.kel .js-row,#jList.kel,.kel-g #gTotal>b,.kel-g #gTotal~*,#gChart [data-gb].kel,#rpBody.kel>.ms-card,#rpBody.kel .rp-sec,.an-pane.kel,.fs-r.kel,.ms-r2.kel{filter:opacity(.48)}</style></head><body class="bz-lock">
+.j-day.kel,.j-sum.kel .js-row,#jList.kel,.kel-g #gTotal>b,.kel-g #gTotal~*,#gChart [data-gb].kel,#rpBody.kel>.ms-card,#rpBody.kel .rp-sec,.an-pane.kel,.fs-r.kel,.ms-r2.kel{filter:opacity(.48)}
+/* O'tgan oy byudjeti: muzlatilgan */
+.bm-qulf{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:10px 0;padding:10px 10px 10px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#7cc4ff 45%,transparent);background:color-mix(in srgb,#7cc4ff 12%,transparent);font-size:12.5px}
+.bm-qulf[hidden]{display:none}
+.bm-qulf button{flex:none;height:36px;padding:0 14px;border-radius:11px;border:0;background:#7cc4ff;color:#06233a;font:inherit;font-weight:800;font-size:13px}
+.bm-qulf.ochiq{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.bm-qulf.ochiq button{background:var(--accent)}
+#viewBudget.b-frozen #bAdd,#viewBudget.b-frozen .bm-ol,#viewBudget.b-frozen .bm-olbox,#viewBudget.b-frozen .bc-a[data-bset],#viewBudget.b-frozen .bc-del,#viewBudget.b-frozen .b-give{display:none!important}
+#viewBudget.b-frozen #bList .b-card,#viewBudget.b-frozen #bHero{border-color:color-mix(in srgb,#7cc4ff 40%,transparent)}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -7816,11 +7824,11 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
         <span class="bc-stats"><span><em>Byudjet</em>${bu?v(bu):"<b>—</b>"}</span><span><em>Ishlatildi</em>${v(s)}</span><span><em>${over?"Oshdi":"Qoldi"}</em>${bu?`<b class="rm${over?" neg":""}" data-n="${Math.round(Math.abs(rem))}">${num(Math.abs(rem))}</b>`:"<b>—</b>"}</span></span>
         <span class="bc-prog"><span class="b-bar"><i style="--w:${foiz(s,bu)}%"></i></span><em class="${st==="neg"?"over":st||"none"}">${bu?pc+"%":"—"}</em></span></${attr?"button":"div"}>`; };
     const row=i=>{ const t=all[i], sel=t.y===bY&&t.m===bM;
-      return karta(sel?"on":"",`data-bmo="${i}"`,capM(t.m)[0],capM(t.m),`${t.y} · oylik byudjet`,t.bu,t.s,i===cur?'<span class="bm-now">shu oy</span>':""); };
+      return karta(sel?"on":"",`data-bmo="${i}"`,capM(t.m)[0],capM(t.m),`${t.y} · oylik byudjet`,t.bu,t.s,i===cur?'<span class="bm-now">shu oy</span>':i<cur?'<span class="bm-now" data-bed>&#128274; &#9998; Tahrirlash</span>':""); };
     // umumiy: shu oydan ro'yxatdagi oxirgi oygacha
     const bu=next.reduce((a,i)=>a+all[i].bu,0), s=next.reduce((a,i)=>a+(all[i].bu?all[i].s:0),0), oxir=all[next[next.length-1]];
     box.innerHTML=`${karta("bm-sum","","Σ","Umumiy byudjet",`${next.length} oy · ${capM(all[cur].m)} ${all[cur].y} – ${capM(oxir.m)} ${oxir.y}`,bu,s)}
-      ${next.map(row).join("")}${past.length?`<div class="bm-sep">O'tgan oylar</div>${past.map(row).join("")}`:""}<p class="bm-hint">Oyni bosing — o'sha oyning byudjetini o'zgartirasiz. Har oyning byudjeti alohida; boshqa oynikini «Boshqa oydan byudjet olish» tugmasi bilan chaqirasiz. «Ishlatildi» — byudjet qo'yilgan bo'limlar bo'yicha.</p>`;
+      ${next.map(row).join("")}${past.length?`<div class="bm-sep">O'tgan oylar</div>${past.map(row).join("")}`:""}<p class="bm-hint">Oyni bosing — o'sha oyning byudjetini o'zgartirasiz. Har oyning byudjeti alohida; boshqa oynikini «Boshqa oydan byudjet olish» tugmasi bilan chaqirasiz. O'tgan oylar muzlatilgan: o'zgartirish uchun «Tahrirlash»ni bosing. «Ishlatildi» — byudjet qo'yilgan bo'limlar bo'yicha.</p>`;
     box.classList.toggle("anim",!!anim&&!sokin());
     if(box.classList.contains("anim")) box.querySelectorAll("[data-n]").forEach(sana);
   }
@@ -7849,10 +7857,30 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
   $("navBudget").addEventListener("click",()=>{ olYop(); olChiz(); });
   btn.onclick=()=>{ box.hidden=!box.hidden; if(!box.hidden) paint(true); label(); };
   box.addEventListener("click",e=>{ const r=e.target.closest("[data-bmo]"); if(!r) return; const i=+r.dataset.bmo;
-    bY=Math.floor(i/12); bM=i%12; bEdit=bAskDel=bQuick=bChoice=null; bPath=[]; bAddOpen=false; box.hidden=true; label(); bAnim=true; renderBudget(); scrollTo(0,0); });
+    bY=Math.floor(i/12); bM=i%12; bEdit=bAskDel=bQuick=bChoice=null; bPath=[]; bAddOpen=false; box.hidden=true; label(); bAnim=true; if(e.target.closest("[data-bed]")) och(); renderBudget(); scrollTo(0,0); });
   $("navBudget").addEventListener("click",()=>{ box.hidden=true; label(); });
   // ro'yxat ochiq turganda byudjet yoki oy o'zgarsa, u ham yangilanadi
   const chiz=renderBudget; renderBudget=function(...a){ const r=chiz.apply(this,a); if(!box.hidden) paint(); olChiz(); return r; };
+  // o'tgan oy byudjeti muzlatilgan: faqat «Tahrirlash» bosilgach o'zgaradi (boshqa oyga o'tsa yana muzlaydi)
+  let ochiq=null;
+  const otgan=()=>bY*12+bM<now();
+  const muzda=()=>otgan()&&ochiq!==bYm();
+  function och(){
+    ochiq=bYm();
+    // keyingi oy shu oydan meros olayotgan bo'lsa, hozirgi holi o'zida qoladi
+    const k=bY*12+bM+1, keyin=`${Math.floor(k/12)}-${String(k%12+1).padStart(2,"0")}`;
+    if(keyin<="2026-12"&&!budgetsByMonth[keyin]) budgetsByMonth[keyin]={...bInherited(keyin)};
+  }
+  const qulf=document.createElement("div"); qulf.className="bm-qulf"; qulf.hidden=true; hero.after(qulf);
+  qulf.addEventListener("click",e=>{ if(!e.target.closest("button")) return; if(muzda()){ bLoad(); och(); toast("Tahrirlash ochildi"); } else { ochiq=null; scheduleSave&&scheduleSave(); toast("Saqlandi, yana muzlatildi"); } renderBudget(); });
+  $("bList").addEventListener("click",e=>{ if(muzda()&&e.target.closest("[data-bset],[data-bquick],[data-baskdel]")){ e.stopPropagation(); toast("O'tgan oy muzlatilgan — avval «Tahrirlash»ni bosing"); } },true);
+  $("navBudget").addEventListener("click",()=>{ ochiq=null; },true);
+  const chiz2=renderBudget; renderBudget=function(...a){
+    if(ochiq&&ochiq!==bYm()) ochiq=null;
+    const m=muzda(); if(m){ bEdit=bAskDel=bQuick=bChoice=null; bAddOpen=false; }
+    view.classList.toggle("b-frozen",m); qulf.hidden=!otgan(); qulf.classList.toggle("ochiq",!m);
+    qulf.innerHTML=m?`<span>&#128274; <b>O'tgan oy</b> — byudjet muzlatilgan</span><button type="button">&#9998; Tahrirlash</button>`:`<span>&#9998; <b>O'tgan oy</b> tahrirlanyapti</span><button type="button">&#10003; Tayyor</button>`;
+    return chiz2.apply(this,a); };
   label();
 })();
 // --- Grafika: kategoriya sahifasi ---
@@ -9290,7 +9318,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-531338", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-64f667", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
