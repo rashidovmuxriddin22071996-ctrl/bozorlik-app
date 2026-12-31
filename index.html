@@ -4118,6 +4118,16 @@ body.kbdock #kbDock .tx-bar .tx-tabs .tt-i{width:15px!important;height:15px!impo
 .or-q{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .or-q button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .or-b{display:flex;gap:8px;justify-content:flex-end}
+
+#usdBox{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+#usdBox h3{color:#cfe8d8}
+.oltin h4{margin:14px 0 2px;font-size:13px;color:#f0cf74}
+#oltinOzgar p{margin:6px 0 0;font-size:11px;color:#a9c9b4}
+.ozg{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;font-variant-numeric:tabular-nums}
+.ozg small{display:block;font-size:11px;font-weight:400;opacity:.65}
+.ozg b{text-align:right}
+.ozg.up b{color:#5fe08f}
+.ozg.down b{color:#ff8a80}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -4498,7 +4508,8 @@ window.bzLS = BZ.LS;
     <div class="cbu-bar"><span id="cbuSana">Markaziy bank kursi</span><button type="button" class="avto" id="avtoBtn" role="switch" aria-checked="true">Avto<i></i></button><button type="button" class="sm" id="cbuBtn">&#8635; Yangilash</button></div>
     <div class="cat-list" id="rateList"></div>
     <p class="cat-hint">Bu kurslar Hisob oynasining tepasida ko'rinadi va konvertatsiyada avtomatik qo'yiladi. Avto yoqilgan bo'lsa kurslar internetdan o'zi yangilanadi (Markaziy bank: cbu.uz, banklar: bank.uz), o'chirilgan bo'lsa o'zingiz o'zgartirasiz.</p>
-    <div class="oltin" id="oltinBox" hidden><h3>Quyma oltin</h3><p class="muted" id="oltinSana"></p><table><thead><tr><th>Vazni</th><th>Sotib olish</th><th>Bankka sotish</th></tr></thead><tbody id="oltinRows"></tbody></table></div>
+    <div class="oltin" id="usdBox" hidden><h3>Dollar o'zgarishi</h3><p class="muted" id="usdSana"></p><div id="usdRows"></div></div>
+    <div class="oltin" id="oltinBox" hidden><h3>Quyma oltin</h3><p class="muted" id="oltinSana"></p><table><thead><tr><th>Vazni</th><th>Sotib olish</th><th>Bankka sotish</th></tr></thead><tbody id="oltinRows"></tbody></table><div id="oltinOzgar"></div></div>
   </div>
 
   <div id="viewUnits" hidden>
@@ -5876,6 +5887,44 @@ function cbuQoy(){
   cbuKorsat(ozgardi);
   if(ozgardi) scheduleSave();
 }
+// ---- O'sish / pasayish: haftalik, oylik, yillik ----
+const DAVR=[["hafta","Haftada",7],["oy","Oyda",30],["yil","Yilda",365]];
+let usdT=null, usdBand=false, usdSinov=0;
+function ozgarHtml(hozir,eski,xona){ // eski: {hafta:{sana,r,taxmin}, ...}
+  return DAVR.map(([k,nom])=>{
+    const e=eski&&eski[k]; if(!e) return "";
+    const d=Number((hozir-e.r).toFixed(xona)), f=Math.abs(hozir-e.r)/e.r*100, b=d>0?"+":d<0?"−":"";
+    const son=(v,x)=>v.toLocaleString("ru-RU",{maximumFractionDigits:x}), t=e.taxmin?"≈ ":"";
+    return `<div class="ozg ${d>0?"up":d<0?"down":""}"><span>${nom}<small>${e.sana.split("-").reverse().join(".")} dan</small></span><b>${t}${d>0?"▲":d<0?"▼":""} ${b}${son(Math.abs(d),xona)} so'm<small>${b}${son(f,2)}%</small></b></div>`;
+  }).join("");
+}
+function usdKorsat(){
+  if(!usdT) try{ usdT=JSON.parse(bzLS.getItem("usdTarix")||"null"); }catch(_){}
+  const h=usdT&&ozgarHtml(usdT.r,usdT.d,2);
+  $("usdBox").hidden=!h; if(!h) return;
+  $("usdRows").innerHTML=h;
+  $("usdSana").textContent=`1 $ = ${usdT.r.toLocaleString("ru-RU")} so'm · Markaziy bank, ${usdT.sana}`;
+}
+async function usdYangila(){
+  usdKorsat();
+  if(!cbuKesh()||usdBand) return;
+  const sana=cbu.sana, hozir=Date.now();
+  if((usdT&&usdT.sana===sana&&DAVR.every(([k])=>usdT.d[k]))||hozir-usdSinov<60e3) return;
+  usdBand=true; usdSinov=hozir;
+  const bugun=Date.parse(sana.split(".").reverse().join("-")), d={};
+  await Promise.all(DAVR.map(async([k,,kun])=>{
+    try{
+      const s=new Date(bugun-kun*864e5).toISOString().slice(0,10);
+      const res=await fetch(`${CBU_URL}USD/${s}/`,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(15000)});
+      const v=(await res.json())[0], r=Number(v.Rate)/Number(v.Nominal||1);
+      if(r>0) d[k]={sana:String(v.Date).split(".").reverse().join("-"),r};
+    }catch(_){}
+  }));
+  usdBand=false;
+  if(Object.keys(d).length){ usdT={sana,r:cbu.k.USD,d}; try{ bzLS.setItem("usdTarix",JSON.stringify(usdT)); }catch(_){} }
+  usdKorsat();
+}
+
 function cbuKorsat(ozgardi){
   const on=cbuAvto();
   $("avtoBtn").setAttribute("aria-checked",on); $("cbuBtn").hidden=!on;
@@ -5900,7 +5949,7 @@ async function cbuYangila(majbur){
     cbu={at:hozir,sana,k}; try{ bzLS.setItem("cbu",JSON.stringify(cbu)); }catch(_){}
     ok=true;
   }catch(_){}
-  cbuBand=false; cbuQoy(); cbuKorsat(false);
+  cbuBand=false; cbuQoy(); cbuKorsat(false); usdYangila();
   return ok;
 }
 $("cbuBtn").onclick=async()=>{
@@ -5969,6 +6018,8 @@ function oltinKorsat(){
   const n=v=>Number(v).toLocaleString("ru-RU");
   $("oltinRows").innerHTML=oltin.q.map(x=>`<tr><th>${+x.g} g</th><td>${n(x.sotish)}</td><td>${n(x.olish)}</td></tr>`).join("");
   $("oltinSana").textContent="so'm · "+new Date(oltin.at).toLocaleDateString("ru-RU")+" holatiga";
+  const t=oltin.tarix||{}, q=oltin.q[0], h=ozgarHtml(q.sotish,Object.fromEntries(Object.entries(t).map(([k,v])=>[k,{sana:v.sana,r:v.narx,taxmin:v.taxmin}])),0);
+  $("oltinOzgar").innerHTML=h?`<h4>${+q.g} g quyma narxi o'zgarishi</h4>${h}${h.includes("≈")?"<p>≈ — jahon bozoridagi o'zgarishdan taxminan hisoblangan</p>":""}`:"";
 }
 async function oltinYangila(majbur){
   if(!loaded) return;
@@ -5978,7 +6029,7 @@ async function oltinYangila(majbur){
   oltinBand=true; oltinSinov=hozir;
   try{
     const r=await BZ.call("/oltin",{auth:false,timeout:20000});
-    if(r.q&&r.q.length){ oltin={at:r.at,olindi:hozir,q:r.q}; try{ bzLS.setItem("oltin",JSON.stringify(oltin)); }catch(_){} }
+    if(r.q&&r.q.length){ oltin={at:r.at,olindi:hozir,q:r.q,tarix:r.tarix}; try{ bzLS.setItem("oltin",JSON.stringify(oltin)); }catch(_){} }
   }catch(_){}
   oltinBand=false; oltinKorsat();
 }
@@ -5987,7 +6038,7 @@ const cbuBoshla=setInterval(()=>{ if(loaded){ clearInterval(cbuBoshla); cbuKorsa
 setInterval(()=>cbuYangila(),15*60e3);
 addEventListener("online",()=>cbuYangila());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") cbuYangila(); });
-$("pfRates").addEventListener("click",()=>{ cbuKorsat(false); cbuYangila(); oltinYangila(); });
+$("pfRates").addEventListener("click",()=>{ cbuKorsat(false); cbuYangila(); oltinYangila(); usdYangila(); });
 $("navAccount").addEventListener("click",()=>cbuYangila());// ---- Profil tepasi: yozuv/hisob/kategoriya o'rniga ilova foydalanuvchilari tahlili (faqat egasida) ----
 let tahlil=null, tahlilBand=false, tahlilOchiq=false;
 const egasiMi=()=>BZ.sess?.user?.login==="egasi";
@@ -9104,7 +9155,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.30-57c8ee", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-132738", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
