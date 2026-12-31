@@ -4247,6 +4247,12 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
   box-shadow:0 5px 9px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.4)}
 .gr3-d::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.28),transparent 42%,transparent 62%,rgba(0,0,0,.28));-webkit-mask:radial-gradient(circle closest-side,transparent 66%,#000 69%);mask:radial-gradient(circle closest-side,transparent 66%,#000 69%)}
 .gr3-d i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--fg) 9%,var(--surface)),var(--surface) 70%);box-shadow:inset 0 3px 5px rgba(0,0,0,.45),inset 0 -1px 1px rgba(255,255,255,.14);font-style:normal;font-size:9.5px;font-weight:800;color:var(--fg);font-variant-numeric:tabular-nums}
+.ms-hero{padding:9px 10px 8px!important;border-radius:16px!important}
+.ms-hero>em{font-size:11px;margin-bottom:0}.ms-hero>b{font-size:22px!important;line-height:1.25}.ms-hero>b small{font-size:11px}
+.ms-hero .ms-ht{gap:6px;margin-top:6px}
+.ms-hero .ms-ht .c{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 9px;border-radius:10px;margin:0}
+.ms-hero .ms-ht .c em{margin:0}.ms-hero .ms-ht .c b{font-size:13px;margin:0}
+.ms-hero .ms-chart{height:78px;margin-top:8px}.ms-hero .ms-leg{margin-top:3px;font-size:10px}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -9195,7 +9201,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
     const day=now.getDate(), daily=cur.chiqim/day, forecast=daily*new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
     return {m,keys,curK,prevK,cur,prev,avgC,avgI,maxK,chg,save,daily,forecast,cats:catTotals(curK,"chiqim"),prods:prodTotals(curK)}; }
   function chartSvg(m,keys){ const ks=keys.slice(-6); if(!ks.length) return ""; const mx=Math.max(1,...ks.map(k=>Math.max(m[k].chiqim,m[k].kirim)));
-    const W=320,H=130,bw=12,gap=(W-ks.length*(bw*2+4))/(ks.length+1);
+    const W=320,H=78,bw=12,gap=(W-ks.length*(bw*2+4))/(ks.length+1);
     let x=gap, bars="";
     ks.forEach((k,i)=>{ const o=m[k], hc=Math.max(2,o.chiqim/mx*(H-22)), hi=Math.max(o.kirim?2:0,o.kirim/mx*(H-22)), mm=+k.slice(5)-1;
       bars+=`<rect class="o" x="${x}" y="${H-18-hc}" width="${bw}" height="${hc}" rx="4" style="--i:${i}"/><rect class="i" x="${x+bw+4}" y="${H-18-hi}" width="${bw}" height="${hi}" rx="4" style="--i:${i}"/><text x="${x+bw+2}" y="${H-3}" text-anchor="middle">${MS[mm].replace(".","")}</text>`; x+=bw*2+4+gap; });
@@ -9461,7 +9467,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-dc1c37", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-2e865f", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
