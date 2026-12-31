@@ -4188,16 +4188,6 @@ body #txLines .tl .tl-in.m:focus-within{transform-origin:70% 50%}
 body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within::after{content:"";position:absolute;inset:-2px;padding:6px;border-radius:inherit;pointer-events:none;background:var(--muz) center/100% 100%,linear-gradient(135deg,rgba(235,249,255,.75),rgba(150,205,245,.15) 40%,rgba(150,205,245,.15) 60%,rgba(225,245,255,.7));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:muzla .5s ease-out both}
 body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within::before{content:"";position:absolute;left:7px;right:7px;top:100%;height:9px;pointer-events:none;background:var(--sumalak) left top/150px 11px repeat-x;animation:muzla .5s ease-out both}
 body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{border:0!important;box-shadow:none!important;outline:0!important;background:none!important}
-
-/* Mahsulotlar jami */
-.mj{margin-top:16px;display:flex;flex-direction:column;gap:6px}
-.mj .gd-sec{margin-bottom:4px}
-.mj-r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--surface);border-radius:14px;padding:10px 12px}
-.mj-n{grid-row:span 2;min-width:0;display:flex;flex-direction:column}
-.mj-n b{font-size:15px;overflow-wrap:anywhere}
-.mj-n small{font-size:11.5px;color:var(--muted)}
-.mj-q{text-align:right;font-weight:800;font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums}
-.mj-s{text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -7555,7 +7545,7 @@ function renderGraph(anim=true){
       const has=Object.keys(n.kids).length>0, pc=ltot?n.sum/ltot*100:0, c=PAL[i%PAL.length];
       const meta=has?`${Object.keys(n.kids).length} ta bo'lim · ${n.cnt} ta yozuv`:(mjMiq(n.qb)?`${mjMiq(n.qb)} · ${n.cnt} marta`:`${n.cnt} marta`);
       return gtRow(nm,n,i,ltot,meta);
-    }).join("")}</div>`+mjHtml(tree):`<div class="g-none">Bu davrda ${gKind} yo'q</div>`);
+    }).join("")}</div>`:`<div class="g-none">Bu davrda ${gKind} yo'q</div>`);
   }
   $("gTotal").parentElement.classList.toggle("kel-g",pool.length>0&&pool.every(t=>t.date>todayISO()));
   document.querySelectorAll("#gChart [data-gb]").forEach(g=>{ const b=B[+g.dataset.gb], m=b?pool.filter(t=>t.kind===gKind&&b.match(t)):[]; g.classList.toggle("kel",m.length>0&&m.every(t=>t.date>todayISO())&&!pool.every(t=>t.date>todayISO())); });
@@ -8042,18 +8032,6 @@ function mjMiq(qb){
   if(q.gr&&(q.kg||q.gr>=1000)){ q.kg=(q.kg||0)+q.gr/1000; delete q.gr; }
   return Object.entries(q).map(([u,v])=>`${fmtN(Math.round(v*1000)/1000)} ${esc(u)}`).join(" · ");
 }
-// bo'lim ichidagi hamma mahsulotlar; hammasi qatorlarda ko'rinib turgan bo'lsa ko'rsatilmaydi
-function mjHtml(tree){
-  const L=[]; let chuqur=false;
-  const yur=(lvl,yol)=>Object.entries(lvl).forEach(([nm,n])=>{
-    if(Object.keys(n.kids).length) return yur(n.kids,[...yol,nm]);
-    if(mjMiq(n.qb)){ L.push({nm,yol,n}); if(yol.length) chuqur=true; }
-  });
-  yur(tree,[]);
-  if(!chuqur) return "";
-  L.sort((a,b)=>b.n.sum-a.n.sum);
-  return `<div class="mj"><div class="gd-sec"><span class="gd-sec-l">Mahsulotlar jami</span><span class="gd-sec-r">mahsulot<em>${L.length}</em></span></div>${L.map(x=>`<div class="mj-r"><span class="mj-n"><b>${esc(x.nm)}</b>${x.yol.length?`<small>${esc(x.yol.join(" › "))}</small>`:""}</span><span class="mj-q">${mjMiq(x.n.qb)}</span><span class="mj-s">${money(Math.round(x.n.sum*100)/100,gCur)}</span></div>`).join("")}</div>`;
-}
 function renderGDet(){
   const pool=gPool(), tree=gTreeOf(pool);
   let node=null, lvl=tree;
@@ -8069,7 +8047,7 @@ function renderGDet(){
     const has=Object.keys(n.kids).length>0;
     const meta=has?`${Object.keys(n.kids).length} ta bo'lim · ${n.cnt} ta yozuv`:(mjMiq(n.qb)?`${mjMiq(n.qb)} · ${n.cnt} marta`:`${n.cnt} marta`);
     return gtRow(nm,n,i,node.sum,meta,gPath);
-  }).join("")}</div>`+mjHtml(node.kids):"";
+  }).join("")}</div>`:"";
   const pref=gPath.join(" › ");
   const items=[];
   pool.forEach(t=>(t.lines||[]).forEach((l,li)=>{ const p=l.path||l.name; if(p===pref||p.startsWith(pref+" › ")) items.push({t,l,li,rest:p.slice(pref.length).replace(/^ › /,"")}); }));
@@ -9399,7 +9377,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-5728dd", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-e3fe5a", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
