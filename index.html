@@ -4159,7 +4159,24 @@ body.tk-open::after{content:"";display:block;height:calc(var(--kbH) + env(safe-a
 .bm-qulf.ochiq{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .bm-qulf.ochiq button{background:var(--accent)}
 #viewBudget.b-frozen #bAdd,#viewBudget.b-frozen .bm-ol,#viewBudget.b-frozen .bm-olbox,#viewBudget.b-frozen .bc-a[data-bset],#viewBudget.b-frozen .bc-del,#viewBudget.b-frozen .b-give{display:none!important}
-#viewBudget.b-frozen #bList .b-card,#viewBudget.b-frozen #bHero{border-color:color-mix(in srgb,#7cc4ff 40%,transparent)}</style></head><body class="bz-lock">
+#viewBudget.b-frozen #bList .b-card,#viewBudget.b-frozen #bHero{border-color:color-mix(in srgb,#7cc4ff 40%,transparent)}
+/* Muz ko'rinishi: qirov, sumalak, sovuq rang */
+#viewBudget.b-frozen #bHero,#viewBudget.b-frozen #bList .b-card,.bm-card.muz{position:relative;overflow:hidden;border-color:#a9dcff!important;box-shadow:inset 0 0 22px rgba(175,228,255,.42),inset 0 1px 0 rgba(255,255,255,.55),0 8px 20px rgba(0,0,0,.28)}
+#viewBudget.b-frozen #bHero{background:linear-gradient(145deg,#2f5774 0%,#1c374e 55%,#132535 100%)}
+#viewBudget.b-frozen #bList .b-card,.bm-card.muz{background:linear-gradient(160deg,rgba(126,196,245,.24),rgba(80,140,200,.08) 55%,rgba(150,215,255,.18)),var(--surface)}
+#viewBudget.b-frozen #bHero::after,#viewBudget.b-frozen #bList .b-card::after,.bm-card.muz::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--muz) center/100% 100%;pointer-events:none;animation:muzla .9s ease-out both}
+@keyframes muzla{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
+.bm-qulf:not(.ochiq){position:relative;z-index:2;margin-bottom:24px;border-color:#a9dcff;background:linear-gradient(180deg,rgba(170,222,255,.32),rgba(90,160,220,.16));box-shadow:inset 0 0 18px rgba(200,236,255,.4)}
+.bm-qulf:not(.ochiq)::after{content:"";position:absolute;left:8px;right:8px;top:100%;height:24px;background:var(--sumalak) top left/360px 26px repeat-x;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+@media(prefers-reduced-motion:reduce){#viewBudget.b-frozen #bHero::after,#viewBudget.b-frozen #bList .b-card::after,.bm-card.muz::after{animation:none}}
+/* Hisobot kartasi: raqamlar to'liq ko'rinsin */
+.ms-g{grid-template-columns:repeat(3,minmax(max-content,1fr))!important}
+.ms-g .c{padding:9px 8px!important}
+.ms-g .c b{font-size:13px!important;overflow:visible!important;text-overflow:clip!important;font-variant-numeric:tabular-nums}
+.ms-g.kichik b{font-size:11.5px!important}
+.ms-g.ustun{grid-template-columns:1fr!important}
+.ms-g.ustun .c{display:flex;align-items:center;justify-content:space-between}
+.ms-g.ustun .c em{margin:0}</style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
 <script>
@@ -7824,7 +7841,7 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
         <span class="bc-stats"><span><em>Byudjet</em>${bu?v(bu):"<b>—</b>"}</span><span><em>Ishlatildi</em>${v(s)}</span><span><em>${over?"Oshdi":"Qoldi"}</em>${bu?`<b class="rm${over?" neg":""}" data-n="${Math.round(Math.abs(rem))}">${num(Math.abs(rem))}</b>`:"<b>—</b>"}</span></span>
         <span class="bc-prog"><span class="b-bar"><i style="--w:${foiz(s,bu)}%"></i></span><em class="${st==="neg"?"over":st||"none"}">${bu?pc+"%":"—"}</em></span></${attr?"button":"div"}>`; };
     const row=i=>{ const t=all[i], sel=t.y===bY&&t.m===bM;
-      return karta(sel?"on":"",`data-bmo="${i}"`,capM(t.m)[0],capM(t.m),`${t.y} · oylik byudjet`,t.bu,t.s,i===cur?'<span class="bm-now">shu oy</span>':i<cur?'<span class="bm-now" data-bed>&#128274; &#9998; Tahrirlash</span>':""); };
+      muzRasm(); return karta((sel?"on":"")+(i<cur?" muz":""),`data-bmo="${i}"`,capM(t.m)[0],capM(t.m),`${t.y} · oylik byudjet`,t.bu,t.s,i===cur?'<span class="bm-now">shu oy</span>':i<cur?'<span class="bm-now" data-bed>&#128274; &#9998; Tahrirlash</span>':""); };
     // umumiy: shu oydan ro'yxatdagi oxirgi oygacha
     const bu=next.reduce((a,i)=>a+all[i].bu,0), s=next.reduce((a,i)=>a+(all[i].bu?all[i].s:0),0), oxir=all[next[next.length-1]];
     box.innerHTML=`${karta("bm-sum","","Σ","Umumiy byudjet",`${next.length} oy · ${capM(all[cur].m)} ${all[cur].y} – ${capM(oxir.m)} ${oxir.y}`,bu,s)}
@@ -7875,10 +7892,32 @@ const _rj=renderJournal; renderJournal=function(){ _rj(); if(!$("viewGraph").hid
   qulf.addEventListener("click",e=>{ if(!e.target.closest("button")) return; if(muzda()){ bLoad(); och(); toast("Tahrirlash ochildi"); } else { ochiq=null; scheduleSave&&scheduleSave(); toast("Saqlandi, yana muzlatildi"); } renderBudget(); });
   $("bList").addEventListener("click",e=>{ if(muzda()&&e.target.closest("[data-bset],[data-bquick],[data-baskdel]")){ e.stopPropagation(); toast("O'tgan oy muzlatilgan — avval «Tahrirlash»ni bosing"); } },true);
   $("navBudget").addEventListener("click",()=>{ ochiq=null; },true);
+  // muz rasmi: chetlardan o'sgan qirov kristallari va sumalaklar (bir marta chiziladi)
+  let muzTayyor=false;
+  function muzRasm(){
+    if(muzTayyor) return; muzTayyor=true;
+    let s=7; const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+    const W=720,H=360, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"); g.lineCap="round";
+    [[0,0,0,70,0,0,W,70],[0,H,0,H-70,0,H-70,W,70],[0,0,80,0,0,0,80,H],[W,0,W-80,0,W-80,0,80,H]].forEach(([x0,y0,x1,y1,x,y,w,h])=>{ const l=g.createLinearGradient(x0,y0,x1,y1); l.addColorStop(0,"rgba(205,236,255,.34)"); l.addColorStop(1,"rgba(205,236,255,0)"); g.fillStyle=l; g.fillRect(x,y,w,h); });
+    const shox=(x,y,a,L,q)=>{ if(L<4||q>3) return; const x2=x+Math.cos(a)*L, y2=y+Math.sin(a)*L;
+      g.strokeStyle=`rgba(225,244,255,${.55-q*.11})`; g.lineWidth=Math.max(.6,2-q*.55); g.beginPath(); g.moveTo(x,y); g.lineTo(x2,y2); g.stroke();
+      for(let k=1;k<=3;k++){ const px=x+(x2-x)*k/4, py=y+(y2-y)*k/4, l=L*(.42-k*.07); shox(px,py,a-1.05,l,q+1); shox(px,py,a+1.05,l,q+1); }
+      shox(x2,y2,a+(rnd()-.5)*.7,L*.55,q+1); };
+    for(let i=0;i<70;i++){ const t=rnd(), e=i%4, burchak=rnd()<.35?.12:1, u=rnd()<.5?t*burchak:1-t*burchak;
+      const [x,y,a]=e===0?[u*W,0,Math.PI/2]:e===1?[u*W,H,-Math.PI/2]:e===2?[0,u*H,0]:[W,u*H,Math.PI];
+      shox(x,y,a+(rnd()-.5)*1.3,12+rnd()*(burchak<1?44:24),0); }
+    for(let i=0;i<500;i++){ const x=rnd()*W, y=rnd()<.5?rnd()*rnd()*H*.4:H-rnd()*rnd()*H*.4; g.fillStyle=`rgba(255,255,255,${rnd()*.55})`; g.beginPath(); g.arc(x,y,rnd()*1.6+.3,0,7); g.fill(); }
+    const d=document.createElement("canvas"); d.width=W; d.height=52; const q=d.getContext("2d");
+    q.fillStyle="rgba(215,240,255,.95)"; q.fillRect(0,0,W,4);
+    for(let x=6;x<W-6;){ const w=8+rnd()*16, h=10+rnd()*rnd()*40, l=q.createLinearGradient(x,0,x+w,0);
+      l.addColorStop(0,"rgba(150,205,245,.75)"); l.addColorStop(.35,"rgba(245,252,255,.97)"); l.addColorStop(1,"rgba(120,180,230,.6)");
+      q.fillStyle=l; q.beginPath(); q.moveTo(x,2); q.quadraticCurveTo(x+w*.4,h*.35,x+w*.5,h); q.quadraticCurveTo(x+w*.6,h*.35,x+w,2); q.fill(); x+=w+rnd()*14; }
+    const st=document.documentElement.style; st.setProperty("--muz",`url(${c.toDataURL()})`); st.setProperty("--sumalak",`url(${d.toDataURL()})`);
+  }
   const chiz2=renderBudget; renderBudget=function(...a){
     if(ochiq&&ochiq!==bYm()) ochiq=null;
     const m=muzda(); if(m){ bEdit=bAskDel=bQuick=bChoice=null; bAddOpen=false; }
-    view.classList.toggle("b-frozen",m); qulf.hidden=!otgan(); qulf.classList.toggle("ochiq",!m);
+    if(m) muzRasm(); view.classList.toggle("b-frozen",m); qulf.hidden=!otgan(); qulf.classList.toggle("ochiq",!m);
     qulf.innerHTML=m?`<span>&#128274; <b>O'tgan oy</b> — byudjet muzlatilgan</span><button type="button">&#9998; Tahrirlash</button>`:`<span>&#9998; <b>O'tgan oy</b> tahrirlanyapti</span><button type="button">&#10003; Tayyor</button>`;
     return chiz2.apply(this,a); };
   label();
@@ -9056,7 +9095,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
   function months(){ const m={}; txs.forEach(t=>{ if(t.kind==="tranzit"||t.cur!=="UZS"||!t.date) return; const k=t.date.slice(0,7); const o=m[k]=m[k]||{chiqim:0,kirim:0}; o[t.kind]+=Number(t.amt)||0; }); return m; }
   function cardHtml(){ const y=rY, mo=rM, k=`${y}-${String(mo+1).padStart(2,"0")}`, o=months()[k]||{chiqim:0,kirim:0}, b=o.kirim-o.chiqim, t=o.kirim+o.chiqim, wi=t?o.kirim/t*100:50;
     return `<button type="button" class="ms-card" data-ms-open><div class="ms-h"><span class="ms-hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="ms-ht1">Oylik statistika<small>${MN[mo]} ${y}</small></span><span class="ms-go">Barchasi<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></div>
-      <div class="ms-g"><div class="c o"><em><i></i>Chiqim</em><b>${n0(o.chiqim)}</b></div><div class="c i"><em><i></i>Kirim</em><b>${n0(o.kirim)}</b></div><div class="c bl ${b<0?"neg":"pos"}"><em>Balans</em><b>${b<0?"−":b>0?"+":""}${n0(Math.abs(b))}</b></div></div>
+      <div class="ms-g${(u=>u>=14?" ustun":u>=11?" kichik":"")(Math.max(...[o.chiqim,o.kirim,Math.abs(b)].map(v=>String(n0(v)).length+1)))}"><div class="c o"><em><i></i>Chiqim</em><b>${n0(o.chiqim)}</b></div><div class="c i"><em><i></i>Kirim</em><b>${n0(o.kirim)}</b></div><div class="c bl ${b<0?"neg":"pos"}"><em>Balans</em><b>${b<0?"−":b>0?"+":""}${n0(Math.abs(b))}</b></div></div>
       <div class="ms-bar"><span class="i" style="width:${t?wi:0}%"></span><span class="o" style="width:${t?100-wi:0}%"></span></div></button>`; }
   function catTotals(ym,kind){ const o={}; txs.forEach(t=>{ if(t.kind!==kind||t.cur!=="UZS"||!t.date||!t.date.startsWith(ym)) return; (t.lines&&t.lines.length?t.lines:[{path:txTitle(t),sum:t.amt}]).forEach(l=>{ const c=String(l.path||l.name||"Boshqa").split(" › ")[0]; o[c]=(o[c]||0)+(Number(l.sum)||0); }); }); return Object.entries(o).sort((a,b)=>b[1]-a[1]); }
   function prodTotals(ym){ const o={}; txs.forEach(t=>{ if(t.kind!=="chiqim"||t.cur!=="UZS"||!t.date||!t.date.startsWith(ym)) return; (t.lines||[]).forEach(l=>{ const n=l.name||String(l.path||"").split(" › ").pop(); o[n]=(o[n]||0)+(Number(l.sum)||0); }); }); return Object.entries(o).sort((a,b)=>b[1]-a[1]); }
@@ -9318,7 +9357,7 @@ O'zbek tilida (lotin), qisqa va aniq javob ber. Faqat JSON qaytar: {"summary":"2
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-64f667", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2026.12.31-ff9510", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
