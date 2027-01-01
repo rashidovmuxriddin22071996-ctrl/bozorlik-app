@@ -4397,6 +4397,159 @@ body.tk-open #mvList{max-height:28vh}
 .ab-q button svg{width:16px;height:16px}
 .ab-q p{flex:1;margin:0;font-size:13px}
 .ab-q .xavf{color:#ef5b5b;font-weight:800}
+
+/* ---- Hisob formasi: metal kataklari ixcham va chiroyli ---- */
+#afMetal .mk{gap:6px;margin-top:2px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--fg) 4%,transparent);border:1px solid var(--line)}
+#afMetal .mk-c{gap:2px;padding:6px 4px 5px;border:0;border-radius:11px;background:var(--chip,rgba(255,255,255,.04));position:relative}
+#afMetal .mk-c>label,#afMetal .mk-c>span{min-height:0;align-items:center;font-size:10px;font-weight:700;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#accForm #afMetal .mk-c>input{height:28px;font-size:13px!important;border-radius:8px;border:1px solid transparent;background:color-mix(in srgb,var(--fg) 6%,transparent);transition:border-color .2s,background .2s}
+#accForm #afMetal .mk-c>input:focus{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);outline:0}
+#afMetal .mk-c>.mk-v{min-height:28px;font-size:13px}
+#afMetal .mk-c>small{font-size:9.5px;opacity:.75;line-height:1}
+/* o'ng tomondagi hisoblangan kataklar boshqacha tus */
+#afMetal .mk-c:nth-child(n+3){background:color-mix(in srgb,#e8b04a 7%,var(--chip,transparent))}
+#afMetal .mk-c:nth-child(1)>small{color:#e8b04a;font-weight:800;opacity:1}
+#afNarx small{font-size:11px;padding-left:4px}
+/* yanada ixcham: bitta past qator */
+#afMetal .mk{padding:4px;gap:4px;border-radius:13px}
+#afMetal .mk-c{padding:4px 3px;gap:1px;border-radius:9px}
+#afMetal .mk-c>label,#afMetal .mk-c>span{font-size:9.5px}
+#accForm #afMetal .mk-c>input{height:24px;font-size:12.5px!important;border-radius:7px}
+#afMetal .mk-c>.mk-v{min-height:24px;font-size:12.5px}
+#afMetal .mk-c>small{display:none}
+#afNarx{padding-top:0}
+#afNarx small{font-size:10.5px}
+
+/* ---- Bir nechta metal shoti ---- */
+#afMetal label[for="afMt"],#mtBtn,#mtList{display:none!important}
+.ms-chip{padding-left:4px!important}
+.ms-chip .mt-ic,.oo-mts .mt-ic,#msDD .mt-ic{width:22px;height:22px;font-size:9px;box-shadow:inset 0 1px 2px rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,0,0,.25)}
+.ms-chip small{font-size:10px;font-weight:700;opacity:.7;margin-left:2px}
+#msDD .dd-opt{display:flex;align-items:center;gap:10px}
+#msDD .dd-sym{margin-left:auto;font-size:11px}
+.ms-q{display:block;font-size:11.5px;color:var(--muted);margin:-2px 0 4px 4px}
+.oo-mts{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0}
+.oo-mts button{font:inherit;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px 4px 6px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font-size:13px;font-weight:800;cursor:pointer}
+.oo-mts button small{font-size:11px;font-weight:700;color:var(--muted)}
+.oo-mts button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--chip))}
+/* har bir qo'shimcha metal: sarlavha + 4 katak (oltindagi kabi) */
+.ms-blok{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.ms-h{display:flex;align-items:center;gap:8px;margin:6px 2px 0}
+.ms-h .mt-ic{width:24px;height:24px;font-size:9.5px}
+.ms-h b{font-size:13.5px;font-weight:800}
+.ms-h small{margin-left:auto;font-size:11px;color:var(--muted)}
+#adMetal .ms-h:first-child{margin-top:0}
+#msBoshqa{margin-top:2px}
+/* metal hisobida pul shotlari (Valyuta / Summa) bo'lmaydi: pul boshqa hisoblardan keladi */
+#accForm.metal .afpul,#accForm.metal #afCurAdd{display:none!important}
+
+/* ---- Oltin sotib olish: kichik tugma va soddalashtirilgan oyna ---- */
+.oo-tugs{display:flex;justify-content:center;gap:8px}
+#abOch,#osOch{width:auto;min-height:36px;padding:0 16px;font:inherit;font-size:13px;font-weight:800;border-radius:12px;cursor:pointer}
+#osOch{border:1px solid color-mix(in srgb,#e8b04a 55%,transparent);background:color-mix(in srgb,#e8b04a 14%,transparent);color:#f0c36a}
+#osOch[hidden]{display:none}
+.ab-q.oo-sot{border-color:color-mix(in srgb,#e8b04a 35%,var(--line))}
+.ab-q.oo-sot b{color:#f0c36a}
+#adBuy{margin-top:12px}
+#abList{margin-top:10px}
+#ooOv,#osOv{position:fixed;inset:0;z-index:70;overflow:auto;display:flex;padding:calc(12px + env(safe-area-inset-top,0px)) 10px 12px;background:rgba(0,0,0,.66);font-family:var(--font);color:var(--fg)}
+#ooOv[hidden],#osOv[hidden]{display:none}
+#ooForm,#osForm{display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px;margin:auto;padding:14px 12px;box-sizing:border-box;border-radius:20px;border:1px solid var(--line);background:var(--surface)}
+#ooForm h3,#osForm h3{margin:0 0 4px;font-size:17px}
+#ooForm>input,.oo-g input,#osForm>input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--fg)}
+#ooForm .trx,#osForm .trx{margin:4px 0 6px}
+#ooForm .trx-card,#osForm .trx-card{border:1px solid var(--line);background:var(--chip);min-height:92px}
+#ooForm button.trx-card,#osForm button.trx-card{cursor:pointer}
+#ooForm .trx-card.empty,#osForm .trx-card.empty{border-style:dashed;background:transparent}
+#ooForm span.trx-swap,#osForm span.trx-swap{opacity:1;pointer-events:none;border-style:solid;border-color:var(--surface);background:#6ea8e8;color:#0a2440;font-weight:900}
+#ooForm .oo-sum,#osForm .oo-sum{display:flex!important;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;cursor:text}
+#ooForm .oo-sum:active,#osForm .oo-sum:active{transform:none}
+#ooForm .oo-sum:focus-within,#osForm .oo-sum:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.oo-in{display:flex;align-items:baseline;gap:5px;justify-content:flex-end}
+.oo-in input{flex:1;min-width:0;width:100%;font:inherit;font-size:19px;font-weight:800;text-align:right;border:0;outline:0;padding:2px 0;background:transparent;color:var(--fg)}
+.oo-in em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+#ooG{text-align:right}
+.oo-g{display:flex;align-items:center;gap:8px}
+.oo-g span{font-weight:800;color:var(--muted)}
+.oo-bosh{padding:10px;font-size:13px;color:var(--muted)}
+#ooForm .ab-tug,#osForm .ab-tug{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.oo-hm{font-size:12px;font-weight:800;color:var(--fg);padding:8px 10px 2px;opacity:.8}
+
+/* uch katak: Qayerdan · Summa · Gramm */
+.trx-row.oo-3{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.7fr);gap:6px}
+.trx-row.oo-3 .trx-swap{display:none}
+.trx-row.oo-3 .trx-card{padding:9px 8px!important;min-height:84px}
+.trx-row.oo-3 .trx-ic{width:30px;height:30px;border-radius:10px}
+.trx-row.oo-3 .trx-ic svg{width:16px;height:16px}
+.trx-row.oo-3 .trx-n{font-size:13px}
+.trx-row.oo-3 .oo-in input{font-size:16px}
+.trx-row.oo-3 .oo-sum:not(.oo-gr) .oo-in em{display:none}
+.trx-row.oo-3 .trx-card[data-trx="from"]{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left}
+.trx-row.oo-3 .trx-card[data-trx="from"] .trx-ic{display:none}
+.trx-row.oo-3 .oo-in em{font-size:11px}
+.trx-row.oo-3 .trx-b{font-size:10.5px}
+.oo-gr{background:color-mix(in srgb,#e8b04a 8%,var(--chip))!important}
+
+/* pastki qator: Gramm · Bugungi narx · Farq */
+.oo-hs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 4px}
+.oo-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:8px 6px;border-radius:13px;border:1px solid var(--line);background:var(--chip);text-align:center}
+.oo-k>span:first-child{font-size:11px;font-weight:700;color:var(--muted)}
+.oo-k b{font-size:14px;font-weight:800;white-space:nowrap}
+label.oo-k{cursor:text}
+label.oo-k:focus-within{border-color:var(--accent)}
+.oo-k .oo-in{justify-content:center}
+.oo-k .oo-in input{text-align:center;font-size:16px;max-width:70px}
+/* sotish oynasi: Qayerga · Gramm · Sotilgan summa — ixcham */
+.trx-row.os-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#osForm .trx-row.os-3 .trx-card{min-height:66px;padding:7px 9px!important;border-radius:14px!important;gap:2px;justify-content:space-between}
+#osForm .trx-row.os-3 .trx-lbl{font-size:9px;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#osForm .trx-row.os-3 .trx-card[data-trx="from"]{justify-content:space-between;border-color:color-mix(in srgb,#6ea8e8 45%,var(--line));background:color-mix(in srgb,#6ea8e8 9%,var(--chip))}
+#osForm .trx-row.os-3 .trx-card[data-trx="from"] .trx-n{font-size:14px;color:#8ec0f2;line-height:1.15}
+#osForm .trx-row.os-3 .trx-card[data-trx="from"] .trx-b{font-size:10.5px}
+#osForm .trx-row.os-3 .oo-sum .oo-in{justify-content:flex-end}
+#osForm .trx-row.os-3 .oo-sum .oo-in input{font-size:16px;padding:0}
+#osForm .trx-row.os-3 .oo-sum .trx-b{font-size:10.5px}
+#osForm .trx-row.os-3 .oo-gr .trx-lbl,#osForm .trx-row.os-3 .oo-gr .trx-b{text-align:left}
+#osForm .trx{margin:0 0 2px}
+#osForm .oo-hs{margin:0 0 2px}
+.oo-hs .oo-k{min-height:50px;padding:6px 4px;gap:2px;border-radius:12px}
+.oo-hs .oo-k>span:first-child{font-size:10.5px}
+.oo-hs .oo-k b{font-size:13px}
+#osForm,#ooForm{gap:5px}
+#osForm h3,#ooForm h3{font-size:16px;margin-bottom:2px}
+#osForm .sn-btn,#ooForm .sn-btn{min-height:50px;padding:6px 10px 6px 6px;border-radius:13px}
+#osForm .sn-ic,#ooForm .sn-ic{width:36px;height:36px;border-radius:11px}
+#osForm .sn-t b,#ooForm .sn-t b{font-size:14.5px}
+#osForm>input,#ooForm>input{min-height:42px}
+#osForm .fl,#ooForm .fl{margin-top:2px}
+#osForm .trx-row.os-3{column-gap:6px!important;row-gap:6px!important}
+
+/* ---- Sana tugmasi va kalendar (sotib olish / sotish oynalari) ---- */
+.sn-wrap{display:flex;flex-direction:column}
+.sn-btn{font:inherit;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px 8px 8px;border-radius:15px;border:1px solid var(--line);background:var(--chip);color:var(--fg);text-align:left;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+.sn-btn:active{transform:scale(.985)}
+.sn-btn.is-open{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--chip));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.sn-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 26%,transparent),color-mix(in srgb,#1f7fc4 22%,transparent));color:var(--accent)}
+.sn-ic svg{width:21px;height:21px}
+.sn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sn-t b{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.sn-t small{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-chev{flex:none;color:var(--muted);transition:transform .25s}
+.sn-chev svg{width:18px;height:18px;display:block}
+.sn-btn.is-open .sn-chev{transform:rotate(180deg);color:var(--accent)}
+.cal.sn-cal{position:static;width:auto;margin-top:6px;padding:10px 8px 8px;border-radius:16px;box-shadow:none;background:color-mix(in srgb,var(--surface) 60%,var(--chip));border:1px solid var(--line)}
+.sn-cal .cal-top{align-items:center;border-bottom:0;padding:0 4px 6px;margin-bottom:2px}
+.sn-cal .cal-m{font-size:15px}
+.sn-arw{display:flex;gap:6px}
+.sn-quick{justify-content:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.sn-quick button{font:inherit;font-size:12.5px;font-weight:800;padding:7px 16px;cursor:pointer}
+.sn-cal .cal-arw{width:32px;height:32px;border-radius:10px}
+.sn-cal .cal-grid{gap:3px;margin-top:2px}
+.sn-cal .cd{height:36px!important;line-height:36px;border-radius:11px;font-size:14px}
+.sn-cal .cd.we{color:#d99a8c}
+.sn-cal .cd.today{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent);color:var(--accent);font-weight:800}
+.sn-cal .cd.sel{background:linear-gradient(135deg,#149a6b,#1f7fc4);color:#fff;font-weight:800;box-shadow:0 4px 12px -4px rgba(31,127,196,.6)}
+.sn-cal .cd:not(.empty):not(.sel):active{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -6981,6 +7134,542 @@ document.addEventListener("click",e=>{
   else if(e.target.closest("[data-orx]")){ e.stopPropagation(); gPer="oy"; gSel=null; renderGraph(); }
   else if(e.target.closest("[data-ork]")){ e.stopPropagation(); gKind=e.target.closest("[data-ork]").dataset.ork; gSel=null; renderGraph(); }
 },true);
+
+// ---- Metal hisobini gramm ham, shotlar ham 0 bo'lsa ham ochish mumkin ----
+// metal.js dagi metalYoz «Necha gramm yoki qancha pul» deb to'xtatardi. Gramm va shotlar 0 bo'lsa,
+// tekshiruvdan o'tishi uchun gramm katagiga vaqtincha kichik son qo'yiladi, keyin gramm 0 qilinadi.
+const _nolMetalYoz=metalYoz;
+metalYoz=function(data){
+  if(data.type==="metal"&&!(parseSum($("afGram").value)>0)&&!Object.values(data.bals||{}).some(v=>v>0)){
+    const eski=afEditId?accounts.find(a=>a.id===afEditId):null;
+    if(!(eski&&eski.type==="metal"&&eski.gram===0)){
+      const k=$("afGram"), v=k.value; k.value="0.0001";
+      const r=_nolMetalYoz.apply(this,arguments); k.value=v;
+      if(r){ data.gram=0; mQayta(data); }
+      return r;
+    }
+  }
+  return _nolMetalYoz.apply(this,arguments);
+};
+
+// ---- Bitta metal hisobida bir nechta metal shoti: oltin, kumush, bronza ----
+// Valyuta qo'shgandek «Metallar» qatoriga metal qo'shiladi, har biri alohida gramm shoti bo'ladi.
+// Ma'lumot: birinchi (asosiy) metal avvalgidek a.mt / a.gram / a.olgan da turadi (eski kod shu bilan ishlaydi),
+// qo'shimcha metallar a.msh = {kumush:{g, o}, bronza:{g, o}} da (g — gramm, o — sotib olingan pul, so'm).
+
+// --- umumiy yordamchilar (sotib olish / sotish oynalari ham ishlatadi) ---
+const msAsosiy=a=>a.mt||"oltin";
+const msRoyxat=a=>[msAsosiy(a),...Object.keys(a.msh||{}).filter(m=>m!==msAsosiy(a)&&METAL[m])];
+const msGram=(a,mt)=>mt===msAsosiy(a)?(a.gram||0):(a.msh?.[mt]?.g||0);
+const msOlgan=(a,mt)=>mt===msAsosiy(a)?(a.olgan||0):(a.msh?.[mt]?.o||0);
+// g gramm metalning bugungi narxi (so'm): oltin onlayn, qolganlari Kurs bo'limidan
+const msNarx=(mt,g)=>g>0?(mt==="oltin"?(metalNarx(g)?.olish||Math.round(mvNarx("oltin")*g)||0):Math.round(mvNarx(mt)*g)):0;
+// metal shotiga gramm (va sotib olingan pul) qo'shish / ayirish
+function msQosh(a,mt,dg,dcost){
+  if(mt===msAsosiy(a)){ a.gram=g3(Math.max(0,(a.gram||0)+dg)); if(dcost) a.olgan=Math.max(0,(a.olgan||0)+dcost)||undefined; return; }
+  a.msh=a.msh||{}; const s=a.msh[mt]=a.msh[mt]||{g:0};
+  s.g=g3(Math.max(0,(s.g||0)+dg)); if(dcost) s.o=Math.max(0,(s.o||0)+dcost)||undefined;
+}
+// pul hisoblari (metal emas) va ularning shotlari: sotib olish / sotish oynalarida tanlanadi
+const msPulH=()=>accounts.filter(a=>a.type!=="metal"&&(a.curs||[]).length);
+// qol(h,c): shu shotda ko'rsatiladigan qoldiq; attr: tanlov tugmasidagi data- nomi
+function msPulDD(sarl,selHid,selCur,qol,attr){
+  const l=msPulH(); let i=0;
+  if(!l.length) return '<div class="oo-bosh">Pul hisobi yo\'q. Avval hisob qo\'shing.</div>';
+  return `<div class="trx-dd-h">${sarl}</div>`+l.map(h=>`<div class="oo-hm">${esc(h.name)}</div>`+h.curs.map(c=>`<button type="button" class="trx-opt ${h.id===selHid&&c===selCur?"on":""}" data-${attr}="${h.id}" data-cur="${esc(c)}" style="--i:${i++}"><span class="trx-ic">${ACCI[h.type]||ACCI.karta}</span><span class="trx-t"><b>${esc(c)} shoti</b><small>${esc(money(qol(h,c),c))}</small></span><span class="trx-rad"></span></button>`).join("")).join("");
+}
+// oynaga birinchi kirganda tanlanadigan shot: oxirgi tanlangan, bo'lmasa puli bor birinchisi
+let msOxirgi=null;
+function msBoshShot(){
+  const l=msPulH(), o=msOxirgi&&l.find(h=>h.id===msOxirgi.hid&&h.curs.includes(msOxirgi.cur));
+  if(o) return {...msOxirgi};
+  for(const h of l) for(const c of h.curs) if((h.bals[c]||0)>0) return {hid:h.id,cur:c};
+  return l[0]?{hid:l[0].id,cur:l[0].curs[0]}:{hid:null,cur:""};
+}
+const msQisqa=a=>msRoyxat(a).map(m=>`${METAL[m].k} ${gr(msGram(a,m))} g`).join(" · ");
+
+// --- hisob qiymati: qo'shimcha metallar ham umumiy summaga qo'shiladi ---
+const _msQayta=mQayta;
+mQayta=function(a){
+  const r=_msQayta.apply(this,arguments);
+  if(a&&a.type==="metal"&&a.msh){
+    delete a.msh[msAsosiy(a)];
+    let v=0; for(const m of Object.keys(a.msh)) v+=msNarx(m,a.msh[m].g||0);
+    if(v){ a.bals.UZS=(a.bals.UZS||0)+v; a.curs=Object.keys(a.bals); }
+  }
+  return r;
+};
+
+// --- hisob formasi: «Metal turi» o'rniga «Metallar» (chip + qo'shish) ---
+$("mtList").insertAdjacentHTML("afterend",`<span class="fl">Metallar</span><div class="fbox-wrap" id="msWrap"><div class="fbox multi" id="msBox"><span class="chips-in" id="msChips"></span><button type="button" class="fbox-plus" id="msPlus" aria-label="Metal qo'shish" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="dd" id="msDD" hidden></div></div>`);
+$("afNarx").insertAdjacentHTML("afterend",`<div id="msBoshqa" hidden><div class="sums" id="msRows"></div></div>`);
+let msEkstra=[]; // formadagi qo'shimcha metallar: {mt, g (matn), o}
+function msYig(){
+  $("msRows").querySelectorAll("[data-msg]").forEach(i=>{ const e=msEkstra.find(x=>x.mt===i.dataset.msg); if(e) e.g=i.value; });
+  $("msRows").querySelectorAll("[data-mso]").forEach(i=>{ const e=msEkstra.find(x=>x.mt===i.dataset.mso); if(e) e.o=Math.round(parseSum(i.value)||0)||undefined; });
+}
+// oltindagi kabi 4 katak: gramm, sotib olgan, hozirgi narx, foyda/zarar
+const msKatak=(l,v,c="",u="so'm",x="")=>`<div class="mk-c"><span${x}>${l}</span><b class="mk-v ${c}"${v.length>11?' style="font-size:11px"':v.length>9?' style="font-size:12px"':""}>${v}</b><small>${u}</small></div>`;
+function msYangila(m){
+  const bl=$("msRows").querySelector(`[data-msb="${m}"]`); if(!bl) return;
+  const g=parseSum(bl.querySelector("[data-msg]").value)||0, o=parseSum(bl.querySelector("[data-mso]").value)||0, q=msNarx(m,g), [fn,fv,fk]=mFarq(q,o);
+  mkYoz(bl.querySelector("[data-msq]"),q?mFmt(q):"—"); const f=bl.querySelector("[data-msf]"); mkYoz(f,fv); f.className="mk-v "+fk; bl.querySelector("[data-msfl]").textContent=fn;
+}
+function msChiz(){
+  msYig();
+  const bosh=$("afMt").value||"oltin"; msEkstra=msEkstra.filter(e=>e.mt!==bosh);
+  const chip=(m,b)=>`<span class="cchip ms-chip">${mtIc(m)}${METAL[m].n}${b?'<small>asosiy</small>':""}<button type="button" data-msrm="${m}" aria-label="${METAL[m].n} ni olib tashlash">✕</button></span>`;
+  $("msChips").innerHTML=chip(bosh,msEkstra.length>0)+msEkstra.map(e=>chip(e.mt)).join("");
+  $("msBoshqa").hidden=!msEkstra.length;
+  $("msRows").innerHTML=msEkstra.map(e=>`<div class="ms-blok" data-msb="${e.mt}"><div class="ms-h">${mtIc(e.mt)}<b>${METAL[e.mt].n}</b><small>${mtIzoh(e.mt)}</small></div><div class="mk">
+    <div class="mk-c"><label>Gramm</label><input type="text" inputmode="decimal" placeholder="0" autocomplete="off" data-msg="${e.mt}" aria-label="${METAL[e.mt].n} grammi" value="${esc(e.g||"")}"><small>${METAL[e.mt].k}</small></div>
+    <div class="mk-c"><label>Sotib olgan</label><input type="text" inputmode="decimal" placeholder="0" autocomplete="off" data-mso="${e.mt}" aria-label="${METAL[e.mt].n} sotib olingan pul" value="${e.o?mFmt(e.o):""}"><small>so'm</small></div>
+    <div class="mk-c"><span>Hozirgi narx</span><b class="mk-v" data-msq>—</b><small>so'm</small></div>
+    <div class="mk-c"><span data-msfl>Foyda / zarar</span><b class="mk-v" data-msf>—</b><small>so'm</small></div></div></div>`).join("");
+  msEkstra.forEach(e=>msYangila(e.mt));
+}
+function msDD(och){
+  const dd=$("msDD"); dd.hidden=!och; $("msPlus").setAttribute("aria-expanded",och); if(!och) return;
+  const bor=[$("afMt").value||"oltin",...msEkstra.map(e=>e.mt)], qol=Object.keys(METAL).filter(m=>!bor.includes(m));
+  dd.innerHTML=qol.length?qol.map(m=>`<button type="button" class="dd-opt" data-msadd="${m}">${mtIc(m)}<b>${METAL[m].n}</b><span class="dd-sym">${mtIzoh(m)}</span></button>`).join(""):'<div class="dd-empty">Hamma metallar qo\'shilgan</div>';
+}
+$("msPlus").onclick=e=>{ e.stopPropagation(); msDD($("msDD").hidden); };
+$("msDD").addEventListener("click",e=>{ const b=e.target.closest("[data-msadd]"); if(!b) return; msYig(); msEkstra.push({mt:b.dataset.msadd,g:""}); msDD(false); msChiz(); const i=$("msRows").querySelector(`[data-msg="${b.dataset.msadd}"]`); if(i) i.focus(); });
+$("msChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-msrm]"); if(!b) return; msYig(); const m=b.dataset.msrm;
+  if(m!==($("afMt").value||"oltin")){ msEkstra=msEkstra.filter(x=>x.mt!==m); msChiz(); return; }
+  if(!msEkstra.length){ toast("Kamida bitta metal bo'lsin"); return; }
+  const n=msEkstra.shift(); $("afMt").value=n.mt; $("afGram").value=n.g||""; $("afOlgan").value=n.o?mFmt(n.o):""; metalForma();
+});
+$("msRows").addEventListener("input",e=>{
+  const i=e.target.closest("[data-msg],[data-mso]"); if(!i) return;
+  if(i.dataset.msg) i.value=i.value.replace(/[^\d.,]/g,""); else { const d=i.value.replace(/\D/g,""); i.value=d?mFmt(+d):""; }
+  msYangila(i.dataset.msg||i.dataset.mso);
+});
+document.addEventListener("click",e=>{ if(!$("msDD").hidden&&!e.target.closest("#msWrap")) msDD(false); });
+const _msForma=metalForma;
+metalForma=function(){ const r=_msForma.apply(this,arguments); if(afType==="metal") msChiz(); return r; };
+const _msOpen=openAccSheet;
+openAccSheet=function(acc){
+  msEkstra=acc&&acc.type==="metal"&&acc.msh?Object.keys(acc.msh).filter(m=>m!==msAsosiy(acc)&&METAL[m]).map(m=>({mt:m,g:acc.msh[m].g?String(acc.msh[m].g):"",o:acc.msh[m].o})):[];
+  $("msRows").innerHTML=""; msDD(false);
+  const r=_msOpen.apply(this,arguments); if(afType==="metal") msChiz(); return r;
+};
+const _msYoz=metalYoz;
+metalYoz=function(data){
+  if(data.type==="metal") msYig();
+  const r=_msYoz.apply(this,arguments); if(!r) return r;
+  if(data.type!=="metal"){ data.msh=undefined; return r; }
+  const eski=afEditId?accounts.find(a=>a.id===afEditId):null, msh={};
+  for(const e of msEkstra){ if(e.mt===data.mt) continue; msh[e.mt]={g:g3(parseSum(e.g)||0)}; if(e.o) msh[e.mt].o=e.o; }
+  data.msh=Object.keys(msh).length?msh:undefined; mQayta(data);
+  return r;
+};
+
+// --- hisob sahifasi: har bir qo'shimcha metal uchun alohida katak ---
+const _msRenderAcc=renderAcc;
+renderAcc=function(){
+  const r=_msRenderAcc.apply(this,arguments), a=curAcc;
+  if(a&&a.type==="metal"){
+    for(const m of msRoyxat(a).slice(1)) $("adBals").insertAdjacentHTML("beforeend",`<div class="ad-bal"><span>${METAL[m].n}</span><b></b></div>`);
+    // metal kataklarida gramm emas, bugungi qiymati (so'm) turadi
+    const nomlar=Object.fromEntries(Object.keys(METAL).map(m=>[METAL[m].n,m]));
+    $("adBals").querySelectorAll(".ad-bal").forEach(d=>{
+      const m=nomlar[d.querySelector("span")?.textContent]; if(!m||!msRoyxat(a).includes(m)) return;
+      const q=m===msAsosiy(a)?mQiymat(a):msNarx(m,msGram(a,m)), g=msGram(a,m);
+      d.querySelector("b").textContent=q||!g?money(q||0,"UZS"):"narx yo'q";
+      d.title=`${gr(g)} g`;
+    });
+    // bo'sh pul kataklari (UZS 0, USD 0) ko'rsatilmaydi: metal hisobida pul turmaydi
+    $("adBals").querySelectorAll(".ad-bal").forEach(d=>{ const c=d.querySelector("span")?.textContent; if(c&&a.pul&&c in a.pul&&!a.pul[c]) d.remove(); });
+    const l=msRoyxat(a);
+    if(l.length>1){
+      const am=$("adMetal"), bosh=am.querySelector(".mk");
+      if(bosh) bosh.insertAdjacentHTML("beforebegin",`<div class="ms-h">${mtIc(l[0])}<b>${METAL[l[0]].n}</b><small>${gr(a.gram||0)} g</small></div>`);
+      const izoh=am.querySelector(":scope>small");
+      for(const m of l.slice(1)){
+        const g=msGram(a,m), o=msOlgan(a,m), q=msNarx(m,g), [fn,fv,fk]=mFarq(q,o);
+        (izoh||am.lastElementChild).insertAdjacentHTML(izoh?"beforebegin":"afterend",`<div class="ms-h">${mtIc(m)}<b>${METAL[m].n}</b><small>${gr(g)} g</small></div><div class="mk">${msKatak("Gramm",gr(g),"",METAL[m].k)}${msKatak("Sotib olgan",o?mFmt(o):"—")}${msKatak("Hozirgi narx",q?mFmt(q):"—")}${msKatak(fn,fv,fk)}</div>`);
+      }
+    }
+  }
+  return r;
+};
+// --- hisoblar ro'yxatidagi karta: qo'shimcha metallar ham ko'rinadi ---
+const _msRW=renderWallet;
+renderWallet=function(){
+  const r=_msRW.apply(this,arguments);
+  for(const a of accounts){
+    const w=a.type==="metal"&&a.pul&&$("wList").querySelector(`[data-w="${a.id}"] .w-bals`);
+    if(w) w.querySelectorAll(".w-cb").forEach(x=>{ const c=x.querySelector("em")?.textContent; if(c&&c in a.pul&&!a.pul[c]) x.remove(); });
+    const el=a.type==="metal"&&a.msh&&$("wList").querySelector(`[data-w="${a.id}"] .w-bals`); if(!el) continue;
+    let j=el.children.length;
+    el.insertAdjacentHTML("beforeend",msRoyxat(a).slice(1).map(m=>`<span class="w-cb" style="--j:${j++}"><em>${METAL[m].k}</em><b></b></span>`).join(""));
+  }
+  // metal qatorlarida gramm emas, bugungi qiymati (so'm)
+  const kod=Object.fromEntries(Object.keys(METAL).map(m=>[METAL[m].k,m]));
+  for(const a of accounts){
+    const el=a.type==="metal"&&$("wList").querySelector(`[data-w="${a.id}"] .w-bals`); if(!el) continue;
+    el.querySelectorAll(".w-cb").forEach(x=>{
+      const m=kod[x.querySelector("em")?.textContent]; if(!m||!msRoyxat(a).includes(m)) return;
+      const g=msGram(a,m), q=m===msAsosiy(a)?mQiymat(a):msNarx(m,g);
+      x.querySelector("b").innerHTML=q||!g?cuSpan(q||0,"UZS"):"narx yo'q"; x.title=`${gr(g)} g`;
+    });
+    // metal.js qo'shgan «Oltin: … so'm» qatori endi ortiqcha (hisob izohi qoladi)
+    const n=el.nextElementSibling; if(n&&n.classList.contains("w-note")&&n.textContent.startsWith(mNom(a)+":")) n.remove();
+  }
+  return r;
+};
+
+// ---- Oltin sotib olish: soddalashtirilgan oyna ----
+// Chapda: tilla hamyonini tanlash (faqat oltin hisoblari). O'ngda: summa katagi.
+// Pastda: sana va izoh. OK bosilgach yozuv hisob sahifasidagi tugma tagidagi ro'yxatga tushadi.
+// Mavjud metal.js ga tegilmaydi: abOch va abKorsat o'rab olinadi.
+document.body.insertAdjacentHTML("beforeend",`<div id="ooOv" hidden><form id="ooForm" novalidate>
+  <h3>Oltin sotib olish</h3>
+  <div class="trx"><div class="trx-row">
+    <button type="button" class="trx-card" data-trx="from" id="ooDan"></button>
+    <span class="trx-swap" aria-hidden="true">→</span>
+    <label class="trx-card oo-sum" data-trx="to" for="ooSum"><span class="trx-lbl">Summa</span><span class="oo-in"><input id="ooSum" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><em id="ooSumCur">so'm</em></span><small class="trx-b" id="ooG"></small></label>
+  </div><div class="trx-dd" id="ooDD" hidden></div></div>
+  <div class="oo-mts" id="ooMts" hidden></div>
+  <div class="oo-hs">
+    <label class="oo-k" for="ooGram"><span>Gramm</span><span class="oo-in"><input id="ooGram" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><em>g</em></span></label>
+    <div class="oo-k"><span>Bugungi narx</span><b id="ooHn">—</b></div>
+    <div class="oo-k"><span id="ooHfl">Farq</span><b id="ooHf">—</b></div>
+  </div>
+  <label class="fl" for="ooDate">Sana</label><input id="ooDate" type="date">
+  <label class="fl" for="ooIzoh">Izoh</label><input id="ooIzoh" type="text" placeholder="Ixtiyoriy" autocomplete="off" maxlength="120">
+  <div class="ab-tug"><button type="button" id="ooBekor">Bekor</button><button type="submit" class="ok">OK</button></div>
+</form></div>`);
+
+// tanlangan metalning bugungi narxi (oltin: bankka sotish; boshqalari Kurs bo'limidan)
+const ooBugun=g=>msNarx(ooMt,g);
+// hamyonda bir nechta metal bo'lsa, qaysi biri olinayotgani tanlanadi
+function ooMtChiz(){
+  const a=ooTanlangan(), l=a?msRoyxat(a):[];
+  if(a&&!l.includes(ooMt)) ooMt=l[0];
+  $("ooMts").hidden=l.length<2;
+  $("ooMts").innerHTML=l.map(m=>`<button type="button" data-oomt="${m}" class="${m===ooMt?"on":""}">${mtIc(m)}${METAL[m].n}<small>${gr(msGram(a,m))} g</small></button>`).join("");
+  $("ooForm").querySelector("h3").textContent=`${METAL[ooMt||"oltin"].n}${ooTahrir?": tahrirlash":" sotib olish"}`;
+}
+function ooHisobla(){
+  const g=g3(parseSum($("ooGram").value)||0), narx=ooBugun(g);
+  const som=(parseSum($("ooSum").value)||0)*mKurs(ooCur||"UZS"); // shu grammga to'langan pul
+  const [fn,fv,fk]=mFarq(narx,g>0?som:0);
+  mkYoz($("ooHn"),narx?mFmt(narx):(g>0?"narx yo'q":"—"));
+  $("ooHfl").textContent=fn==="Foyda / zarar"?"Farq":fn; mkYoz($("ooHf"),fv); $("ooHf").className="mk-v "+fk;
+}
+let ooHid=null, ooTahrir=null, ooHamyon=null, ooCur="", ooGQolda=false, ooMt="oltin"; // ooCur: pul yechiladigan shot; ooGQolda: gramm qo'lda yozildi
+const ooOltinlar=()=>accounts.filter(a=>a.type==="metal");
+const ooTanlangan=()=>accounts.find(a=>a.id===ooHamyon);
+const ooShotlar=a=>{ mQayta(a); return Object.keys(a.pul); };
+// tahrirlanayotgan yozuv shu shotdan yechilgan bo'lsa, uning puli qaytib hisoblanadi
+const ooQoldiq=(a,c)=>m2((a.pul[c]||0)+(ooTahrir&&ooTahrir.yechildi&&ooTahrir.to===a.id&&ooTahrir.cur===c?ooTahrir.amt:0));
+// pul hisobidagi qoldiq (tahrirlanayotgan yozuv puli qaytib hisoblanadi)
+const ooQol=(h,c)=>m2((h.bals[c]||0)+(ooTahrir&&ooTahrir.hid===h.id&&ooTahrir.cur===c?ooTahrir.amt:0));
+const ooBelgi=c=>c==="UZS"?"so'm":c;
+const ooGuruh=s=>{ // 1000000 -> 1 000 000 (yozish paytida)
+  s=String(s).replace(/[^\d.,]/g,"").replace(",","."); const [b,...q]=s.split(".");
+  return b.replace(/^0+(?=\d)/,"").replace(/\B(?=(\d{3})+(?!\d))/g," ")+(q.length?"."+q.join("").slice(0,2):"");
+};
+function ooYop(){ $("ooOv").hidden=true; ooTahrir=null; ooRoyxat(false); }
+function ooHisob(){
+  ooMtChiz();
+  const a=ooTanlangan(), cur=ooCur||"UZS", som=(parseSum($("ooSum").value)||0)*mKurs(cur), g=ooMt==="oltin"?mGramm(som):0, narxBor=ooMt==="oltin"&&!!metalNarx(1);
+  if(narxBor&&!ooGQolda) $("ooGram").value=g>0?String(g):"";
+  const h=mHisobi(ooHid);
+  $("ooDan").classList.toggle("empty",!h);
+  $("ooDan").innerHTML=`<span class="trx-lbl">Qayerdan</span><span class="trx-ic">${h?ACCI[h.type]||ACCI.karta:abIc("naqd")}</span><b class="trx-n">${h?esc(h.name):"Tanlang"}</b><small class="trx-b">${h?esc(ooCur)+" · "+esc(money(ooQol(h,ooCur),ooCur)):"pul hisobi"}</small>`;
+  $("ooSumCur").textContent=ooBelgi(cur);
+  $("ooG").textContent=cur==="UZS"?"so'mda":cur;
+  ooHisobla();
+}
+function ooRoyxat(och){
+  const dd=$("ooDD"); dd.hidden=!och; $("ooDan").classList.toggle("is-open",och); if(!och) return;
+  dd.innerHTML=msPulDD("Pul qaysi hisobdan?",ooHid,ooCur,ooQol,"oo");
+  dd.classList.remove("in"); void dd.offsetWidth; dd.classList.add("in");
+}
+function ooOch(t){
+  const joriy=abAcc(); ooTahrir=t||null; $("ooForm").reset();
+  const l=ooOltinlar();
+  ooHamyon=t?t.to:(joriy&&l.some(a=>a.id===joriy.id)?joriy.id:(l[0]&&l[0].id)||null);
+  const h=ooTanlangan();
+  const bs=t&&t.hid&&mHisobi(t.hid)?{hid:t.hid,cur:t.cur}:msBoshShot(); ooHid=bs.hid; ooCur=bs.cur;
+  ooGQolda=!!t; ooMt=t?(t.mt||msAsosiy(mHisobi(t.to)||h||{})):(h?msAsosiy(h):"oltin");
+  $("ooSum").value=t?ooGuruh(String(t.amt)):"";
+  $("ooGram").value=t?String(t.gram):"";
+  $("ooDate").value=t?t.date:todayISO();
+  $("ooIzoh").value=t&&t.izoh||"";
+  $("ooOv").hidden=false; ooRoyxat(false); ooHisob();
+}
+function ooSaqla(){
+  const m=ooTanlangan(); if(!m){ toast("Tilla hamyonni tanlang"); ooRoyxat(true); return; }
+  const old=ooTahrir&&txs.find(x=>x.id===ooTahrir.id);
+  const amt=m2(parseSum($("ooSum").value)||0), date=$("ooDate").value, izoh=$("ooIzoh").value.trim();
+  if(!(amt>0)){ toast("Summani yozing"); $("ooSum").focus(); return; }
+  const cur=ooCur||"UZS", k=mKurs(cur), ph=mHisobi(ooHid);
+  if(!ph||!ooCur){ toast("Pul qaysi hisobdan ekanini tanlang"); ooRoyxat(true); return; }
+  if(amt>ooQol(ph,ooCur)){ toast(`${ph.name}: ${ooCur} shotida yetarli pul yo'q`); return; }
+  const g=g3(parseSum($("ooGram").value)||0);
+  if(!(g>0)){ toast("Necha gramm ekanini yozing"); $("ooGram").focus(); return; }
+  if(!date){ toast("Sanani tanlang"); return; }
+  const mt=ooMt, oldMt=old&&(old.mt||msAsosiy(mHisobi(old.to)||m));
+  if(old){ const eski=mHisobi(old.to); if(eski&&g3(msGram(eski,oldMt)-old.gram+(eski.id===m.id&&oldMt===mt?g:0))<0){ toast("Bu grammning bir qismi sotilgan: o'zgartirib bo'lmaydi"); return; } }
+  if(old) revertTx(old);
+  mQayta(m);
+  const bor=msGram(m,mt), cost=Math.round(amt*k);
+  const t={id:old?old.id:Date.now(),ts:old?old.ts:Date.now(),date,kind:"tranzit",cur,amt,from:m.id,to:m.id,gram:g,mt,ozi:1,som:cost||undefined,place:"",note:izoh||`${METAL[mt].n} olindi: ${gr(g)} g`};
+  if(izoh) t.izoh=izoh;
+  // eski grammlarning puli noma'lum bo'lsa foyda yolg'on chiqmasin (metal.js dagi kabi)
+  if(k&&(msOlgan(m,mt)>0||!bor)) t.cost=cost;
+  ph.bals[cur]=m2((ph.bals[cur]||0)-amt); t.hid=ph.id; msOxirgi={hid:ph.id,cur};
+  msQosh(m,mt,g,t.cost||0);
+  mQayta(m); if(old) txs.splice(txs.indexOf(old),1,t); else txs.push(t);
+  ooYop(); renderAccounts(); renderAcc(); scheduleSave(); toast(old?"Saqlandi":`${gr(g)} g ${METAL[mt].n.toLowerCase()} qo'shildi`);
+}
+
+// tugma endi yangi oynani ochadi (eski usulda shotdan yechilgan yozuvlar eski oynada tahrirlanadi)
+const _ooAbOch=abOch;
+abOch=function(t){ ooOch(t); };
+// ro'yxat qatorida izoh ham ko'rinsin
+const _ooAbKorsat=abKorsat;
+abKorsat=function(a){
+  const r=_ooAbKorsat.apply(this,arguments);
+  $("abList").querySelectorAll('.ab-q [data-ab="edit"]').forEach(b=>{
+    const t=txs.find(x=>x.id===+b.dataset.id), s=b.closest(".ab-q").querySelector("small");
+    if(t&&s) s.textContent=abSana(t.date)+" · "+(t.hid?(mHisobi(t.hid)?.name||"hisob")+", "+t.cur+" dan":t.yechildi?t.cur+" shotidan":"yechilmagan")+(t.izoh?" · "+t.izoh:"");
+    // bir nechta metal: qatorda metal nomi, foyda o'sha metal narxidan
+    const mt=t&&(t.mt||msAsosiy(a)); if(!t||t.sot||!a) return;
+    if(msRoyxat(a).length>1){ const q=b.closest(".ab-q"); q.querySelector("b").textContent=`${METAL[mt].n} · ${gr(t.gram)} g · ${money(t.amt,t.cur)}`;
+      const e=q.querySelector("em"), [,fv,fk]=mFarq(msNarx(mt,t.gram),t.som); if(e){ e.textContent=fv; e.className="mk-v "+fk; } }
+  });
+  if(a&&a.type==="metal"&&msRoyxat(a).length>1) $("abOch").textContent="+ Sotib olish";
+  return r;
+};
+
+$("ooBekor").onclick=ooYop;
+$("ooOv").addEventListener("click",e=>{ if(e.target.id==="ooOv") ooYop(); });
+$("ooForm").addEventListener("submit",e=>{ e.preventDefault(); ooSaqla(); });
+$("ooDan").onclick=()=>ooRoyxat($("ooDD").hidden);
+$("ooDD").addEventListener("click",e=>{ const b=e.target.closest("[data-oo]"); if(!b) return; ooHid=+b.dataset.oo; ooCur=b.dataset.cur; ooRoyxat(false); ooHisob(); $("ooDan").classList.remove("pop"); void $("ooDan").offsetWidth; $("ooDan").classList.add("pop"); });
+$("ooSum").addEventListener("input",e=>{ e.target.value=ooGuruh(e.target.value); ooHisob(); });
+$("ooGram").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,]/g,""); ooGQolda=true; ooHisob(); });
+$("ooMts").addEventListener("click",e=>{ const b=e.target.closest("[data-oomt]"); if(!b) return; ooMt=b.dataset.oomt; ooGQolda=false; $("ooGram").value=""; ooHisob(); });
+
+// ---- Oltin sotish: tillani pulga aylantirish ----
+// «+ Oltin sotib olish» yonida «Sotish» tugmasi. Oyna: chapda pul tushadigan shot, o'ngda summa,
+// tagida necha gramm, sana va izoh. Yozuv sotib olinganlar ro'yxatiga «−gramm» bo'lib tushadi.
+// Yozuv: {kind:"tranzit", from=to=hamyon, ozi:1, sot:1, gram, amt, cur, tushdi?, cost?}
+document.body.insertAdjacentHTML("beforeend",`<div id="osOv" class="oo-ov" hidden><form id="osForm" class="oo-form" novalidate>
+  <h3>Oltin sotish</h3>
+  <div class="oo-mts" id="osMts" hidden></div>
+  <div class="trx"><div class="trx-row oo-3 os-3">
+    <button type="button" class="trx-card" data-trx="from" id="osGa"></button>
+    <label class="trx-card oo-sum oo-gr" for="osGram"><span class="trx-lbl">Gramm</span><span class="oo-in"><input id="osGram" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><em>g</em></span><small class="trx-b" id="osGramH"></small></label>
+    <label class="trx-card oo-sum" data-trx="to" for="osSum"><span class="trx-lbl">Sotilgan summa</span><span class="oo-in"><input id="osSum" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><em id="osSumCur">so'm</em></span><small class="trx-b" id="osNarx"></small></label>
+  </div><div class="trx-dd" id="osDD" hidden></div></div>
+  <div class="oo-hs os-hs">
+    <div class="oo-k"><span>Sotilgan</span><b id="osHs">—</b></div>
+    <div class="oo-k"><span>Bugungi narx</span><b id="osHn">—</b></div>
+    <div class="oo-k"><span>Farq</span><b id="osHf">—</b></div>
+  </div>
+  <label class="fl" for="osDate">Sana</label><input id="osDate" type="date">
+  <label class="fl" for="osIzoh">Izoh</label><input id="osIzoh" type="text" placeholder="Ixtiyoriy" autocomplete="off" maxlength="120">
+  <div class="ab-tug"><button type="button" id="osBekor">Bekor</button><button type="submit" class="ok">OK</button></div>
+</form></div>`);
+
+// tugmalar yonma-yon
+(()=>{ const ob=$("abOch"), w=document.createElement("div"); w.className="oo-tugs"; ob.before(w); w.append(ob);
+  w.insertAdjacentHTML("beforeend",`<button type="button" id="osOch">Sotish</button>`); })();
+
+let osHid=null, osTahrir=null, osHamyon=null, osCur="", osQolda=false, osMt="oltin"; // osQolda: summa qo'lda yozildi
+const osTanlangan=()=>accounts.find(a=>a.id===osHamyon);
+// tahrirlanayotgan sotuv grammi hamyonga qaytib hisoblanadi
+const osBor=(a,mt=osMt)=>g3(msGram(a,mt)+(osTahrir&&osTahrir.to===a.id&&(osTahrir.mt||msAsosiy(a))===mt?osTahrir.gram:0));
+function osMtChiz(){
+  const a=osTanlangan(), l=a?msRoyxat(a):[];
+  if(a&&!l.includes(osMt)) osMt=l[0];
+  $("osMts").hidden=l.length<2;
+  $("osMts").innerHTML=l.map(m=>`<button type="button" data-osmt="${m}" class="${m===osMt?"on":""}">${mtIc(m)}${METAL[m].n}<small>${gr(osBor(a,m))} g</small></button>`).join("");
+  $("osForm").querySelector("h3").textContent=osTahrir?"Sotuv: tahrirlash":`${METAL[osMt||"oltin"].n} sotish`;
+}
+const osQoldiq=(a,c)=>m2((a.pul[c]||0)-(osTahrir&&osTahrir.tushdi&&osTahrir.to===a.id&&osTahrir.cur===c?osTahrir.amt:0));
+const osQol=(h,c)=>m2((h.bals[c]||0)-(osTahrir&&osTahrir.hid===h.id&&osTahrir.cur===c?osTahrir.amt:0));
+function osYop(){ $("osOv").hidden=true; osTahrir=null; osRoyxat(false); }
+function osHisob(){
+  osMtChiz();
+  const a=osTanlangan(), cur=osCur||"UZS", g=g3(parseSum($("osGram").value)||0), nq=msNarx(osMt,g), k=mKurs(cur);
+  if(nq&&!osQolda&&k) $("osSum").value=ooGuruh(String(m2(nq/k)));
+  const ph=mHisobi(osHid);
+  $("osGa").classList.toggle("empty",!ph);
+  $("osGa").innerHTML=`<span class="trx-lbl">Qayerga</span><span class="trx-ic">${ph?ACCI[ph.type]||ACCI.karta:abIc("naqd")}</span><b class="trx-n">${ph?esc(ph.name):"Tanlang"}</b><small class="trx-b">${ph?esc(osCur)+" · "+esc(money(osQol(ph,osCur),osCur)):"pul hisobi"}</small>`;
+  $("osSumCur").textContent=ooBelgi(cur);
+  $("osNarx").textContent=cur==="UZS"?"so'mda":cur+" da";
+  // pastki qator: sotilgan summa (so'mda), shu grammning bugungi narxi va farqi
+  const som=Math.round((parseSum($("osSum").value)||0)*k);
+  mkYoz($("osHs"),som?mFmt(som):"—"); mkYoz($("osHn"),nq?mFmt(nq):(g>0?"narx yo'q":"—"));
+  const [,fv,fk]=mFarq(som,nq); mkYoz($("osHf"),fv); $("osHf").className="mk-v "+fk;
+  $("osGramH").textContent=a?gr(osBor(a))+" g bor":"";
+}
+function osRoyxat(och){
+  const dd=$("osDD"); dd.hidden=!och; $("osGa").classList.toggle("is-open",och); if(!och) return;
+  dd.innerHTML=msPulDD("Pul qaysi hisobga tushsin?",osHid,osCur,osQol,"os");
+  dd.classList.remove("in"); void dd.offsetWidth; dd.classList.add("in");
+}
+function osOch(t){
+  const joriy=abAcc(), l=ooOltinlar(); osTahrir=t||null; $("osForm").reset();
+  osHamyon=t?t.to:(joriy&&l.some(a=>a.id===joriy.id)?joriy.id:(l[0]&&l[0].id)||null);
+  const h=osTanlangan();
+  const bs=t&&t.hid&&mHisobi(t.hid)?{hid:t.hid,cur:t.cur}:msBoshShot(); osHid=bs.hid; osCur=bs.cur;
+  osQolda=!!t; osMt=t?(t.mt||msAsosiy(mHisobi(t.to)||h||{})):(h?msAsosiy(h):"oltin");
+  $("osSum").value=t?ooGuruh(String(t.amt)):"";
+  $("osGram").value=t?String(t.gram):"";
+  $("osDate").value=t?t.date:todayISO();
+  $("osIzoh").value=t&&t.izoh||"";
+  $("osOv").hidden=false; osRoyxat(false); osHisob();
+}
+function osSaqla(){
+  const m=osTanlangan(); if(!m){ toast("Tilla hamyonni tanlang"); osRoyxat(true); return; }
+  const old=osTahrir&&txs.find(x=>x.id===osTahrir.id);
+  const g=g3(parseSum($("osGram").value)||0), amt=m2(parseSum($("osSum").value)||0), date=$("osDate").value, izoh=$("osIzoh").value.trim();
+  if(!mHisobi(osHid)||!osCur){ toast("Pul qaysi hisobga tushishini tanlang"); osRoyxat(true); return; }
+  if(!(g>0)){ toast("Necha gramm sotilganini yozing"); $("osGram").focus(); return; }
+  if(g>osBor(m)){ toast(`Hamyonda ${gr(osBor(m))} g bor, ko'p yozildi`); $("osGram").focus(); return; }
+  if(!(amt>0)){ toast("Summani yozing"); $("osSum").focus(); return; }
+  if(!date){ toast("Sanani tanlang"); return; }
+  if(old&&old.hid){ const e=mHisobi(old.hid); if(e&&(e.bals[old.cur]||0)<old.amt&&!(e.id===osHid&&osCur===old.cur)){ toast("Oldingi sotuv puli ishlatilgan: o'zgartirib bo'lmaydi"); return; } }
+  if(old&&old.tushdi){ const e=mHisobi(old.to); if(e&&(e.pul[old.cur]||0)<old.amt&&!(e.id===m.id&&osCur===old.cur)){ toast("Oldingi sotuv puli ishlatilgan: o'zgartirib bo'lmaydi"); return; } }
+  if(old) revertTx(old);
+  mQayta(m);
+  const mt=osMt, cur=osCur||"UZS", k=mKurs(cur), bor=msGram(m,mt);
+  const t={id:old?old.id:Date.now(),ts:old?old.ts:Date.now(),date,kind:"tranzit",cur,amt,from:m.id,to:m.id,gram:g,mt,ozi:1,sot:1,som:Math.round(amt*k)||undefined,place:"",note:izoh||`${METAL[mt].n} sotildi: ${gr(g)} g`};
+  if(izoh) t.izoh=izoh;
+  // sotilgan grammning olingan puli (o'rtacha narxda) «Sotib olgan» dan ayriladi
+  const ol=msOlgan(m,mt); if(ol>0&&bor>0) t.cost=Math.round(ol*g/bor);
+  msQosh(m,mt,-g,-(t.cost||0));
+  const ph=mHisobi(osHid); ph.bals[cur]=m2((ph.bals[cur]||0)+amt); t.hid=ph.id; msOxirgi={hid:ph.id,cur};
+  mQayta(m); if(old) txs.splice(txs.indexOf(old),1,t); else txs.push(t);
+  osYop(); renderAccounts(); renderAcc(); scheduleSave(); toast(old?"Saqlandi":`${gr(g)} g ${METAL[mt].n.toLowerCase()} sotildi`);
+}
+
+// sotuv yozuvini bekor qilish: gramm qaytadi, tushgan pul shotdan olinadi
+const _osRevert=revertTx;
+revertTx=function(t){
+  if(!(t&&t.ozi&&t.sot)) return _osRevert.apply(this,arguments);
+  const a=mHisobi(t.to); if(!a||a.type!=="metal") return;
+  mQayta(a); if(t.tushdi) a.pul[t.cur]=m2((a.pul[t.cur]||0)-t.amt);
+  msQosh(a,t.mt||msAsosiy(a),t.gram,t.cost||0);
+  mQayta(a);
+};
+// qo'shimcha metal (asosiy emas) sotib olish yozuvini bekor qilish: o'sha metal shotidan ayiriladi
+const _msRevert=revertTx;
+revertTx=function(t){
+  const a=t&&t.ozi&&!t.sot&&t.mt&&mHisobi(t.to);
+  if(!a||a.type!=="metal"||t.mt===msAsosiy(a)) return _msRevert.apply(this,arguments);
+  mQayta(a); if(t.yechildi) a.pul[t.cur]=m2((a.pul[t.cur]||0)+t.amt);
+  msQosh(a,t.mt,-t.gram,-(t.cost||0));
+  mQayta(a);
+};
+// tahrirlash: sotuv yozuvi sotish oynasida ochiladi
+const _osAbOch=abOch;
+abOch=function(t){ if(t&&t.sot) return osOch(t); return _osAbOch.apply(this,arguments); };
+// ro'yxatdagi sotuv qatorlari boshqacha ko'rinadi
+const _osAbKorsat=abKorsat;
+abKorsat=function(a){
+  const r=_osAbKorsat.apply(this,arguments);
+  if(!a||a.type!=="metal") return r;
+  $("osOch").hidden=false;
+  $("abList").querySelectorAll('.ab-q [data-ab="edit"]').forEach(b=>{
+    const t=txs.find(x=>x.id===+b.dataset.id); if(!t||!t.sot) return;
+    const q=b.closest(".ab-q"); q.classList.add("oo-sot");
+    q.querySelector("b").textContent=(msRoyxat(a).length>1?METAL[t.mt||msAsosiy(a)].n+" · ":"")+`−${gr(t.gram)} g · ${money(t.amt,t.cur)}`;
+    q.querySelector("small").textContent=abSana(t.date)+" · sotildi · "+(t.hid?(mHisobi(t.hid)?.name||"hisob")+", "+t.cur+" ga":t.tushdi?t.cur+" shotiga":"shotga tushmagan")+(t.izoh?" · "+t.izoh:"");
+    const e=q.querySelector("em"), [,fv,fk]=mFarq(t.som||0,t.cost||0); if(e){ e.textContent=fv; e.className="mk-v "+fk; }
+  });
+  $("abList").querySelectorAll(".ab-q.ask").forEach(q=>{
+    const t=txs.find(x=>x.id===+(q.querySelector('[data-ab="ha"]')||{}).dataset?.id);
+    if(t&&t.sot) q.querySelector("p").textContent=`${gr(t.gram)} g sotuv yozuvi o'chirilsinmi? Gramm hamyonga qaytadi.`;
+  });
+  return r;
+};
+// sotuvni o'chirish: metal.js dagi «gramm sotilgan» tekshiruvi bunga to'g'ri kelmaydi
+$("abList").addEventListener("click",e=>{
+  const b=e.target.closest('[data-ab="ha"]'); if(!b) return;
+  const i=txs.findIndex(x=>x.id===+b.dataset.id), t=txs[i]; if(!t) return;
+  const a=mHisobi(t.to);
+  if(!t.sot){ // qo'shimcha metal yozuvi: metal.js asosiy grammni tekshirardi
+    if(!a||!t.mt||t.mt===msAsosiy(a)) return;
+    e.stopImmediatePropagation();
+    if(msGram(a,t.mt)<t.gram){ toast("Bu gramm sotilgan: o'chirib bo'lmaydi"); return; }
+    revertTx(t); txs.splice(i,1); abOchirTozala(); toast("Yozuv o'chirildi"); renderAccounts(); renderAcc(); scheduleSave(); return;
+  }
+  e.stopImmediatePropagation();
+  const ph=t.hid&&mHisobi(t.hid);
+  if(ph&&(ph.bals[t.cur]||0)<t.amt){ toast("Sotuv puli hisobdan ishlatilgan: o'chirib bo'lmaydi"); return; }
+  if(t.tushdi&&a&&(a.pul[t.cur]||0)<t.amt){ toast("Sotuv puli shotdan ishlatilgan: o'chirib bo'lmaydi"); return; }
+  revertTx(t); txs.splice(i,1); abOchirTozala(); toast("Sotuv o'chirildi"); renderAccounts(); renderAcc(); scheduleSave();
+},true);
+// metal.js dagi abOchir (let) ni bu yerdan to'g'ridan-to'g'ri o'zgartirib bo'ladi: bir skript ichida
+function abOchirTozala(){ abOchir=null; }
+
+$("osOch").onclick=()=>osOch();
+$("osBekor").onclick=osYop;
+$("osOv").addEventListener("click",e=>{ if(e.target.id==="osOv") osYop(); });
+$("osForm").addEventListener("submit",e=>{ e.preventDefault(); osSaqla(); });
+$("osGa").onclick=()=>osRoyxat($("osDD").hidden);
+$("osDD").addEventListener("click",e=>{ const b=e.target.closest("[data-os]"); if(!b) return; osHid=+b.dataset.os; osCur=b.dataset.cur; osRoyxat(false); osHisob(); $("osGa").classList.remove("pop"); void $("osGa").offsetWidth; $("osGa").classList.add("pop"); });
+$("osSum").addEventListener("input",e=>{ e.target.value=ooGuruh(e.target.value); osQolda=true; osHisob(); });
+$("osGram").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,]/g,""); osHisob(); });
+$("osMts").addEventListener("click",e=>{ const b=e.target.closest("[data-osmt]"); if(!b) return; osMt=b.dataset.osmt; osQolda=false; $("osSum").value=""; osHisob(); });
+
+// pul boshqa hisobdan yechilgan / boshqa hisobga tushgan yozuvni bekor qilish: o'sha hisob qoldig'i qaytadi
+const _hidRevert=revertTx;
+revertTx=function(t){
+  if(t&&t.ozi&&t.hid){ const h=mHisobi(t.hid); if(h) h.bals[t.cur]=m2((h.bals[t.cur]||0)+(t.sot?-t.amt:t.amt)); }
+  return _hidRevert.apply(this,arguments);
+};
+
+// ---- Sotib olish / sotish oynalarida sana: chiroyli tugma va ilova uslubidagi kalendar ----
+// Telefonning oddiy sana oynasi o'rniga: tugma (kun nomi bilan) bosilsa, tagida kalendar ochiladi.
+// Asl <input type="date"> yashirin qoladi, qiymat o'sha yerda saqlanadi (saqlash kodi o'zgarmaydi).
+const SN_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg>';
+const SN_CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function sanaQur(id){
+  const inp=$(id); inp.hidden=true;
+  inp.insertAdjacentHTML("afterend",`<div class="sn-wrap"><button type="button" class="sn-btn" id="${id}B" aria-expanded="false"><span class="sn-ic">${SN_IC}</span><span class="sn-t"><b></b><small></small></span><span class="sn-chev">${SN_CHEV}</span></button><div class="cal sn-cal" id="${id}C" role="dialog" aria-label="Sana tanlash" hidden></div></div>`);
+  const btn=$(id+"B"), cal=$(id+"C"); let view=null;
+  const lbl=inp.labels&&inp.labels[0]; if(lbl) lbl.htmlFor=id+"B";
+  function yoz(){
+    const v=inp.value||iso(new Date()), d=fromIso(v);
+    btn.querySelector("b").textContent=dateLabel(v);
+    btn.querySelector("small").textContent=`${HAFTA_T[d.getDay()]}, ${d.getDate()}-${OY[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  function chiz(){
+    const sel=inp.value, today=iso(new Date()), y=view.getFullYear(), m=view.getMonth();
+    const lead=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate(); let cells="";
+    for(let i=0;i<lead;i++) cells+='<span class="cd empty"></span>';
+    for(let d=1;d<=days;d++){ const v=iso(new Date(y,m,d)), wd=(lead+d-1)%7; cells+=`<button type="button" class="cd${v===sel?" sel":""}${v===today?" today":""}${wd>=5?" we":""}" data-cd="${v}" aria-pressed="${v===sel}">${d}</button>`; }
+    cal.innerHTML=`<div class="cal-top"><span class="cal-m">${OY[m][0].toUpperCase()+OY[m].slice(1)} ${y}</span><span class="sn-arw"><button type="button" class="cal-arw" data-cn="-1" aria-label="Oldingi oy">‹</button><button type="button" class="cal-arw" data-cn="1" aria-label="Keyingi oy">›</button></span></div>
+      <div class="cal-wd">${HAFTA.map((h,i)=>`<span class="${i>=5?"we":""}">${h}</span>`).join("")}</div>
+      <div class="cal-grid" data-anim>${cells}</div>
+      <div class="cal-quick sn-quick"><button type="button" data-cq="0">Bugun</button><button type="button" data-cq="-1">Kecha</button></div>`;
+  }
+  function och(on){
+    cal.hidden=!on; btn.setAttribute("aria-expanded",on); btn.classList.toggle("is-open",on);
+    if(on){ view=fromIso(inp.value); view.setDate(1); chiz(); requestAnimationFrame(()=>cal.scrollIntoView({block:"nearest",behavior:"smooth"})); }
+  }
+  btn.onclick=()=>och(cal.hidden);
+  cal.addEventListener("click",e=>{
+    const n=e.target.closest("[data-cn]"); if(n){ view.setMonth(view.getMonth()+ +n.dataset.cn); chiz(); cal.querySelector(".cal-grid").classList.add(+n.dataset.cn>0?"slide-l":"slide-r"); return; }
+    const q=e.target.closest("[data-cq]"); if(q){ const d=new Date(); d.setDate(d.getDate()+ +q.dataset.cq); inp.value=iso(d); yoz(); och(false); return; }
+    const c=e.target.closest("[data-cd]"); if(c){ inp.value=c.dataset.cd; yoz(); chiz(); setTimeout(()=>och(false),160); }
+  });
+  return {yoz,och};
+}
+const snOo=sanaQur("ooDate"), snOs=sanaQur("osDate");
+const _snOoOch=ooOch; ooOch=function(){ const r=_snOoOch.apply(this,arguments); snOo.och(false); snOo.yoz(); return r; };
+const _snOsOch=osOch; osOch=function(){ const r=_snOsOch.apply(this,arguments); snOs.och(false); snOs.yoz(); return r; };
 
 // --- + tugmasi: Chiqim / Kirim / Tranzit ---
 const txs=[];
@@ -10052,7 +10741,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2027.01.01-92cec0", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-838c19", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -10358,7 +11047,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
     const a = document.activeElement;
     if (a && a.matches && a.matches("input,textarea") && ((seen($("tkb")) || seen($("kpad"))))) { if (window.__kbTush) window.__kbTush(); a.blur(); return true; }
     if (seen($("fsheet"))) { $("fsDone").click(); return true; }
-    for (const id of ["scClose", "rcX", "afCancel", "txCancel", "pdX", "pdCancel", "cvClose", "abBekor"]) if (seen($(id))) { $(id).click(); return true; }
+    for (const id of ["scClose", "rcX", "afCancel", "txCancel", "pdX", "pdCancel", "cvClose", "abBekor", "ooBekor", "osBekor"]) if (seen($(id))) { $(id).click(); return true; }
     // sahifa ichidagi qadamlar: har bosishda bittadan yopiladi
     if ((curView === "graph" || curView === "gdet") && (gtEdit || gtDel)) { gtEdit = gtDel = null; gtRerender(); return true; }
     if (curView === "journal" && (jLE || jLD || jEdit || jDel || jOpen)) {
