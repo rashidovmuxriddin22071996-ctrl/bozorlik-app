@@ -4330,6 +4330,25 @@ body.tk-open #valList{max-height:calc(100vh - var(--tk-h,260px) - 90px)}
 body.tk-open #mvList{max-height:28vh}
 #mvQ{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:var(--chip);color:inherit;font:inherit;font-size:15px}
 #mvQ:focus{outline:none;border-color:var(--accent)}
+/* Metal turi ro'yxati */
+#mtBtn,#mtList button{display:flex;align-items:center;gap:12px;width:100%;margin:0;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#mtBtn{padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:var(--chip)}
+#mtBtn>span,#mtList button>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#mtBtn b,#mtList b{font-size:15px;font-weight:700}
+#mtBtn small,#mtList small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#mtBtn em{flex:none;width:9px;height:9px;margin:0 4px 4px 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+#mtBtn[aria-expanded=true] em{transform:rotate(225deg);margin-bottom:-4px}
+#mtList{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:var(--chip);box-shadow:0 12px 30px rgba(0,0,0,.35);animation:mtIn .18s ease-out}
+#mtList[hidden]{display:none}
+#mtList button{padding:10px;border-radius:13px;background:none}
+#mtList button[aria-selected=true]{background:rgba(28,154,85,.22);box-shadow:inset 0 0 0 1px rgba(28,154,85,.6)}
+#mtList em{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);opacity:.6}
+#mtList [aria-selected=true] em{border:6px solid #1c9a55;opacity:1;background:#fff}
+.mt-ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,0,0,.28),0 3px 8px rgba(0,0,0,.3)}
+.mt-ic.mt-oltin{background:linear-gradient(145deg,#fbe7a1,#d4a62a 55%,#a87c12);color:#4a3500}
+.mt-ic.mt-kumush{background:linear-gradient(145deg,#f7f9fb,#b9c1ca 55%,#808a95);color:#2b333c}
+.mt-ic.mt-bronza{background:linear-gradient(145deg,#f0c199,#b9733f 55%,#834a22);color:#33180a}
+@keyframes mtIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -6366,6 +6385,7 @@ function metalForma(){
   const m=afType==="metal";
   $("accForm").classList.toggle("metal",m); $("afMetal").hidden=!m; if(!m) return;
   const g=parseSum($("afGram").value), mt=$("afMt")?.value||"oltin", n=metalNarx(g);
+  mtChiz();
   $("afMetal").querySelector(".sum-code").textContent=METAL[mt].k;
   const bb=$("afMetal").querySelector('[data-mp="0"]'); if(bb) bb.textContent=METAL[mt].bor;
   const qolda=!mPul&&[...$("afSums").querySelectorAll("input")].some(i=>parseSum(i.value)>0);
@@ -6374,6 +6394,15 @@ function metalForma(){
   $("afNarx").innerHTML=n?`<span class="am-l">Hozirgi qiymati (bankka sotish)</span><b>${money(n.olish,"UZS")}</b><small>Sotib olish narxi: ${money(n.sotish,"UZS")} · oltin quyma, ${n.sana}</small>`
     :`<small>${g>0?"Narx hali olinmadi (internet kerak). Olingach o'zi hisoblanadi.":"Grammni yozing, narxi o'zi chiqadi."}</small>`;
 }
+// metal turi ro'yxati (telefonning oddiy oynasi o'rniga)
+const mtIc=v=>`<i class="mt-ic mt-${v}">${METAL[v].k}</i>`;
+const mtIzoh=v=>{ if(v!=="oltin") return "Qiymatini o'zingiz yozasiz"; const n=metalNarx(1); return n?"1 g = "+money(n.olish,"UZS"):"Narxi onlayn olinadi"; };
+function mtChiz(){
+  const s=$("afMt").value||"oltin";
+  $("mtBtn").innerHTML=`${mtIc(s)}<span><b>${METAL[s].n}</b><small>${mtIzoh(s)}</small></span><em></em>`;
+  $("mtList").innerHTML=Object.keys(METAL).map(v=>`<button type="button" role="option" aria-selected="${v===s}" data-mtv="${v}">${mtIc(v)}<span><b>${METAL[v].n}</b><small>${mtIzoh(v)}</small></span><em></em></button>`).join("");
+}
+function mtOch(on){ $("mtList").hidden=!on; $("mtBtn").setAttribute("aria-expanded",on); }
 const _renderSeg=renderSeg;
 renderSeg=function(){ _renderSeg(); metalForma(); if(afType==="metal") oltinYangila(); };
 $("afSums").addEventListener("input",()=>metalForma());
@@ -6386,7 +6415,8 @@ $("afGram").addEventListener("input",e=>{ e.target.value=e.target.value.replace(
 // --- Pul bilan oltin olish: pul tanlangan hisobdan yechiladi (tranzit) va grammga aylanadi ---
 let mPul=false, mCur="UZS", mEski="";
 $("afMetal").insertAdjacentHTML("afterbegin",`<div class="am-tab"><button type="button" data-mp="1">Pulga sotib olaman</button><button type="button" data-mp="0">Oltinim bor</button></div>
-  <label class="fl" for="afMt">Metal turi</label><select id="afMt"><option value="oltin">Oltin</option><option value="kumush">Kumush</option><option value="bronza">Bronza</option></select>
+  <label class="fl" for="afMt">Metal turi</label><select id="afMt" hidden><option value="oltin">Oltin</option><option value="kumush">Kumush</option><option value="bronza">Bronza</option></select>
+  <button type="button" id="mtBtn" aria-haspopup="listbox" aria-expanded="false"></button><div id="mtList" role="listbox" hidden></div>
   <div id="amPul" hidden><label class="fl" for="amAcc">Qaysi hisobdan</label><select id="amAcc"></select><span class="fl">Valyuta</span><div class="am-cur" id="amCur"></div><label class="fl" for="amSum">Qancha pulga</label><input id="amSum" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><small id="amQol"></small></div>`);
 const mManba=()=>accounts.find(a=>a.id===+$("amAcc").value);
 function mKurs(c){ if(c==="UZS") return 1; const r=getRate(c,"UZS"); if(r) return r; const t=getRate("UZS",c); return t?1/t:0; }
@@ -6423,7 +6453,7 @@ function mRejim(pul){
 function mOch(acc){
   const l=pulli().filter(a=>!acc||a.id!==acc.id);
   $("amAcc").innerHTML=l.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
-  $("amSum").value=""; mCur="UZS"; mEski=$("afGram").value; mPul=false; mChiz();
+  $("amSum").value=""; mtOch(false); mCur="UZS"; mEski=$("afGram").value; mPul=false; mChiz();
 }
 $("afMetal").addEventListener("click",e=>{ const b=e.target.closest("[data-mp],[data-mc]"); if(!b) return;
   if(b.dataset.mp){ if(b.dataset.mp==="1"&&!$("amAcc").options.length) return toast("Avval pul hisobi qo'shing"); mRejim(b.dataset.mp==="1"); }
@@ -6572,6 +6602,10 @@ function mvTahrir(v){ mvEdit=v; mvDel=null; mvChiz(); const i=$("mvEditInput"); 
   $("mvYangi").onclick=async()=>{ await oltinYangila(true); mvKorsat(); toast(metalNarx(1)?"Yangilandi":"Internet yo'q"); };
   $("pfRates").addEventListener("click",()=>{ mvEdit=mvDel=null; tozala(); mvChiz(); });
 })();
+
+$("mtBtn").onclick=()=>{ document.activeElement?.blur(); mtOch($("mtList").hidden); if(!$("mtList").hidden) setTimeout(()=>$("mtList").scrollIntoView({block:"nearest",behavior:"smooth"}),60); };
+$("mtList").addEventListener("click",e=>{ const b=e.target.closest("[data-mtv]"); if(!b) return;
+  mtOch(false); $("afMt").value=b.dataset.mtv; $("afMt").dispatchEvent(new Event("change")); });
 // ---- Kurs foyda / zarar: faqat hisobdagi valyutadan, hisoblash boshlangan kundagi kursdan ----
 // Har valyuta uchun oxirgi kurs va qoldiq eslab qolinadi. Kurs o'zgarsa: foyda += eski qoldiq × (yangi − eski kurs).
 // Qoldiq o'zgarishi (kirim, chiqim, konvertatsiya) foyda ham, zarar ham emas.
@@ -9769,7 +9803,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2027.01.01-27ad45", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-041aed", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
