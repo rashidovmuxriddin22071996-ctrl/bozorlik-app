@@ -4361,6 +4361,15 @@ body.tk-open #mvList{max-height:28vh}
 .mk-v.up{color:#2fbf71}
 .mk-v.down{color:#ef5b5b}
 #adMetal .mk{margin-bottom:6px;color:var(--ink,inherit)}
+#adBuy{margin-top:10px}
+#abOch,.ab-tug button{font:inherit;font-weight:800;font-size:15px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+#abOch,.ab-tug .ok{background:linear-gradient(135deg,#149a6b,#1f7fc4);border-color:transparent;color:#fff}
+#abOch{width:100%}
+#abForm:not([hidden]){display:flex;flex-direction:column;gap:6px}
+#abForm input,#abForm select{font:inherit;font-size:16px;width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.ab-tug{display:flex;gap:8px;margin-top:6px}
+.ab-tug button{flex:1}
+#abOch[hidden]{display:none}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -6549,6 +6558,13 @@ function metalOtkaz(from,to,amt,base){
 const _revertTx=revertTx;
 revertTx=function(t){
   if(!(t.kind==="tranzit"&&t.gram)) return _revertTx(t);
+  if(t.ozi){ // hisob ichida sotib olingan
+    const a=mHisobi(t.to); if(!a||a.type!=="metal") return;
+    mQayta(a); if(t.yechildi) a.pul[t.cur]=m2((a.pul[t.cur]||0)+t.amt);
+    a.gram=Math.max(0,g3((a.gram||0)-t.gram));
+    if(t.cost) a.olgan=Math.max(0,(a.olgan||0)-t.cost)||undefined;
+    return mQayta(a);
+  }
   const sot=!!t.sot, m=mHisobi(sot?t.from:t.to), p=mHisobi(sot?t.to:t.from);
   if(p) p.bals[t.cur]=m2((p.bals[t.cur]||0)+(sot?-t.amt:t.amt+(t.fee||0)));
   if(!m||m.type!=="metal") return;
@@ -6584,11 +6600,56 @@ renderAcc=function(resetSel){
   _renderAccIchi(resetSel); if(asl) Object.assign(a,asl);
   if(m) $("adBals").insertAdjacentHTML("beforeend",`<div class="ad-bal"><span>${mNom(a)}</span><b>${gr(a.gram||0)} g</b></div>`); // metal shoti
   $("viewAcc").classList.toggle("metal",m); $("adType").textContent=turYozuv(a);
-  $("adMetal").hidden=!m; if(!m) return;
+  $("adMetal").hidden=!m; abKorsat(a); if(!m) return;
   const oltinmi=(a.mt||"oltin")==="oltin", n=oltinmi?metalNarx(a.gram||1):null, q=mQiymat(a), [fn,fv,fk]=mFarq(q,a.olgan);
   const k=(l,v,c="")=>`<div class="mk-c"><span>${l}</span><b class="mk-v ${c}"${v.length>11?' style="font-size:11px"':v.length>9?' style="font-size:12px"':""}>${v}</b></div>`;
   $("adMetal").innerHTML=`<div class="mk">${k("Gramm",gr(a.gram||0))}${k("Sotib olgan",a.olgan?mFmt(a.olgan):"—")}${k("Hozirgi narx",q?mFmt(q):"—")}${k(fn,fv,fk)}</div><small>So'mda. ${!oltinmi?(q?"Narx Kurs bo'limidan.":"Narxini Kurs bo'limida yozing."):n?`Bankka sotish narxi, ${n.sana}.`:"Oltin narxi hali olinmadi."}${a.olgan?"":" Foyda chiqishi uchun tahrirlashda «Sotib olgan» pulni yozing."}</small>`;
 };
+
+// --- Hisob ichida «sotib olish»: gramm va to'langan pul yoziladi, gramm metal shotiga qo'shiladi ---
+$("adMetal").insertAdjacentHTML("afterend",`<div id="adBuy" hidden><button type="button" id="abOch"></button>
+  <form id="abForm" hidden novalidate>
+    <label class="fl" for="abGram">Necha gramm</label><input id="abGram" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+    <label class="fl" for="abSum">Sotib olingan summa</label><input id="abSum" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+    <label class="fl" for="abSrc">Pul qayerdan</label><select id="abSrc"></select>
+    <div id="abEskiBox" hidden><label class="fl" for="abEski" id="abEskiL"></label><input id="abEski" type="text" inputmode="decimal" placeholder="so'm" autocomplete="off"></div>
+    <div class="ab-tug"><button type="button" id="abBekor">Bekor</button><button type="submit" class="ok">OK</button></div>
+  </form></div>`);
+function abYop(){ $("abForm").hidden=true; $("abOch").hidden=false; }
+function abKorsat(a){
+  const m=a.type==="metal"; $("adBuy").hidden=!m; if(!m) return;
+  if($("adBuy").dataset.id!==String(a.id)){ $("adBuy").dataset.id=a.id; abYop(); }
+  $("abOch").textContent=`+ ${mNom(a)} sotib olish`;
+}
+function abOch(){
+  const a=curAcc; mQayta(a); $("abForm").reset();
+  const l=Object.keys(a.pul);
+  $("abSrc").innerHTML=l.map(c=>`<option value="${esc(c)}">Shu hisobdagi ${esc(c)}: ${money(a.pul[c]||0,c)}</option>`).join("")+`<option value="">Hisobdan yechilmasin (so'mda)</option>`;
+  $("abSrc").value=l.find(c=>a.pul[c]>0)||"";
+  const noma=a.gram>0&&!a.olgan; $("abEskiBox").hidden=!noma;
+  if(noma) $("abEskiL").textContent=`Oldingi ${gr(a.gram)} g qancha pulga olingan (ixtiyoriy)`;
+  $("abForm").hidden=false; $("abOch").hidden=true; $("abForm").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function abSaqla(){
+  const m=curAcc; if(!m||m.type!=="metal") return;
+  const g=g3(parseSum($("abGram").value)||0), amt=m2(parseSum($("abSum").value)||0), src=$("abSrc").value, cur=src||"UZS";
+  if(!(g>0)){ toast("Necha gramm ekanini yozing"); $("abGram").focus(); return; }
+  if(!(amt>0)){ toast("Summani yozing"); $("abSum").focus(); return; }
+  mQayta(m);
+  if(src&&amt>(m.pul[src]||0)){ toast("Hisobda yetarli mablag' yo'q"); return; }
+  const bor=m.gram||0, k=mKurs(cur), eski=bor>0&&!m.olgan?Math.round(parseSum($("abEski").value)||0):0;
+  const t={id:Date.now(),ts:Date.now(),date:new Date().toLocaleDateString("sv-SE"),kind:"tranzit",cur,amt,from:m.id,to:m.id,gram:g,ozi:1,place:"",note:`${mNom(m)} olindi: ${gr(g)} g`};
+  if(eski) m.olgan=eski;
+  // eski grammlarning puli noma'lum bo'lsa, foyda yolg'on chiqmasin: yig'indi yozilmaydi
+  if(k&&(m.olgan>0||!bor)){ t.cost=Math.round(amt*k); m.olgan=(m.olgan||0)+t.cost; }
+  if(src){ m.pul[src]=m2(m.pul[src]-amt); t.yechildi=1; }
+  m.gram=g3(bor+g);
+  mQayta(m); txs.push(t); abYop(); renderAccounts(); renderAcc(); scheduleSave(); toast(`${gr(g)} g ${mNom(m)} qo'shildi`);
+}
+$("abOch").onclick=abOch;
+$("abBekor").onclick=abYop;
+$("abForm").addEventListener("submit",e=>{ e.preventDefault(); abSaqla(); });
+for(const i of ["abGram","abSum","abEski"]) $(i).addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,\s]/g,""); });
 
 // --- Hisob kartasi: pul shoti (har valyuta) va metal shoti (gramm) ---
 const _metalRW=renderWallet;
@@ -9897,7 +9958,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2027.01.01-7e9179", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-d4248d", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
