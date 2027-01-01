@@ -4324,6 +4324,12 @@ body.tk-open #valList{max-height:calc(100vh - var(--tk-h,260px) - 90px)}
 .tx-fee{display:flex;align-items:center;gap:8px}
 .tx-fee input{flex:1;min-width:0}
 .tx-fee span{font-size:13px;color:var(--muted);font-weight:700}
+/* Kurs: qimmatli metallar */
+.mv-h{margin:18px 0 0;font-size:16px}
+#mvList button b small{margin-left:8px;font-weight:400;color:var(--muted)}
+body.tk-open #mvList{max-height:28vh}
+#mvQ{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:var(--chip);color:inherit;font:inherit;font-size:15px}
+#mvQ:focus{outline:none;border-color:var(--accent)}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -4350,7 +4356,7 @@ body.tk-open #valList{max-height:calc(100vh - var(--tk-h,260px) - 90px)}
   const byId = x => "i" + x.id;
   const KEY = {
     cats: byId, filters: byId, mine: byId, shared: byId, accounts: byId, txs: byId, places: byId,
-    items: x => "n" + x.name, rateList: x => x.a + ">" + x.b, ACC_TYPES: x => "v" + x.v, CURS: x => "v" + x.v,
+    items: x => "n" + x.name, rateList: x => x.a + ">" + x.b, metalList: x => "v" + x.v, ACC_TYPES: x => "v" + x.v, CURS: x => "v" + x.v,
     hist: x => x.from + ">" + x.to + "@" + x.date,
   };
   const ATOM = { txs: 1, hist: 1 };
@@ -4716,6 +4722,10 @@ window.bzLS = BZ.LS;
     <div class="cbu-bar"><span id="cbuSana">Markaziy bank kursi</span><button type="button" class="avto" id="avtoBtn" role="switch" aria-checked="true">Avto<i></i></button><button type="button" class="sm" id="cbuBtn">&#8635; Yangilash</button></div>
     <div class="cat-list" id="rateList"></div>
     <p class="cat-hint">Bu kurslar Hisob oynasining tepasida ko'rinadi va konvertatsiyada avtomatik qo'yiladi. Avto yoqilgan bo'lsa kurslar internetdan o'zi yangilanadi (Markaziy bank: cbu.uz, banklar: bank.uz), o'chirilgan bo'lsa o'zingiz o'zgartirasiz.</p>
+    <h3 class="mv-h">Qimmatli metallar</h3>
+    <div class="bank-tan val-tan" id="mvTan"><button type="button" class="bank-btn" id="mvBtn" aria-expanded="false"><span>+</span><b>Metal</b><i>▾</i></button><input id="mvQ" type="text" inputmode="none" enterkeyhint="search" autocomplete="off" maxlength="30" placeholder="Qidirish…" aria-label="Metal qidirish"><div class="bank-list" id="mvList" hidden></div></div>
+    <div class="cbu-bar"><span id="mvSana"></span><button type="button" class="avto" id="mvAvto" role="switch" aria-checked="true">Avto<i></i></button><button type="button" class="sm" id="mvYangi">&#8635; Yangilash</button></div>
+    <div class="cat-list" id="mvRows"></div>
     <div class="oltin" id="usdBox" hidden><h3>Dollar o'zgarishi</h3><p class="muted" id="usdSana"></p><div id="usdRows"></div></div>
     <div class="oltin" id="oltinBox" hidden><h3>Quyma oltin</h3><p class="muted" id="oltinSana"></p><table><thead><tr><th>Vazni</th><th>Sotib olish</th><th>Bankka sotish</th></tr></thead><tbody id="oltinRows"></tbody></table><div id="oltinOzgar"></div></div>
   </div>
@@ -6330,6 +6340,7 @@ function metalTip(){
 function pulli(){ return accounts.filter(a=>a.type!=="metal"); } // pul hisoblari
 const gr=g=>Number(g).toLocaleString("ru-RU",{maximumFractionDigits:3});
 const METAL={oltin:{n:"Oltin",k:"Au",bor:"Oltinim bor"},kumush:{n:"Kumush",k:"Ag",bor:"Kumushim bor"},bronza:{n:"Bronza",k:"Br",bor:"Bronzam bor"}};
+const metalList=[]; // Kurs sahifasidagi metallar: {v, r: 1 g narxi (so'm), man: qo'lda yozilgan}
 const mNom=a=>(METAL[a.mt]||METAL.oltin).n;
 // narxi onlayn hisoblanadigani: faqat oltin, summa qo'lda yozilmagan bo'lsa
 const mAuto=a=>!a.qolda&&(!a.mt||a.mt==="oltin");
@@ -6348,7 +6359,7 @@ function metalQoy(){ // narx yangilansa hisoblar qiymati ham yangilanadi
   if(ozgardi){ renderAccounts(); scheduleSave(); }
 }
 const _oltinKorsat=oltinKorsat;
-oltinKorsat=function(){ _oltinKorsat(); metalForma(); metalQoy(); };
+oltinKorsat=function(){ _oltinKorsat(); metalForma(); metalQoy(); mvKorsat(); };
 
 // --- Hisob oynasi ---
 function metalForma(){
@@ -6493,6 +6504,74 @@ addEventListener("online",()=>oltinYangila());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") oltinYangila(); });
 $("navAccount").addEventListener("click",()=>oltinYangila());
 
+
+// --- Kurs sahifasi: qimmatli metallar (valyuta bo'limi kabi) ---
+let mvEdit=null, mvDel=null;
+const mvTop=v=>metalList.find(x=>x.v===v);
+function mvNarx(v){ const x=mvTop(v); if(v==="oltin"&&!(x&&x.man)){ const n=metalNarx(1); return n?n.olish:0; } return x&&x.r||0; }
+function mvChiz(){
+  const n=metalNarx(1), au=mvTop("oltin");
+  $("mvSana").textContent=n?"Oltin: Markaziy bank · "+n.sana:"Oltin narxi hali olinmadi";
+  $("mvAvto").setAttribute("aria-checked",!(au&&au.man));
+  if(!metalList.length){ $("mvRows").innerHTML='<div class="empty">Hozircha metal yo\'q. «Metal» tugmasidan tanlang.</div>'; return; }
+  $("mvRows").innerHTML=metalList.map((x,i)=>{
+    const nom=METAL[x.v].n, r=mvNarx(x.v);
+    if(x.v===mvEdit) return `<div class="cr"><span class="rf-lbl">1 g ${nom} =</span><input id="mvEditInput" inputmode="decimal" value="${r||""}" aria-label="Narx"><span class="rf-lbl">UZS</span><button class="sm" data-m="cancel">Bekor</button><button class="sm ok" data-m="save" data-v="${x.v}">Saqlash</button></div>`;
+    if(x.v===mvDel) return `<div class="cr ask"><p>${nom} ro'yxatdan o'chirilsinmi?</p><button class="sm" data-m="cancel">Yo'q</button><button class="sm danger" data-m="delok" data-v="${x.v}">O'chirish</button></div>`;
+    const manba=x.v==="oltin"&&!x.man?"Markaziy bank (bankka sotish)":r?"Qo'lda yozilgan":"Narxini qalam tugmasidan yozing";
+    return `<div class="cr"><span class="cr-ic">${ACCI.metal}</span><span class="cr-item"><span class="it-n">1 g ${nom} = ${r?fmtN(r):"—"} UZS</span><span class="it-p muted">${manba}</span></span>
+      <button class="cr-b" data-m="up" data-v="${x.v}" aria-label="Yuqoriga" ${i===0?"disabled":""}>${UP}</button>
+      <button class="cr-b" data-m="edit" data-v="${x.v}" aria-label="Tahrirlash">${PEN}</button>
+      <button class="cr-b x" data-m="del" data-v="${x.v}" aria-label="O'chirish">✕</button></div>`;
+  }).join("");
+}
+function mvKorsat(){ if(mvEdit===null&&$("mvRows")) mvChiz(); } // yozilayotgan katak qayta chizilmaydi
+function mvTahrir(v){ mvEdit=v; mvDel=null; mvChiz(); const i=$("mvEditInput"); i.focus(); i.select(); }
+(function(){
+  const sodda=s=>String(s).toLowerCase().trim();
+  function royxat(){
+    const q=sodda($("mvQ").value), bor=Object.keys(METAL).filter(v=>!mvTop(v)), top=bor.filter(v=>!q||sodda(METAL[v].n+" "+METAL[v].k+(v==="oltin"?" tilla":"")).includes(q));
+    $("mvList").innerHTML=top.map(v=>`<button type="button" data-mv="${v}"><b>${METAL[v].n}<small>${METAL[v].k}</small></b><span>${mvNarx(v)?fmtN(mvNarx(v))+" so'm / g":"narxi qo'lda"}</span></button>`).join("")||(q?"<p>Topilmadi. Qo'shilgan metallar pastdagi ro'yxatda turibdi.</p>":"<p>Hamma metallar qo'shilgan</p>");
+  }
+  function och(on){ $("mvList").hidden=!on; $("mvBtn").setAttribute("aria-expanded",on); }
+  const tozala=()=>{ $("mvQ").value=""; $("mvQ").blur(); och(false); };
+  $("mvBtn").onclick=()=>{ if($("mvList").hidden){ och(true); royxat(); } else tozala(); };
+  $("mvQ").addEventListener("focus",()=>{ och(true); royxat(); setTimeout(()=>$("mvTan").scrollIntoView({block:"start",behavior:"smooth"}),250); });
+  $("mvQ").addEventListener("input",()=>{ och(true); royxat(); $("mvList").scrollTop=0; });
+  $("mvQ").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("mvList").querySelector("[data-mv]")?.click(); } });
+  $("mvList").addEventListener("click",e=>{
+    const t=e.target.closest("[data-mv]"); if(!t) return;
+    const v=t.dataset.mv; if(mvTop(v)) return;
+    metalList.push({v,r:0,man:v!=="oltin"}); mvEdit=mvDel=null; tozala(); mvChiz(); scheduleSave(); toast(METAL[v].n+" qo'shildi");
+    if(v!=="oltin") mvTahrir(v);
+  });
+  $("mvRows").addEventListener("click",e=>{
+    const b=e.target.closest("[data-m]"); if(!b) return;
+    const v=b.dataset.v, i=metalList.findIndex(x=>x.v===v);
+    switch(b.dataset.m){
+      case "edit": return mvTahrir(v);
+      case "up": if(i>0) [metalList[i-1],metalList[i]]=[metalList[i],metalList[i-1]]; scheduleSave(); break;
+      case "del": mvDel=v; mvEdit=null; break;
+      case "cancel": mvEdit=mvDel=null; break;
+      case "save": { const r=parseSum($("mvEditInput").value); if(!r){ toast("Narxni yozing"); return; } Object.assign(metalList[i],{r,man:true}); mvEdit=null; toast("Saqlandi"); scheduleSave(); break; }
+      case "delok": if(i>=0) metalList.splice(i,1); mvDel=null; toast("O'chirildi"); scheduleSave(); break;
+    }
+    mvChiz();
+  });
+  $("mvRows").addEventListener("keydown",e=>{
+    if(e.target.id!=="mvEditInput") return;
+    if(e.key==="Enter"){ e.preventDefault(); $("mvRows").querySelector('[data-m="save"]').click(); }
+    if(e.key==="Escape"){ mvEdit=null; mvChiz(); }
+  });
+  // Avto: oltin narxi internetdan; o'chirilsa hozirgi narx qo'lda yozilgan bo'lib qoladi
+  $("mvAvto").onclick=()=>{
+    const x=mvTop("oltin"); if(!x) return toast("Avval oltinni qo'shing. Onlayn narx faqat oltinda bor.");
+    if(x.man) x.man=false; else { x.r=mvNarx("oltin"); x.man=true; }
+    mvEdit=mvDel=null; mvChiz(); scheduleSave();
+  };
+  $("mvYangi").onclick=async()=>{ await oltinYangila(true); mvKorsat(); toast(metalNarx(1)?"Yangilandi":"Internet yo'q"); };
+  $("pfRates").addEventListener("click",()=>{ mvEdit=mvDel=null; tozala(); mvChiz(); });
+})();
 // ---- Kurs foyda / zarar: faqat hisobdagi valyutadan, hisoblash boshlangan kundagi kursdan ----
 // Har valyuta uchun oxirgi kurs va qoldiq eslab qolinadi. Kurs o'zgarsa: foyda += eski qoldiq × (yangi − eski kurs).
 // Qoldiq o'zgarishi (kirim, chiqim, konvertatsiya) foyda ham, zarar ham emas.
@@ -7497,13 +7576,13 @@ $("txForm").addEventListener("submit",()=>{ setTimeout(()=>{
 // ================= SAQLASH: barcha ma'lumotlar =================
 const STATE_V=1;
 function snapshot(){
-  return {v:STATE_V,cats,accounts,txs,filters,places,rateList,lists,ACC_TYPES,CURS,UNITS,UNIT_KIDS,budgets:(bCommit(),budgets),budgetsByMonth,theme:curTheme,
+  return {v:STATE_V,cats,accounts,txs,filters,places,rateList,metalList,lists,ACC_TYPES,CURS,UNITS,UNIT_KIDS,budgets:(bCommit(),budgets),budgetsByMonth,theme:curTheme,
     next:{nextCat,nextFil,nextAcc,nextT,nextRate,nextPl,nextId}};
 }
 function fill(arr,src){ if(Array.isArray(src)) arr.splice(0,arr.length,...src); }
 function hydrate(st){
   if(!st||st.v!==STATE_V) return false;
-  fill(cats,st.cats); fill(accounts,st.accounts); fill(txs,st.txs); fill(filters,st.filters); fill(places,st.places); fill(rateList,st.rateList);
+  fill(cats,st.cats); fill(accounts,st.accounts); fill(txs,st.txs); fill(filters,st.filters); fill(places,st.places); fill(rateList,st.rateList); fill(metalList,st.metalList||[]);
   fill(ACC_TYPES,st.ACC_TYPES); fill(CURS,st.CURS); fill(UNITS,st.UNITS); fill(UNIT_KIDS,st.UNIT_KIDS); if(st.budgets&&typeof st.budgets==="object"){ for(const k in budgets) delete budgets[k]; Object.assign(budgets,st.budgets); }
   for(const k in budgetsByMonth) delete budgetsByMonth[k];
   if(st.budgetsByMonth&&typeof st.budgetsByMonth==="object") Object.assign(budgetsByMonth,st.budgetsByMonth);
@@ -9166,7 +9245,7 @@ function kbOut(el,done){ if(matchMedia("(prefers-reduced-motion: reduce)").match
       else el.scrollIntoView({block:"nearest"}); }catch(_){} })); }
   function hide(){ if(tk.classList.contains("kb-out")) return; tk.hidden=true; target=null; $("txSheet").classList.remove("tk-on"); document.body.classList.remove("tk-open"); }
   window.__tkHide=hide;
-  const OUT_SEL="#pdName,#pdPrice,#itemName,#catName,#itemEditInput,#catEditInput,#unNew,#plName,#valQ";
+  const OUT_SEL="#pdName,#pdPrice,#itemName,#catName,#itemEditInput,#catEditInput,#unNew,#plName,#valQ,#mvQ";
   const isOut=el=>el&&el.matches&&el.matches(OUT_SEL);
   const isT=el=>el&&(el.id==="txSearch"||el.id==="txNote"||(el.matches&&el.matches("[data-ln]"))||isOut(el));
   document.addEventListener("focusin",e=>{ if(isT(e.target)) show(e.target); else if(!tk.hidden&&!e.target.closest("#tkb")) hide(); });
@@ -9690,7 +9769,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2027.01.01-6f110a", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-27ad45", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
