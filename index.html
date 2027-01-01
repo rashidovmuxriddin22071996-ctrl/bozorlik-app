@@ -4299,6 +4299,8 @@ body :is(#txLines .tl .tl-in,.rc-f,.jl-in,.el-f .tl-in):focus-within input{borde
 .am-tab button.on,.am-cur button.on{background:linear-gradient(135deg,#149a6b,#1f7fc4);border-color:transparent;color:#fff}
 #amPul{display:flex;flex-direction:column;gap:6px}
 #amPul[hidden]{display:none}
+/* pulga olish bo'limi olib tashlangan: faqat "bor metal" kiritiladi */
+#afMetal .am-tab,#amPul{display:none!important}
 .am-cur{display:flex;flex-wrap:wrap;gap:6px}
 #afMt,#amPul select,#amPul input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
 #amQol{color:var(--muted);font-size:12px}
@@ -6410,8 +6412,7 @@ function mRejim(pul){
 function mOch(acc){
   const l=pulli().filter(a=>!acc||a.id!==acc.id);
   $("amAcc").innerHTML=l.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("");
-  $("amSum").value=""; mCur="UZS"; mEski=$("afGram").value; mPul=!acc&&l.length>0;
-  if(mPul) $("afGram").value=""; mChiz();
+  $("amSum").value=""; mCur="UZS"; mEski=$("afGram").value; mPul=false; mChiz();
 }
 $("afMetal").addEventListener("click",e=>{ const b=e.target.closest("[data-mp],[data-mc]"); if(!b) return;
   if(b.dataset.mp){ if(b.dataset.mp==="1"&&!$("amAcc").options.length) return toast("Avval pul hisobi qo'shing"); mRejim(b.dataset.mp==="1"); }
@@ -9689,7 +9690,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2026.12.31-9c9337", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-6f110a", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
