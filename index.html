@@ -4398,6 +4398,28 @@ body.tk-open #mvList{max-height:28vh}
 .ab-q p{flex:1;margin:0;font-size:13px}
 .ab-q .xavf{color:#ef5b5b;font-weight:800}
 
+/* ---- tanlangan katak kattalashadi, uzun son to'liq ko'rinadi ---- */
+#ooForm .trx-row,#ooForm .oo-hs,#osForm .oo-hs,#accForm #afMetal .mk,#osForm .trx-row.os-3{transition:grid-template-columns .32s cubic-bezier(.22,1.2,.36,1)}
+#ooForm .trx-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#ooForm .trx-row:has(#ooSum:focus){grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr)}
+#ooForm .trx-row:has(#ooDan:focus),#ooForm .trx-row:has(#ooDan.is-open){grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr)}
+#osForm .trx-row.os-3:has(#osGa:focus),#osForm .trx-row.os-3:has(#osGa.is-open){grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.7fr)}
+#osForm .trx-row.os-3:has(#osGram:focus){grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr) minmax(0,.75fr)}
+#osForm .trx-row.os-3:has(#osSum:focus){grid-template-columns:minmax(0,.6fr) minmax(0,.6fr) minmax(0,1.8fr)}
+#ooForm .oo-hs:has(#ooGram:focus){grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.7fr)}
+#accForm #afMetal .mk:has(>.mk-c:nth-child(1)>input:focus){grid-template-columns:minmax(0,1.9fr) minmax(0,.7fr) minmax(0,.7fr) minmax(0,.7fr)}
+#accForm #afMetal .mk:has(>.mk-c:nth-child(2)>input:focus){grid-template-columns:minmax(0,.7fr) minmax(0,1.9fr) minmax(0,.7fr) minmax(0,.7fr)}
+#ooForm .oo-sum,#osForm .oo-sum,#ooForm button.trx-card,#osForm button.trx-card,#ooForm .oo-k,#afMetal .mk-c{min-width:0;transition:box-shadow .25s,border-color .25s,transform .25s}
+#ooForm .oo-k:focus-within,#afMetal .mk-c:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+#ooForm .oo-k .oo-in{width:100%}
+#ooForm .oo-k .oo-in input{max-width:100%}
+#ooForm .oo-k b,#osForm .oo-k b,#accForm .mk-c>.mk-v{display:block;align-self:stretch;max-width:100%;overflow:hidden;text-align:center}
+#accForm .mk-c>.mk-v{line-height:24px}
+#ooForm #ooDan .trx-b,#osForm #osGa .trx-b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+#ooForm span.trx-swap{transition:opacity .2s}
+#ooForm .trx-row:has(#ooSum:focus) span.trx-swap,#ooForm .trx-row:has(#ooDan:focus) span.trx-swap,#ooForm .trx-row:has(#ooDan.is-open) span.trx-swap{opacity:0}
+#ooForm .trx-row:has(#ooSum:focus) #ooDan .trx-ic{display:none}
+#ooForm .trx-row:has(#ooSum:focus) #ooDan .trx-n,#ooForm .trx-row:has(#ooSum:focus) #ooDan .trx-b{grid-column:1/-1}
 /* ---- Hisob formasi: metal kataklari ixcham va chiroyli ---- */
 #afMetal .mk{gap:6px;margin-top:2px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--fg) 4%,transparent);border:1px solid var(--line)}
 #afMetal .mk-c{gap:2px;padding:6px 4px 5px;border:0;border-radius:11px;background:var(--chip,rgba(255,255,255,.04));position:relative}
@@ -10741,7 +10763,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2027.01.01-838c19", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-6bba5b", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -11095,6 +11117,25 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
   boot();
 })();
 
+/* Sig'magan son kesilmasin: shrift katakka moslab kichrayadi */
+(()=>{
+  const SEL="#ooForm .oo-in input,#osForm .oo-in input,#ooForm .trx-b,#osForm .trx-b,#ooForm .oo-k b,#osForm .oo-k b,#accForm .mk-c>input,#accForm .mk-c>.mk-v";
+  let navbat=false;
+  const moslash=()=>{ navbat=false;
+    document.querySelectorAll(SEL).forEach(el=>{
+      if(!el.clientWidth) return;
+      if(el.dataset.fs0===undefined) el.dataset.fs0=el.style.fontSize;
+      el.style.fontSize=el.dataset.fs0;
+      let px=parseFloat(getComputedStyle(el).fontSize);
+      while(el.scrollWidth>el.clientWidth && px>8){ px-=.5; el.style.setProperty("font-size",px+"px","important"); }
+    });
+  };
+  const chaqir=()=>{ if(!navbat){ navbat=true; requestAnimationFrame(moslash); } };
+  ["input","click","focusin","focusout","transitionend"].forEach(t=>document.addEventListener(t,chaqir));
+  addEventListener("resize",chaqir);
+  const kuzat=new MutationObserver(chaqir);
+  ["ooOv","osOv","accForm"].forEach(id=>{ const n=document.getElementById(id); if(n) kuzat.observe(n,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden"]}); });
+})();
 </script>
 <script>
 // ===== Yozuv oynasida klaviatura yo'qolmaydi: uni faqat ⌄ (yoki telefonning «Orqaga» tugmasi) tushiradi =====
