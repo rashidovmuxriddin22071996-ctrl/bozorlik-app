@@ -4365,11 +4365,26 @@ body.tk-open #mvList{max-height:28vh}
 #abOch,.ab-tug button{font:inherit;font-weight:800;font-size:15px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
 #abOch,.ab-tug .ok{background:linear-gradient(135deg,#149a6b,#1f7fc4);border-color:transparent;color:#fff}
 #abOch{width:100%}
-#abForm:not([hidden]){display:flex;flex-direction:column;gap:6px}
-#abForm input,#abForm select{font:inherit;font-size:16px;width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+#abOv{position:fixed;inset:0;z-index:70;overflow:auto;display:flex;padding:calc(12px + env(safe-area-inset-top,0px)) 10px 12px;background:rgba(0,0,0,.66);font-family:var(--font);color:var(--fg)}
+#abOv[hidden]{display:none}
+#abForm{display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px;margin:auto;padding:14px 12px;box-sizing:border-box;border-radius:20px;border:1px solid var(--line);background:var(--surface)}
+#abForm h3{margin:0 0 4px;font-size:17px}
+#abForm>input,#abForm select,#abEskiBox input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+#abForm .mk-c>input{font:inherit;width:100%;min-width:0;height:34px;box-sizing:border-box;padding:0 2px;text-align:center;font-size:13px;font-weight:800;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg)}
+#abEskiBox{display:flex;flex-direction:column;gap:6px}
+#abEskiBox[hidden]{display:none}
 .ab-tug{display:flex;gap:8px;margin-top:6px}
 .ab-tug button{flex:1}
-#abOch[hidden]{display:none}
+#abList{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ab-q{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:12px}
+.ab-q>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ab-q b{font-size:14px}
+.ab-q small{font-size:11px;color:var(--muted)}
+.ab-q em{font-style:normal;font-size:12px;font-weight:800;white-space:nowrap}
+.ab-q button{font:inherit;display:flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.ab-q button svg{width:16px;height:16px}
+.ab-q p{flex:1;margin:0;font-size:13px}
+.ab-q .xavf{color:#ef5b5b;font-weight:800}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -6606,50 +6621,97 @@ renderAcc=function(resetSel){
   $("adMetal").innerHTML=`<div class="mk">${k("Gramm",gr(a.gram||0))}${k("Sotib olgan",a.olgan?mFmt(a.olgan):"—")}${k("Hozirgi narx",q?mFmt(q):"—")}${k(fn,fv,fk)}</div><small>So'mda. ${!oltinmi?(q?"Narx Kurs bo'limidan.":"Narxini Kurs bo'limida yozing."):n?`Bankka sotish narxi, ${n.sana}.`:"Oltin narxi hali olinmadi."}${a.olgan?"":" Foyda chiqishi uchun tahrirlashda «Sotib olgan» pulni yozing."}</small>`;
 };
 
-// --- Hisob ichida «sotib olish»: gramm va to'langan pul yoziladi, gramm metal shotiga qo'shiladi ---
-$("adMetal").insertAdjacentHTML("afterend",`<div id="adBuy" hidden><button type="button" id="abOch"></button>
-  <form id="abForm" hidden novalidate>
-    <label class="fl" for="abGram">Necha gramm</label><input id="abGram" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
-    <label class="fl" for="abSum">Sotib olingan summa</label><input id="abSum" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
-    <label class="fl" for="abSrc">Pul qayerdan</label><select id="abSrc"></select>
-    <div id="abEskiBox" hidden><label class="fl" for="abEski" id="abEskiL"></label><input id="abEski" type="text" inputmode="decimal" placeholder="so'm" autocomplete="off"></div>
-    <div class="ab-tug"><button type="button" id="abBekor">Bekor</button><button type="submit" class="ok">OK</button></div>
-  </form></div>`);
-function abYop(){ $("abForm").hidden=true; $("abOch").hidden=false; }
+// --- Hisob ichida «sotib olish»: kichik oyna (4 katak, sana, pul qayerdan) va tagida olinganlar ro'yxati ---
+$("adMetal").insertAdjacentHTML("afterend",`<div id="adBuy" hidden><button type="button" id="abOch"></button><div id="abList"></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="abOv" hidden><form id="abForm" novalidate>
+  <h3 id="abSarl"></h3>
+  <div class="mk">
+    <div class="mk-c"><label for="abGram">Necha gramm</label><input id="abGram" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div class="mk-c"><label for="abSum" id="abSumL">Qancha pulga</label><input id="abSum" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div class="mk-c"><span>Hozirgi narx</span><b class="mk-v" id="abQ">—</b></div>
+    <div class="mk-c"><span id="abFl">Foyda / zarar</span><b class="mk-v" id="abF">—</b></div>
+  </div>
+  <label class="fl" for="abDate">Sana</label><input id="abDate" type="date">
+  <label class="fl" for="abSrc">Pul qaysi shotdan yechilsin</label><select id="abSrc"></select>
+  <div id="abEskiBox" hidden><label class="fl" for="abEski" id="abEskiL"></label><input id="abEski" type="text" inputmode="decimal" placeholder="so'm" autocomplete="off"></div>
+  <div class="ab-tug"><button type="button" id="abBekor">Bekor</button><button type="submit" class="ok">OK</button></div>
+</form></div>`);
+let abTahrir=null, abOchir=null; // tahrirlanayotgan yozuv; o'chirish so'ralayotgan yozuv id'si
+const abAcc=()=>mHisobi($("adBuy").dataset.id);
+const abNarx=(a,g)=>g>0?((a.mt||"oltin")==="oltin"?metalNarx(g)?.olish||0:Math.round(mvNarx(a.mt)*g)):0;
+const abSana=d=>d?d.split("-").reverse().join("."):"";
+function abYop(){ $("abOv").hidden=true; abTahrir=null; }
 function abKorsat(a){
-  const m=a.type==="metal"; $("adBuy").hidden=!m; if(!m) return;
-  if($("adBuy").dataset.id!==String(a.id)){ $("adBuy").dataset.id=a.id; abYop(); }
+  const m=a.type==="metal"; $("adBuy").hidden=!m;
+  if(!m||$("adBuy").dataset.id!==String(a.id)){ abYop(); abOchir=null; }
+  if(!m) return;
+  $("adBuy").dataset.id=a.id;
   $("abOch").textContent=`+ ${mNom(a)} sotib olish`;
+  $("abList").innerHTML=txs.filter(t=>t.ozi&&t.to===a.id).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id).map(t=>{
+    if(t.id===abOchir) return `<div class="ab-q ask"><p>${gr(t.gram)} g yozuvi o'chirilsinmi?</p><button type="button" data-ab="yoq">Yo'q</button><button type="button" class="xavf" data-ab="ha" data-id="${t.id}">O'chirish</button></div>`;
+    const q=abNarx(a,t.gram), [fn,fv,fk]=mFarq(q,t.som);
+    return `<div class="ab-q"><span><b>${gr(t.gram)} g · ${money(t.amt,t.cur)}</b><small>${abSana(t.date)} · ${t.yechildi?t.cur+" shotidan":"shotdan yechilmagan"}</small></span><em class="mk-v ${fk}">${fv}</em><button type="button" data-ab="edit" data-id="${t.id}" aria-label="Tahrirlash">${PEN}</button><button type="button" data-ab="del" data-id="${t.id}" aria-label="O'chirish">✕</button></div>`;
+  }).join("");
 }
-function abOch(){
-  const a=curAcc; mQayta(a); $("abForm").reset();
-  const l=Object.keys(a.pul);
-  $("abSrc").innerHTML=l.map(c=>`<option value="${esc(c)}">Shu hisobdagi ${esc(c)}: ${money(a.pul[c]||0,c)}</option>`).join("")+`<option value="">Hisobdan yechilmasin (so'mda)</option>`;
-  $("abSrc").value=l.find(c=>a.pul[c]>0)||"";
-  const noma=a.gram>0&&!a.olgan; $("abEskiBox").hidden=!noma;
-  if(noma) $("abEskiL").textContent=`Oldingi ${gr(a.gram)} g qancha pulga olingan (ixtiyoriy)`;
-  $("abForm").hidden=false; $("abOch").hidden=true; $("abForm").scrollIntoView({block:"nearest",behavior:"smooth"});
+function abHisob(){
+  const a=abAcc(); if(!a) return;
+  const cur=$("abSrc").value||"UZS", q=abNarx(a,g3(parseSum($("abGram").value)||0)), som=(parseSum($("abSum").value)||0)*mKurs(cur), [fn,fv,fk]=mFarq(q,som);
+  $("abSumL").textContent=cur==="UZS"?"Qancha pulga":`Qancha pulga (${cur})`;
+  mkYoz($("abQ"),q?mFmt(q):"—"); mkYoz($("abF"),fv); $("abF").className="mk-v "+fk; $("abFl").textContent=fn;
+}
+function abOch(t){
+  const a=abAcc(); if(!a) return; mQayta(a); abTahrir=t||null; $("abForm").reset();
+  const l=Object.keys(a.pul), qayt=c=>(a.pul[c]||0)+(t&&t.yechildi&&t.cur===c?t.amt:0);
+  if(t&&t.yechildi&&!l.includes(t.cur)) l.push(t.cur);
+  $("abSrc").innerHTML=l.map(c=>`<option value="${esc(c)}">${esc(c)} shoti: ${money(qayt(c),c)}</option>`).join("")+`<option value="">Yechilmasin (so'mda)</option>`;
+  $("abSrc").value=t?(t.yechildi?t.cur:""):l.find(c=>a.pul[c]>0)||"";
+  $("abGram").value=t?String(t.gram):""; $("abSum").value=t?mFmt(t.amt):""; $("abDate").value=t?t.date:todayISO();
+  const bor=g3((a.gram||0)-(t?t.gram:0)), olgan=(a.olgan||0)-(t?.cost||0), noma=bor>0&&!(olgan>0);
+  $("abEskiBox").hidden=!noma;
+  if(noma) $("abEskiL").textContent=`Oldingi ${gr(bor)} g qancha pulga olingan (ixtiyoriy)`;
+  $("abSarl").textContent=t?`${mNom(a)}: tahrirlash`:`${mNom(a)} sotib olish`;
+  $("abOv").hidden=false; abHisob();
 }
 function abSaqla(){
-  const m=curAcc; if(!m||m.type!=="metal") return;
-  const g=g3(parseSum($("abGram").value)||0), amt=m2(parseSum($("abSum").value)||0), src=$("abSrc").value, cur=src||"UZS";
+  const m=abAcc(); if(!m||m.type!=="metal") return;
+  const old=abTahrir&&txs.find(x=>x.id===abTahrir.id);
+  const g=g3(parseSum($("abGram").value)||0), amt=m2(parseSum($("abSum").value)||0), src=$("abSrc").value, cur=src||"UZS", date=$("abDate").value;
   if(!(g>0)){ toast("Necha gramm ekanini yozing"); $("abGram").focus(); return; }
   if(!(amt>0)){ toast("Summani yozing"); $("abSum").focus(); return; }
+  if(!date){ toast("Sanani tanlang"); return; }
   mQayta(m);
-  if(src&&amt>(m.pul[src]||0)){ toast("Hisobda yetarli mablag' yo'q"); return; }
-  const bor=m.gram||0, k=mKurs(cur), eski=bor>0&&!m.olgan?Math.round(parseSum($("abEski").value)||0):0;
-  const t={id:Date.now(),ts:Date.now(),date:new Date().toLocaleDateString("sv-SE"),kind:"tranzit",cur,amt,from:m.id,to:m.id,gram:g,ozi:1,place:"",note:`${mNom(m)} olindi: ${gr(g)} g`};
-  if(eski) m.olgan=eski;
+  if(src&&amt>m2((m.pul[src]||0)+(old&&old.yechildi&&old.cur===src?old.amt:0))){ toast("Shotda yetarli pul yo'q"); return; }
+  if(old&&g3((m.gram||0)-old.gram+g)<0){ toast("Bu grammning bir qismi sotilgan: kamaytirib bo'lmaydi"); return; }
+  const eskiPul=$("abEskiBox").hidden?0:Math.round(parseSum($("abEski").value)||0);
+  if(old) revertTx(old);
+  const bor=m.gram||0, k=mKurs(cur);
+  const t={id:old?old.id:Date.now(),ts:old?old.ts:Date.now(),date,kind:"tranzit",cur,amt,from:m.id,to:m.id,gram:g,ozi:1,som:Math.round(amt*k)||undefined,place:"",note:`${mNom(m)} olindi: ${gr(g)} g`};
+  if(eskiPul&&bor>0&&!m.olgan) m.olgan=eskiPul;
   // eski grammlarning puli noma'lum bo'lsa, foyda yolg'on chiqmasin: yig'indi yozilmaydi
   if(k&&(m.olgan>0||!bor)){ t.cost=Math.round(amt*k); m.olgan=(m.olgan||0)+t.cost; }
-  if(src){ m.pul[src]=m2(m.pul[src]-amt); t.yechildi=1; }
+  if(src){ m.pul[src]=m2((m.pul[src]||0)-amt); t.yechildi=1; }
   m.gram=g3(bor+g);
-  mQayta(m); txs.push(t); abYop(); renderAccounts(); renderAcc(); scheduleSave(); toast(`${gr(g)} g ${mNom(m)} qo'shildi`);
+  mQayta(m); if(old) txs.splice(txs.indexOf(old),1,t); else txs.push(t);
+  abYop(); renderAccounts(); renderAcc(); scheduleSave(); toast(old?"Saqlandi":`${gr(g)} g ${mNom(m)} qo'shildi`);
 }
-$("abOch").onclick=abOch;
+$("abOch").onclick=()=>abOch();
 $("abBekor").onclick=abYop;
+$("abOv").addEventListener("click",e=>{ if(e.target.id==="abOv") abYop(); });
 $("abForm").addEventListener("submit",e=>{ e.preventDefault(); abSaqla(); });
-for(const i of ["abGram","abSum","abEski"]) $(i).addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,\s]/g,""); });
+for(const i of ["abGram","abSum","abEski"]) $(i).addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,\s]/g,""); abHisob(); });
+$("abSrc").addEventListener("change",abHisob);
+$("abList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-ab]"); if(!b) return;
+  const i=txs.findIndex(x=>x.id===+b.dataset.id), t=txs[i], a=abAcc();
+  if(b.dataset.ab==="edit") return t&&abOch(t);
+  if(b.dataset.ab==="del") abOchir=t?.id;
+  else { abOchir=null;
+    if(b.dataset.ab==="ha"&&t){
+      if((a.gram||0)<t.gram) toast("Bu gramm sotilgan: o'chirib bo'lmaydi");
+      else { revertTx(t); txs.splice(i,1); toast("Yozuv o'chirildi"); renderAccounts(); scheduleSave(); }
+    } }
+  renderAcc();
+});
 
 // --- Hisob kartasi: pul shoti (har valyuta) va metal shoti (gramm) ---
 const _metalRW=renderWallet;
@@ -9958,7 +10020,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2027.01.01-d4248d", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-1204bd", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -10264,7 +10326,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
     const a = document.activeElement;
     if (a && a.matches && a.matches("input,textarea") && ((seen($("tkb")) || seen($("kpad"))))) { if (window.__kbTush) window.__kbTush(); a.blur(); return true; }
     if (seen($("fsheet"))) { $("fsDone").click(); return true; }
-    for (const id of ["scClose", "rcX", "afCancel", "txCancel", "pdX", "pdCancel", "cvClose"]) if (seen($(id))) { $(id).click(); return true; }
+    for (const id of ["scClose", "rcX", "afCancel", "txCancel", "pdX", "pdCancel", "cvClose", "abBekor"]) if (seen($(id))) { $(id).click(); return true; }
     // sahifa ichidagi qadamlar: har bosishda bittadan yopiladi
     if ((curView === "graph" || curView === "gdet") && (gtEdit || gtDel)) { gtEdit = gtDel = null; gtRerender(); return true; }
     if (curView === "journal" && (jLE || jLD || jEdit || jDel || jOpen)) {
