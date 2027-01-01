@@ -4370,7 +4370,19 @@ body.tk-open #mvList{max-height:28vh}
 #abForm{display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px;margin:auto;padding:14px 12px;box-sizing:border-box;border-radius:20px;border:1px solid var(--line);background:var(--surface)}
 #abForm h3{margin:0 0 4px;font-size:17px}
 #abForm>input,#abForm select,#abEskiBox input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
-#abForm .mk-c>input{font:inherit;width:100%;min-width:0;height:34px;box-sizing:border-box;padding:0 2px;text-align:center;font-size:13px;font-weight:800;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg)}
+#abForm .mk{grid-template-columns:1fr 1fr}
+.ab-sum{display:flex;align-items:center;gap:10px;padding:16px 14px;border-radius:20px;border:1px solid rgba(110,168,232,.38);background:linear-gradient(145deg,rgba(110,168,232,.16),rgba(110,168,232,.04))}
+.ab-sum:focus-within{border-color:#6ea8e8;box-shadow:0 0 0 3px rgba(110,168,232,.18)}
+.ab-sum i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(110,168,232,.16);color:#6ea8e8;font-style:normal;font-size:20px;font-weight:800}
+.ab-sum input{font:inherit;flex:1;min-width:0;width:100%;border:0;outline:0;background:none;color:var(--fg);font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+.ab-sum span{flex:none;font-weight:800;color:var(--muted)}
+#abForm .trx{margin:6px 0 2px}
+#abForm .trx-card{border:1px solid var(--line);background:var(--chip)}
+#abForm button.trx-card{cursor:pointer}
+#abForm span.trx-swap{opacity:1;pointer-events:none;border-style:solid;border-color:var(--surface);background:#6ea8e8;color:#0a2440;font-weight:900}
+.ab-g{display:flex;align-items:center;gap:10px}
+.ab-g input{font:inherit;font-size:18px;font-weight:800;flex:1;min-width:0;min-height:48px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--chip);color:var(--fg)}
+.ab-g span{font-weight:800;color:var(--muted)}
 #abEskiBox{display:flex;flex-direction:column;gap:6px}
 #abEskiBox[hidden]{display:none}
 .ab-tug{display:flex;gap:8px;margin-top:6px}
@@ -6625,14 +6637,19 @@ renderAcc=function(resetSel){
 $("adMetal").insertAdjacentHTML("afterend",`<div id="adBuy" hidden><button type="button" id="abOch"></button><div id="abList"></div></div>`);
 document.body.insertAdjacentHTML("beforeend",`<div id="abOv" hidden><form id="abForm" novalidate>
   <h3 id="abSarl"></h3>
+  <div class="ab-sum"><i aria-hidden="true">⇄</i><input id="abSum" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Qancha pulga"><span id="abCur">so'm</span></div>
+  <div class="trx"><div class="trx-row">
+    <button type="button" class="trx-card" data-trx="from" id="abDan"></button>
+    <span class="trx-swap" aria-hidden="true">→</span>
+    <div class="trx-card" data-trx="to" id="abGa"></div>
+  </div><div class="trx-dd" id="abDD" hidden></div></div>
+  <select id="abSrc" hidden></select>
+  <label class="fl" for="abGram">Necha gramm</label><div class="ab-g"><input id="abGram" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><span>g</span></div>
   <div class="mk">
-    <div class="mk-c"><label for="abGram">Necha gramm</label><input id="abGram" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-    <div class="mk-c"><label for="abSum" id="abSumL">Qancha pulga</label><input id="abSum" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
     <div class="mk-c"><span>Hozirgi narx</span><b class="mk-v" id="abQ">—</b></div>
     <div class="mk-c"><span id="abFl">Foyda / zarar</span><b class="mk-v" id="abF">—</b></div>
   </div>
   <label class="fl" for="abDate">Sana</label><input id="abDate" type="date">
-  <label class="fl" for="abSrc">Pul qaysi shotdan yechilsin</label><select id="abSrc"></select>
   <div id="abEskiBox" hidden><label class="fl" for="abEski" id="abEskiL"></label><input id="abEski" type="text" inputmode="decimal" placeholder="so'm" autocomplete="off"></div>
   <div class="ab-tug"><button type="button" id="abBekor">Bekor</button><button type="submit" class="ok">OK</button></div>
 </form></div>`);
@@ -6656,21 +6673,34 @@ function abKorsat(a){
 function abHisob(){
   const a=abAcc(); if(!a) return;
   const cur=$("abSrc").value||"UZS", q=abNarx(a,g3(parseSum($("abGram").value)||0)), som=(parseSum($("abSum").value)||0)*mKurs(cur), [fn,fv,fk]=mFarq(q,som);
-  $("abSumL").textContent=cur==="UZS"?"Qancha pulga":`Qancha pulga (${cur})`;
+  $("abCur").textContent=cur==="UZS"?"so'm":cur;
+  abKartalar(a);
   mkYoz($("abQ"),q?mFmt(q):"—"); mkYoz($("abF"),fv); $("abF").className="mk-v "+fk; $("abFl").textContent=fn;
+}
+// Tranzitdagi kabi «Qayerdan → Qayerga» kartalari; pul shoti yashirin select'da turadi
+const abKarta=(lbl,ic,n,b)=>`<span class="trx-lbl">${lbl}</span><span class="trx-ic">${ic}</span><b class="trx-n">${esc(n)}</b><small class="trx-b">${b}</small>`;
+const abIc=t=>ACCI[t]||ACCI.karta;
+function abKartalar(a){
+  const o=$("abSrc").selectedOptions[0], src=$("abSrc").value;
+  $("abDan").innerHTML=abKarta("Qayerdan",abIc("naqd"),src?src+" shoti":"Yechilmasin",src?esc(o.dataset.bal||""):"so'mda");
+  $("abGa").innerHTML=abKarta("Qayerga",abIc("metal"),a.name,gr(a.gram||0)+" g");
+}
+function abRoyxat(och){
+  const dd=$("abDD"); dd.hidden=!och; $("abDan").classList.toggle("is-open",och); if(!och) return;
+  dd.innerHTML='<div class="trx-dd-h">Pul qaysi shotdan yechilsin?</div>'+[...$("abSrc").options].map((o,i)=>`<button type="button" class="trx-opt ${o.value===$("abSrc").value?"on":""}" data-src="${esc(o.value)}" style="--i:${i}"><span class="trx-ic">${abIc("naqd")}</span><span class="trx-t"><b>${o.value?esc(o.value)+" shoti":"Yechilmasin"}</b><small>${o.value?esc(o.dataset.bal):"so'mda"}</small></span><span class="trx-rad"></span></button>`).join("");
 }
 function abOch(t){
   const a=abAcc(); if(!a) return; mQayta(a); abTahrir=t||null; $("abForm").reset();
   const l=Object.keys(a.pul), qayt=c=>(a.pul[c]||0)+(t&&t.yechildi&&t.cur===c?t.amt:0);
   if(t&&t.yechildi&&!l.includes(t.cur)) l.push(t.cur);
-  $("abSrc").innerHTML=l.map(c=>`<option value="${esc(c)}">${esc(c)} shoti: ${money(qayt(c),c)}</option>`).join("")+`<option value="">Yechilmasin (so'mda)</option>`;
+  $("abSrc").innerHTML=l.map(c=>`<option value="${esc(c)}" data-bal="${esc(money(qayt(c),c))}">${esc(c)}</option>`).join("")+`<option value="">Yechilmasin (so'mda)</option>`;
   $("abSrc").value=t?(t.yechildi?t.cur:""):l.find(c=>a.pul[c]>0)||"";
   $("abGram").value=t?String(t.gram):""; $("abSum").value=t?mFmt(t.amt):""; $("abDate").value=t?t.date:todayISO();
   const bor=g3((a.gram||0)-(t?t.gram:0)), olgan=(a.olgan||0)-(t?.cost||0), noma=bor>0&&!(olgan>0);
   $("abEskiBox").hidden=!noma;
   if(noma) $("abEskiL").textContent=`Oldingi ${gr(bor)} g qancha pulga olingan (ixtiyoriy)`;
   $("abSarl").textContent=t?`${mNom(a)}: tahrirlash`:`${mNom(a)} sotib olish`;
-  $("abOv").hidden=false; abHisob();
+  $("abOv").hidden=false; abRoyxat(false); abHisob();
 }
 function abSaqla(){
   const m=abAcc(); if(!m||m.type!=="metal") return;
@@ -6700,6 +6730,8 @@ $("abOv").addEventListener("click",e=>{ if(e.target.id==="abOv") abYop(); });
 $("abForm").addEventListener("submit",e=>{ e.preventDefault(); abSaqla(); });
 for(const i of ["abGram","abSum","abEski"]) $(i).addEventListener("input",e=>{ e.target.value=e.target.value.replace(/[^\d.,\s]/g,""); abHisob(); });
 $("abSrc").addEventListener("change",abHisob);
+$("abDan").onclick=()=>abRoyxat($("abDD").hidden);
+$("abDD").addEventListener("click",e=>{ const b=e.target.closest("[data-src]"); if(!b) return; $("abSrc").value=b.dataset.src; abRoyxat(false); abHisob(); });
 $("abList").addEventListener("click",e=>{
   const b=e.target.closest("[data-ab]"); if(!b) return;
   const i=txs.findIndex(x=>x.id===+b.dataset.id), t=txs[i], a=abAcc();
@@ -10020,7 +10052,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2027.01.01-1204bd", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-92cec0", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
