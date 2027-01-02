@@ -4420,6 +4420,426 @@ body.tk-open #mvList{max-height:28vh}
 #ooForm .trx-row:has(#ooSum:focus) span.trx-swap,#ooForm .trx-row:has(#ooDan:focus) span.trx-swap,#ooForm .trx-row:has(#ooDan.is-open) span.trx-swap{opacity:0}
 #ooForm .trx-row:has(#ooSum:focus) #ooDan .trx-ic{display:none}
 #ooForm .trx-row:has(#ooSum:focus) #ooDan .trx-n,#ooForm .trx-row:has(#ooSum:focus) #ooDan .trx-b{grid-column:1/-1}
+/* ---- Son ↔ harf: faqat tepadagi qism almashadi ---- */
+/* raqam tugmalari yashirinadi, lekin joyi saqlanadi — pastki qatorlar qimirlamaydi */
+body.kbdock #kpad.kp-harf > :is([data-k="1"],[data-k="2"],[data-k="3"],[data-k="4"],[data-k="5"],[data-k="6"],[data-k="7"],[data-k="8"],[data-k="9"],[data-k="0"],[data-k="000"],[data-k="."],[data-k="+"],[data-k="-"],[data-k="bs"]){visibility:hidden!important}
+/* harf joyida mahsulot qatoriga tegishli tugmalar ko'rinmaydi (joyi saqlanadi, boshqalar qimirlamaydi) */
+body.kbdock #kpad.kp-harf > :is([data-k="edit"],[data-k="del"],[data-k="note"]){visibility:hidden!important;pointer-events:none}
+/* harf klaviaturasi raqamlar turgan joyda, fonsiz va ramkasiz (raqam klaviaturasi foni ko'rinadi) */
+body.kbdock.kp-harf-on #tkb:not([hidden]){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:9px 8px 0!important;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;z-index:131!important}
+body.kbdock.kp-harf-on #tkb::after,body.kbdock.kp-harf-on #tkb::before{display:none!important}
+body.kbdock.kp-harf-on #tkb .tk-num,body.kbdock.kp-harf-on #tkb [data-a="up"],body.kbdock.kp-harf-on #tkb [data-a="down"],body.kbdock.kp-harf-on #tkb [data-a="ok"]{display:none!important}
+body.kbdock.kp-harf-on #tkb .tk-r{flex:1 1 0;min-height:0;border:0!important}
+/* almashganda animatsiya yo'q */
+body.kb-jim #kpad,body.kb-jim #tkb,body.kp-harf-on #tkb{animation:none!important}
+
+/* ---- Harf klaviaturasi tugmalari raqam klaviaturasi tugmalariga o'xshaydi: alohida, yumaloq, oraliqli ---- */
+#tkb:not([hidden]){display:flex;flex-direction:column;gap:7px}
+#tkb .tk-r{gap:7px!important;border:0!important;padding-left:0!important;padding-right:0!important}
+#tkb .tk-r3{padding:0 4%!important}
+#tkb .tk-k,html[data-kbc] #tkb .tk-k{border-radius:var(--kk-r,9px)!important;border:0!important;margin:0!important;background-color:var(--kk-bg)!important;background-image:var(--kk-img,none)!important;color:var(--kk-fg)!important;box-shadow:var(--kk-sh,none)!important;font-size:21px!important;font-weight:500!important}
+#tkb .tk-k + .tk-k,html[data-kbc] #tkb .tk-k + .tk-k{border-left:0!important}
+#tkb .tk-f,#tkb .tk-bot [data-a="enter"],#tkb .tk-bot [data-a="sym"],#tkb .tk-bot [data-a="lang"],html[data-kbc] #tkb .tk-f{background-color:var(--kf-bg)!important;background-image:var(--kf-img,none)!important;color:var(--kf-fg)!important;box-shadow:var(--kf-sh,none)!important;font-size:14px!important;font-weight:700!important}
+#tkb .tk-sp{font-size:14px!important;font-weight:600!important}
+#tkb .tk-sh.on,html[data-kbc] #tkb .tk-sh.on{background-color:var(--ko-bg)!important;background-image:var(--ko-img,none)!important;color:var(--ko-fg)!important}
+#tkb .tk-k svg{width:21px;height:21px}
+/* ---- Pastki ikki qator: tugmalar harf tugmalari bilan bir xil o'lchov tizimida ----
+   har qator 10 «birlik»: harf = 1, ⇧ va ⌫ = 1.5; 123 = 1.5, EN = 1.5, bo'sh joy = 5, ↵ = 2 */
+#tkb .tk-r .tk-k{flex:1 1 0!important;width:auto!important;min-width:0!important;aspect-ratio:auto!important;height:auto!important}
+#tkb .tk-r [data-a="shift"],#tkb .tk-r [data-a="bs"]{flex:1.5 1 0!important}
+#tkb .tk-bot [data-a="sym"],#tkb .tk-bot [data-a="lang"]{flex:1.5 1 0!important;padding:0!important}
+#tkb .tk-bot .tk-sp{flex:5 1 0!important}
+#tkb .tk-bot [data-a="enter"]{flex:2 1 0!important}
+#tkb .tk-bot{padding:0!important;justify-content:stretch!important;align-items:stretch!important}
+#tkb .tk-r{align-items:stretch!important;justify-content:stretch!important}
+#tkb .tk-r3{padding:0 calc((100% - 9 * 7px) / 20)!important}
+/* ⇧ ⌫ 123 EN ↵ — raqam klaviaturasidagi ⌫ kabi, lekin harflardan biroz ajralib tursin */
+#tkb .tk-f,#tkb .tk-bot [data-a="enter"],#tkb .tk-bot [data-a="sym"],#tkb .tk-bot [data-a="lang"]{font-size:13.5px!important;letter-spacing:.02em}
+#tkb .tk-sp{color:color-mix(in srgb,var(--kk-fg,#fff) 70%,transparent)!important}
+#tkb .tk-k svg{width:20px;height:20px}
+/* ---- Qatorlar bir-birining ustiga chiqmasin: har qator teng balandlikda, orasida bir xil bo'shliq ---- */
+#tkb:not([hidden]){display:grid!important;grid-auto-rows:minmax(0,1fr)!important;row-gap:7px!important;overflow:hidden}
+#tkb[hidden]{display:none!important}
+#tkb .tk-r{min-height:0!important;height:auto!important;margin:0!important;display:flex!important}
+#tkb .tk-r .tk-k{height:auto!important;min-height:0!important;max-height:none!important;align-self:stretch!important;line-height:1!important;padding:0!important}
+body.kbdock.kp-harf-on #tkb{padding:9px 8px 0!important}
+/* ---- Pastki qatorlar (⇧ z…m ⌫ / 123 EN bo'sh joy ↵) ham yumaloq burchakli ----
+   ilovadagi eski qoida (#tkb .tk-r:nth-child(4) .tk-k …) burchakni 0 qilardi — kuchliroq tanlov bilan qaytariladi */
+html body #tkb.tkb .tk-r .tk-k,html body #tkb.tkb .tk-r .tk-f,html body #tkb.tkb .tk-bot .tk-k{border-radius:var(--kk-r,9px)!important}
+
+/* ---- + oynasi: hisob va valyuta ro'yxatlari ixcham (o'ngda, tor) ---- */
+body #txAccDD.acc-dd,body #kbDock #txAccDD,body #txCurDD{left:auto!important;right:8px!important;width:min(270px,calc(100vw - 16px))!important;padding:4px!important;border-radius:14px!important;max-height:min(48dvh,300px)!important}
+#txAccDD .add-h,#txCurDD .add-h{padding:5px 8px 5px;font-size:10px}
+#txAccDD .ad-opt,#txCurDD .ad-opt{padding:5px 7px;gap:8px;border-radius:10px}
+#txAccDD .ad-ic,#txCurDD .ad-ic{width:26px;height:26px;border-radius:8px}
+#txAccDD .ad-ic svg{width:15px;height:15px}
+#txCurDD .ad-ic{font-size:13px}
+#txAccDD .ad-t b,#txCurDD .ad-t b{font-size:13px}
+#txAccDD .ad-t small{font-size:10.5px}
+#txAccDD .add-bal,#txCurDD .add-bal{font-size:12px}
+#txAccDD .ad-radio,#txCurDD .ad-radio{width:15px;height:15px}
+
+/* ---- Hisobot: «Qo'shimcha» tabi ---- */
+#rpBody .an-tabs2.qo-4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#rpBody .an-tabs2.qo-4 button{font-size:12.5px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rpBody .qo-yash{display:none!important}
+.qo-pane{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 18px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 5%,transparent);animation:zkFd .3s ease-out}
+.qo-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);margin-bottom:4px}
+.qo-ic svg{width:24px;height:24px}
+.qo-pane b{font-size:15px;font-weight:800}
+.qo-pane small{font-size:12.5px;color:var(--muted);max-width:300px;line-height:1.45}
+#viewReport [data-qo-tab]{min-height:0;height:30px;padding-top:0;padding-bottom:0;font-size:12px!important}
+/* ichki bo'limlar: Kategoriya uchun / Kirim-chiqim uchun */
+.qo-pane2{display:flex;flex-direction:column;gap:8px;animation:zkFd .28s ease-out}
+.qo-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--fg) 6%,transparent);border:1px solid var(--line)}
+.qo-seg button{position:relative;z-index:1;height:30px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;transition:color .2s}
+.qo-seg button.on{color:var(--accent-ink,#06301a)}
+.qo-seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:var(--accent);transform:translateX(calc(var(--x)*100%));transition:transform .3s cubic-bezier(.3,1.3,.4,1)}
+.qo-oy{font-size:11px;color:var(--muted);padding:0 2px}
+.qo-ich{display:flex;flex-direction:column;gap:6px;animation:zkFd .25s ease-out}
+.qo-sub{font-size:12px;font-weight:800;color:var(--muted);margin:4px 2px 0}
+.qo-kl{display:flex;flex-direction:column;gap:5px}
+.qo-kr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);animation:zkFd .3s ease-out backwards;animation-delay:calc(var(--i)*35ms)}
+.qo-kn{display:flex;align-items:center;gap:7px;min-width:0}
+.qo-kn i{flex:none;width:9px;height:9px;border-radius:3px;background:var(--c)}
+.qo-kn b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-kn small,.qo-kv small{font-size:10.5px;color:var(--muted)}
+.qo-kv{display:flex;align-items:baseline;gap:6px}
+.qo-kv b{font-size:13px;font-weight:800}
+.qo-kb{grid-column:1/-1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--fg) 7%,transparent);overflow:hidden}
+.qo-kb u{display:block;height:100%;border-radius:3px;background:var(--c)}
+.qo-bo{font-size:12.5px;color:var(--muted);padding:12px;text-align:center;border-radius:12px;border:1px dashed var(--line)}
+.qo-cg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qo-c{padding:9px 10px;border-radius:13px;background:var(--chip);border:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
+.qo-c em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}
+.qo-c b{font-size:15px;font-weight:800}
+.qo-c small{font-size:10.5px;color:var(--muted)}
+.qo-c.k b{color:#35c97e}.qo-c.c b{color:#f0705f}
+.qo-big{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.qo-br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:13px;background:var(--chip);border:1px solid var(--line);border-left:4px solid #35c97e}
+.qo-br.c{border-left-color:#f0705f}
+.qo-br em{grid-column:1/-1;font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}
+.qo-br span{display:flex;flex-direction:column;min-width:0}
+.qo-br span b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-br span small{font-size:10.5px;color:var(--muted)}
+.qo-br strong{font-size:13.5px;font-weight:800;color:#35c97e;white-space:nowrap}
+.qo-br.c strong{color:#f0705f}
+/* Kategoriya uchun: + tugmasi va tanlash ro'yxati */
+.qo-kh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 0}
+.qo-kh span{font-size:12.5px;font-weight:800;color:var(--muted)}
+.qo-plus{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink,#06301a);border:0;cursor:pointer;box-shadow:0 4px 12px -5px color-mix(in srgb,var(--accent) 70%,transparent);transition:transform .15s,background .2s}
+.qo-plus svg{width:17px;height:17px}
+.qo-plus svg{transition:transform .25s}.qo-plus.on svg{transform:rotate(45deg)}.qo-plus.on{background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg);box-shadow:none}
+.qo-plus:active{transform:scale(.9)}
+.qo-pick{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));animation:zkFd .25s ease-out}
+.qo-pg{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:4px 4px 0}
+.qo-po{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.qo-po b{flex:1;font-size:13px;font-weight:700}
+.qo-pc{width:9px;height:9px;border-radius:3px;background:#f0705f}.qo-pc.k{background:#35c97e}
+.qo-ck{width:20px;height:20px;border-radius:6px;border:2px solid var(--muted);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.qo-po.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--chip))}
+.qo-po.on .qo-ck{background:var(--accent);border-color:var(--accent)}
+.qo-po.on .qo-ck::after{content:"";width:6px;height:10px;border:solid var(--accent-ink,#06301a);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.qo-tayyor{margin-top:4px;height:36px;border-radius:11px;border:0;background:var(--accent);color:var(--accent-ink,#06301a);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.qo-del{width:22px;height:22px;border-radius:7px;border:0;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--muted);font-size:10px;cursor:pointer;display:grid;place-items:center}
+.qo-kv b.k{color:#35c97e}
+.qo-kv{align-items:center}
+.qo-bo2{padding:20px 14px;line-height:1.45}
+/* «+» ro'yxati: Chiqim | Kirim almashtirgichi (Profil › Kategoriyalar sahifasidagidek) */
+.qo-tur{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px}
+.qo-tur button{display:flex;align-items:center;justify-content:center;gap:7px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--muted);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.qo-tur i{width:8px;height:8px;border-radius:50%;background:#f0705f}
+.qo-tur .kirim i{background:#35c97e}
+.qo-tur em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-size:11px;background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg)}
+.qo-tur button.on{color:var(--fg)}
+.qo-tur .chiqim.on{border-color:#f0705f;background:color-mix(in srgb,#f0705f 12%,var(--chip))}
+.qo-tur .chiqim.on em{background:#f0705f;color:#fff}
+.qo-tur .kirim.on{border-color:#35c97e;background:color-mix(in srgb,#35c97e 12%,var(--chip))}
+.qo-tur .kirim.on em{background:#35c97e;color:#06301a}
+/* tanlangan kategoriya ichi: oy kunlari tepadan pastga */
+.qo-och{cursor:pointer}
+.qo-och:active{transform:scale(.98)}
+.qo-chev{font-size:18px;color:var(--muted);line-height:1;margin-left:2px}
+.qo-oh{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--chip);border:1px solid var(--line);animation:zkFd .25s ease-out}
+.qo-back{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--fg);font:inherit;font-size:19px;font-weight:700;cursor:pointer;display:grid;place-items:center;flex:none}
+.qo-oh span{flex:1;min-width:0;display:flex;flex-direction:column}
+.qo-oh span b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-oh span small{font-size:11px;color:var(--muted)}
+.qo-oh strong{font-size:15px;font-weight:800;white-space:nowrap}
+.qo-days{display:flex;flex-direction:column;gap:3px;animation:zkFd .3s ease-out}
+.qo-dr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 10px;border-radius:11px;background:color-mix(in srgb,var(--fg) 3%,transparent);border:1px solid transparent}
+.qo-dr.bor{background:var(--chip);border-color:var(--line)}
+.qo-dr.kel{opacity:.45}
+.qo-dr.bugun{border-color:color-mix(in srgb,var(--accent) 65%,transparent)}
+.qo-dk{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.qo-dk b{font-size:14px;font-weight:800}
+.qo-dk small{font-size:9.5px;font-weight:700;color:var(--muted)}
+.qo-dr.dam .qo-dk b{color:#d99a8c}
+.qo-dr.bugun .qo-dk b{color:var(--accent)}
+.qo-dm{display:flex;flex-direction:column;gap:4px;min-width:0}
+.qo-dl{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-dl.n{color:var(--muted);opacity:.6}
+.qo-db{height:4px;border-radius:2px;background:color-mix(in srgb,var(--fg) 7%,transparent);overflow:hidden}
+.qo-db u{display:block;height:100%;border-radius:2px}
+.qo-dv{font-size:13px;font-weight:800;white-space:nowrap}
+/* kategoriya ichi — butun ekran, kunlar bir ekranga sig'adi */
+#qoFull{position:fixed;inset:0;z-index:160;display:flex;flex-direction:column;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg,#101412);color:var(--fg);font-family:var(--font);animation:zkFd .25s ease-out}
+#qoFull[hidden]{display:none}
+#qoFull .qo-oh{flex:none;padding:6px 8px}
+#qoFull .qo-days{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:2px}
+#qoFull .qo-dr{grid-template-columns:52px minmax(0,1fr) auto;gap:8px;padding:0 8px;border-radius:8px;min-height:0;overflow:hidden}
+#qoFull .qo-dk{flex-direction:row;align-items:baseline;gap:4px;justify-content:flex-start}
+#qoFull .qo-dk b{font-size:12.5px;min-width:16px;text-align:right}
+#qoFull .qo-dk small{font-size:9.5px}
+#qoFull .qo-dm{flex-direction:row;align-items:center;gap:8px}
+#qoFull .qo-dl{flex:1;font-size:11.5px}
+#qoFull .qo-db{flex:0 0 32%;height:4px}
+#qoFull .qo-dv{font-size:12px}
+body.qo-full-on{overflow:hidden}
+/* har kun: xarajatlar (nomi va summasi) va son katagi «… kunlik» */
+#qoFull .qo-dr{grid-template-columns:46px minmax(0,1fr) auto auto}
+#qoFull .qo-db{display:none}
+#qoFull .qo-dl i{font-style:normal;font-weight:800;color:var(--muted)}
+.qo-ks{display:flex;align-items:center;justify-content:center;gap:3px;height:calc(100% - 4px);min-height:16px;max-height:26px;min-width:34px;padding:0 6px;border-radius:7px;border:1px dashed color-mix(in srgb,var(--fg) 22%,transparent);background:color-mix(in srgb,var(--fg) 4%,transparent);cursor:text;box-sizing:border-box}
+.qo-ks:focus-within{border-style:solid;border-color:#6ea8e8;background:color-mix(in srgb,#6ea8e8 12%,transparent)}
+.qo-ks input{width:2.6em;min-width:0;border:0;background:none;outline:0;padding:0;font:inherit;font-size:12px;font-weight:800;color:var(--fg);text-align:right}
+.qo-ks:not(.bor) input{width:1.6em;text-align:center}
+.qo-ks input::placeholder{color:var(--muted)}
+.qo-ks em{display:none;font-style:normal;font-size:10.5px;font-weight:700;color:#8ec0f2}
+.qo-ks.bor{border-style:solid;border-color:color-mix(in srgb,#6ea8e8 45%,var(--line));background:color-mix(in srgb,#6ea8e8 10%,transparent)}
+.qo-ks.bor em{display:inline}
+/* ---- Kategoriya ichi: ikki ustun — 1–14 (2 hafta) va qolgan kunlar ---- */
+#qoFull .qo-days2{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.qo-col{display:flex;flex-direction:column;min-height:0;padding:6px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 5%,transparent),color-mix(in srgb,var(--fg) 2%,transparent));border:1px solid var(--line)}
+.qo-colh{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:2px 4px 6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.qo-colh span{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-colh b{font-size:12.5px;font-weight:800;white-space:nowrap}
+.qo-col-d{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:3px}
+#qoFull .qo-col .qo-dr{position:relative;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;padding:0 5px 0 4px;border-radius:9px;border:1px solid transparent;background:color-mix(in srgb,var(--fg) 3%,transparent);overflow:hidden;min-height:0}
+#qoFull .qo-col .qo-dr.bor{background:linear-gradient(90deg,color-mix(in srgb,var(--c,#f0705f) calc(var(--r)*28%),transparent),color-mix(in srgb,var(--fg) 5%,transparent) 70%);border-color:color-mix(in srgb,var(--fg) 9%,transparent)}
+#qoFull .qo-col .qo-dr.dush{margin-top:3px}
+#qoFull .qo-col .qo-dr.dush::before{content:"";position:absolute;left:6px;right:6px;top:-4px;height:1px;background:color-mix(in srgb,var(--fg) 14%,transparent)}
+#qoFull .qo-col .qo-dr.bugun{border-color:color-mix(in srgb,var(--accent) 75%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+#qoFull .qo-col .qo-dr.kel{opacity:.5}
+#qoFull .qo-col .qo-dk{flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
+#qoFull .qo-col .qo-dk b{font-size:13px;min-width:0;text-align:center}
+#qoFull .qo-col .qo-dk small{font-size:8.5px;margin-top:1px}
+#qoFull .qo-col .qo-dm{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-width:0;line-height:1.15}
+#qoFull .qo-col .qo-dv{font-size:12px}
+#qoFull .qo-col .qo-dl{font-size:9.5px;color:var(--muted);max-width:100%}
+#qoFull .qo-col .qo-dl i{color:var(--muted);font-weight:700}
+#qoFull .qo-col .qo-dl.n{font-size:11px}
+#qoFull .qo-col .qo-ks{min-width:26px;height:auto;max-height:22px;min-height:18px;align-self:center;padding:2px 5px;border-radius:7px}
+#qoFull .qo-col .qo-ks input{font-size:11px}
+#qoFull .qo-col .qo-ks em{font-size:9px}
+#qoFull .qo-col .qo-ks:not(.bor) input{width:1.1em}
+/* kategoriya ichi: oy tanlash va hisob kataklari */
+.qo-oyn{flex:none;display:flex;align-items:center;gap:8px}
+.qo-oyn b{flex:1;text-align:center;font-size:14px;font-weight:800}
+.qo-oyn button{width:30px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.qo-stat{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.qo-st{display:flex;flex-direction:column;gap:0;padding:5px 8px;border-radius:10px;background:var(--chip);border:1px solid var(--line);min-width:0}
+.qo-st em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-st b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qo-st.ko b{color:#8ec0f2}
+.qo-st.by b{color:#e8b04a}
+.qo-st.ok b{color:#35c97e}
+.qo-st.minus b{color:#f0705f}
+.qo-st.asos{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--chip))}
+.qo-st.asos b{color:var(--accent)}
+#qoFull .qo-col .qo-dr{grid-template-columns:40px minmax(0,1fr) auto}
+#qoFull .qo-col .qo-dk{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:3px}
+#qoFull .qo-col .qo-dk b{font-size:12.5px;min-width:15px;text-align:right}
+#qoFull .qo-col .qo-dk small{font-size:8.5px;margin:0}
+#qoFull .qo-col .qo-dm{flex-direction:row;align-items:baseline;gap:5px}
+#qoFull .qo-col .qo-dl{flex:1;min-width:0}
+#qoFull .qo-col .qo-dl.n{flex:0}
+#qoFull .qo-colh{padding-bottom:4px;margin-bottom:3px}
+#qoFull{gap:5px}
+#qoFull .qo-col:first-child .qo-dm{flex-direction:column;align-items:flex-start;gap:0}
+#qoFull .qo-col:first-child .qo-dl{flex:none;max-width:100%}
+/* tanlangan kategoriyalar ro'yxatida ham hisob kataklari (ixcham) */
+.qo-kr .qo-stat.mini{grid-column:1/-1;margin-top:4px;gap:4px}
+.qo-stat.mini .qo-st{padding:3px 6px;border-radius:8px;background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.qo-stat.mini .qo-st em{font-size:8.5px}
+.qo-stat.mini .qo-st b{font-size:11.5px}
+/* hisob kataklari: Avto tugmasi va qo'lda yozish */
+.qo-sth{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px -1px}
+.qo-sth span{font-size:11px;font-weight:800;color:var(--muted)}
+.qo-avto{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 4px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--muted);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.qo-avto i{position:relative;width:28px;height:16px;border-radius:8px;background:color-mix(in srgb,var(--fg) 18%,transparent);transition:background .2s}
+.qo-avto i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.qo-avto.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--chip))}
+.qo-avto.on i{background:var(--accent)}
+.qo-avto.on i::after{transform:translateX(12px)}
+.qo-st.tah{cursor:text;border-style:dashed;border-color:color-mix(in srgb,#6ea8e8 45%,var(--line))}
+.qo-st.tah:focus-within{border-style:solid;border-color:#6ea8e8;background:color-mix(in srgb,#6ea8e8 10%,var(--chip))}
+.qo-st.tah input{width:100%;min-width:0;border:0;background:none;outline:0;padding:0;font:inherit;font-size:13px;font-weight:800;color:var(--fg)}
+.qo-st.tah input::placeholder{color:var(--muted);opacity:.7;font-weight:700}
+.qo-st.qol b::after{content:" ✎";font-size:9px;color:#8ec0f2}
+/* 7 ta katak: 4 ustun; sudrab joyini almashtirish */
+#qoFull .qo-stat{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qo-stat.mini{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qo-st{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.qo-st.tah input{touch-action:auto;user-select:text;-webkit-user-select:text}
+.qo-st.is b,.qo-st.is input{color:#f0705f}
+.qo-grip{position:absolute;top:3px;right:5px;font-style:normal;font-size:10px;line-height:1;color:var(--muted);opacity:.55;cursor:grab}
+#qoFull .qo-st{cursor:grab}
+#qoFull .qo-st.tah{cursor:text}
+.qo-st.sud{z-index:3;cursor:grabbing;transform:scale(1.06);border-style:solid!important;border-color:var(--accent)!important;box-shadow:0 10px 24px -8px rgba(0,0,0,.7),0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);background:color-mix(in srgb,var(--accent) 12%,var(--chip))}
+body.qo-sudr,body.qo-sudr *{cursor:grabbing!important}
+#qoStat .qo-st{transition:transform .15s}
+/* birinchi katak «Hisob» va «Avto» oralig'ida; qolgan 6 tasi 3 ustunda */
+#qoStatW{flex:none;display:flex;flex-direction:column;gap:5px}
+#qoFull .qo-sth{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:0}
+.qo-slot{display:flex;justify-content:center;min-width:0}
+.qo-slot .qo-st{width:min(100%,170px)}
+#qoFull .qo-stat{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* tepadagi katak o'rtadagi ustun bilan bir xil enda va aynan uning tepasida */
+#qoFull .qo-sth{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#qoFull .qo-sth > span{justify-self:start}
+#qoFull .qo-sth .qo-avto{justify-self:end}
+#qoFull .qo-slot{display:block}
+#qoFull .qo-slot .qo-st{width:auto}
+.qo-poy{margin:0 0 2px}
+.qo-poy b{font-size:13.5px}
+.qo-poy b small{font-size:11px;font-weight:600;color:var(--muted)}
+/* ---- Kirim-chiqim uchun: oylar, %, ulush, sarflangan, qolgan ---- */
+.kc-top{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:6px}
+.kc-mah{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:13px;border:1px solid color-mix(in srgb,#f0705f 35%,var(--line));background:color-mix(in srgb,#f0705f 7%,var(--chip));color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.kc-mah.bosh{border-style:dashed}
+.kc-mah span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.kc-mah em,.kc-def em{font-style:normal;font-size:10px;font-weight:700;color:var(--muted)}
+.kc-mah b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-mah small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-mah i{font-style:normal;font-size:16px;color:var(--muted)}
+.kc-def{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 10px;border-radius:13px;border:1px solid var(--line);background:var(--chip);cursor:text}
+.kc-def span,.kc-f span{display:flex;align-items:baseline;gap:2px}
+.kc-def input,.kc-f input{width:100%;min-width:0;border:0;background:none;outline:0;padding:0;font:inherit;font-size:15px;font-weight:800;color:var(--fg)}
+.kc-def i,.kc-f i{font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
+.kc-def:focus-within,.kc-f:focus-within{border-color:#6ea8e8;background:color-mix(in srgb,#6ea8e8 10%,var(--chip))}
+.kc-pick{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto;padding:6px;border-radius:13px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.kc-pick input{position:sticky;top:0;z-index:1;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:14px;padding:0 10px;outline:0}
+.kc-po{display:flex;flex-direction:column;align-items:flex-start;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.kc-po b{font-size:13px;font-weight:700}.kc-po small{font-size:10.5px;color:var(--muted)}
+.kc-po.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--chip))}
+.kc-oy{display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
+.kc-oy.tanl{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.kc-h{display:flex;align-items:baseline;gap:8px;padding:0 2px}
+.kc-h b{font-size:14px;font-weight:800;flex:1}
+.kc-h span{font-size:10.5px;color:var(--muted);font-weight:700}
+.kc-h strong{font-size:14px;font-weight:800;color:#35c97e}
+.kc-g{display:grid;grid-template-columns:.8fr 1fr 1fr 1fr;gap:5px}
+.kc-c{display:flex;flex-direction:column;gap:0;padding:5px 7px;border-radius:10px;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid transparent;min-width:0}
+.kc-c em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted)}
+.kc-c b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-f{border:1px dashed color-mix(in srgb,#6ea8e8 45%,var(--line));cursor:text}
+.kc-f input{font-size:13px}
+.kc-c.ul b{color:#e8b04a}.kc-c.sa b{color:#f0705f}.kc-c.qo b{color:#35c97e}.kc-c.mi b{color:#f0705f}
+.kc-c.qo,.kc-c.mi{border-color:color-mix(in srgb,var(--fg) 10%,transparent)}
+.kc-iz{font-size:10.5px;color:var(--muted);line-height:1.4;padding:2px}
+/* yil — kichik tugma; oy qatorida Kirim katagi */
+.qo-poy.kc-yil{align-self:center;display:inline-flex;gap:2px;padding:2px;border-radius:11px;background:var(--chip);border:1px solid var(--line);margin:0 auto 2px}
+.qo-poy.kc-yil button{width:26px;height:24px;border:0;border-radius:8px;background:color-mix(in srgb,var(--fg) 6%,transparent);font-size:14px}
+.qo-poy.kc-yil b{flex:none;min-width:48px;font-size:13px;padding:0 4px}
+.qo-pane2{align-items:stretch}
+.kc-g{grid-template-columns:1.15fr .7fr 1fr 1fr 1fr}
+.kc-c.ki b{color:#35c97e}
+.kc-h{padding:0 2px 1px}
+.kc-h b{font-size:13px}
+.kc-c{padding:4px 6px}
+.kc-c b{font-size:12px}
+.kc-f input{font-size:12px}
+.kc-g{grid-template-columns:minmax(0,1.15fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.kc-oy,.kc-top{min-width:0;max-width:100%;box-sizing:border-box}
+/* Kategoriya uchun: oy tanlash — kalendar tugmasi */
+.qo-kalw{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 2px}
+.qo-kal{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 9px;border-radius:11px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--chip));color:var(--fg);font:inherit;cursor:pointer}
+.qo-kal svg{width:16px;height:16px;color:var(--accent)}
+.qo-kal svg.ch{width:14px;height:14px;color:var(--muted)}
+.qo-kal b{font-size:13.5px;font-weight:800}
+.qo-kal:active{transform:scale(.96)}
+.qo-kalw small{font-size:11px;color:var(--muted)}
+/* Kirim-chiqim: umumiy qolgan katagi va «har oy %» kichik qatori */
+.kc-top{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+.kc-jami{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:7px 11px;border-radius:13px;border:1px solid var(--line);background:var(--chip);min-width:0}
+.kc-jami em{font-style:normal;font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-jami b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-jami.mus{border-color:color-mix(in srgb,#35c97e 40%,var(--line));background:color-mix(in srgb,#35c97e 9%,var(--chip))}
+.kc-jami.mus b{color:#35c97e}
+.kc-jami.man{border-color:color-mix(in srgb,#f0705f 40%,var(--line));background:color-mix(in srgb,#f0705f 9%,var(--chip))}
+.kc-jami.man b{color:#f0705f}
+.kc-defq{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:11px;border:1px solid var(--line);background:var(--chip);cursor:text}
+.kc-defq em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.kc-defq span{display:flex;align-items:baseline;gap:2px;width:58px}
+.kc-defq input{width:100%;min-width:0;border:0;background:none;outline:0;padding:0;font:inherit;font-size:14px;font-weight:800;color:var(--fg);text-align:right}
+.kc-defq i{font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}
+.kc-defq small{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}
+.kc-defq:focus-within{border-color:#6ea8e8;background:color-mix(in srgb,#6ea8e8 10%,var(--chip))}
+/* Kirim-chiqim: oy va yil tugmalari («Hammasi» bilan) */
+.qo-kalw.kc-fw{gap:8px}
+.kc-fw .qo-kal{min-width:0}
+.kc-fw .qo-kal b{white-space:nowrap}
+.kc-pop{z-index:70}
+.kc-pop .kc-ph{justify-content:center;margin-bottom:8px}
+.kc-pop .kc-ph b{font-size:14px;color:var(--muted)}
+.kc-pop .ym-today.on{background:var(--accent);color:var(--accent-ink)}
+.kc-h b small{font-size:11px;font-weight:700;color:var(--muted);margin-left:4px}
+
+/* ---- + oynasi: kalendar ixcham va o'z tugmasi ustida ---- */
+body #txCal.cal,body #kbDock #txCal{top:auto!important;left:auto!important;right:8px!important;bottom:calc(var(--kbH,0px) + env(safe-area-inset-bottom,0px) + 8px)!important;width:min(244px,calc(100vw - 16px))!important;max-width:none!important;margin:0!important;padding:8px!important;border-radius:14px!important;max-height:calc(min(var(--vvh,100dvh),100dvh) - 16px)!important}
+#txCal .cal-top{padding:0 2px 6px;margin-bottom:6px}
+#txCal .cal-sel{font-size:10px}
+#txCal .cal-sel b{font-size:13.5px}
+#txCal .cal-quick button{padding:3px 7px;font-size:10.5px}
+#txCal .cal-nav{margin-bottom:2px}
+#txCal .cal-m{font-size:12.5px}
+#txCal .cal-arw{width:24px;height:24px;font-size:15px;border-radius:7px}
+#txCal .cal-wd span{font-size:9.5px;padding:2px 0}
+#txCal .cal-grid{gap:1px}
+#txCal .cd{height:27px!important;line-height:27px;font-size:12px;border-radius:7px}
+
+/* ---- Raqamli klaviatura: ← → strelkalari olib tashlandi, «Keyingi →» pastki qatorga tushdi ----
+   4-qator: 0 (keng) · 000 (keng)
+   5-qator: ↑ · ↓ · Keyingi → · ⌄ */
+body #kpad [data-k="left"],body #kpad [data-k="right"]{display:none!important}
+body #kpad [data-k="0"]{grid-area:4/1/5/21!important}
+body #kpad [data-k="000"]{grid-area:4/21/5/41!important}
+body #kpad [data-k="up"]{grid-area:5/1/6/9!important}
+body #kpad [data-k="down"]{grid-area:5/9/6/17!important}
+body #kpad [data-k="done"]{grid-area:5/17/6/33!important;font-size:14px}
+body #kpad [data-k="ok"]{grid-area:5/33/6/41!important}
+
+/* ---- Chet valyutadagi yozuv: Kurs katagi (qator tagida) va farq ---- */
+#txLines .tl{flex-wrap:wrap}
+.tl-kurs{flex:1 0 100%;display:flex;align-items:center;gap:16px;margin-top:3px;padding-top:4px;border-top:1px dashed color-mix(in srgb,var(--fg) 12%,transparent)}
+.tl-kurs.yangi{animation:kfIn .38s cubic-bezier(.2,1.2,.35,1)}
+@keyframes kfIn{from{opacity:0;transform:translateY(-8px) scaleY(.6);max-height:0}to{opacity:1;transform:none;max-height:80px}}
+.tl-kurs .tl-in.k{flex:0 0 40%;box-sizing:border-box;display:flex;align-items:center;gap:5px;min-height:28px;padding:0 8px;border-radius:8px;background:color-mix(in srgb,#6ea8e8 10%,var(--chip));border:1px solid color-mix(in srgb,#6ea8e8 35%,var(--line))}
+.tl-kurs .tl-in.k:focus-within{border-color:#6ea8e8;box-shadow:0 0 0 3px rgba(110,168,232,.18)}
+.tl-kurs .kf-l{font-size:9.5px;font-weight:800;color:#8ec0f2;text-transform:uppercase;letter-spacing:.04em}
+.tl-kurs input[data-lk]{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:26px;font:inherit;font-size:13px!important;font-weight:700;color:var(--fg);text-align:right;outline:0}
+.tl-kurs input[data-lk]::placeholder{font-weight:500;font-size:11px;color:var(--muted)}
+.tl-kurs em{font-style:normal;font-size:10px;color:var(--muted)}
+.kf-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:0;font-size:10.5px;color:var(--muted);line-height:1.3}
+.kf-info b{color:var(--fg);font-weight:800}
+.kf-info.up span:last-child b{color:#2fbf71}
+.kf-info.down span:last-child b{color:#ef5b5b}
+/* hisob sahifasi: kurs farqi jami */
+.ad-kf{margin:10px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,#6ea8e8 30%,var(--line));background:color-mix(in srgb,#6ea8e8 7%,transparent)}
+.ad-kf-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ad-kf-h span{font-size:13px;font-weight:800}
+.ad-kf-h b{font-size:17px;font-weight:800}
+.ad-kf b.up{color:#2fbf71}.ad-kf b.down{color:#ef5b5b}
+.ad-kf small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.ad-kf ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
+.ad-kf li{display:flex;align-items:center;gap:8px;font-size:12px}
+.ad-kf li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-kf li em{font-style:normal;color:var(--muted);font-size:11px}
+.ad-kf li b{font-weight:800;min-width:70px;text-align:right}
+@media (prefers-reduced-motion:reduce){.tl-kurs.yangi{animation:none}}
+html body #txLines .tl .tl-kurs .tl-in.k:focus-within{transform:scale(1.06)!important;transform-origin:0 50%!important}
+
 /* ---- Hisob formasi: metal kataklari ixcham va chiroyli ---- */
 #afMetal .mk{gap:6px;margin-top:2px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--fg) 4%,transparent);border:1px solid var(--line)}
 #afMetal .mk-c{gap:2px;padding:6px 4px 5px;border:0;border-radius:11px;background:var(--chip,rgba(255,255,255,.04));position:relative}
@@ -4546,6 +4966,71 @@ label.oo-k:focus-within{border-color:var(--accent)}
 #osForm .fl,#ooForm .fl{margin-top:2px}
 #osForm .trx-row.os-3{column-gap:6px!important;row-gap:6px!important}
 
+/* ---- + oynasi: qidiruv joyi katta va chiroyli, «Izoh» joyi olib tashlandi ---- */
+#txSheet #txOneAcc > .fl:first-child{font-size:12.5px;font-weight:800;letter-spacing:.02em;margin-bottom:2px}
+html body #txSheet .tx-search{min-height:54px!important;padding:0 7px 0 14px!important;gap:10px!important;border-radius:16px!important;border:1.5px solid color-mix(in srgb,var(--accent) 28%,var(--line))!important;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--chip)),var(--chip))!important;box-shadow:0 6px 18px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05)!important;transition:border-color .2s,box-shadow .2s}
+html body #txSheet .tx-search:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent),0 8px 22px -10px rgba(0,0,0,.6)!important}
+html body #txSheet .tx-search > svg{width:22px!important;height:22px!important;flex:none;color:var(--accent);opacity:.9}
+html body #txSheet .tx-search input#txSearch{height:50px!important;font-size:16.5px!important;font-weight:600!important;padding:0!important}
+html body #txSheet .tx-search input#txSearch::placeholder{font-weight:500;color:var(--muted);opacity:.85}
+html body #txSheet .tx-search button.tx-browse{width:42px!important;height:42px!important;margin-right:0!important;border-radius:12px!important}
+/* Izoh (yozuv izohi) ko'rsatilmaydi; har bir mahsulotning o'z izohi (Izoh tugmasi) qoladi */
+#txSheet label[for="txNote"],#txSheet #txNote{display:none!important}
+
+/* Hisobot · Qo'shimcha: tablar va kategoriya tanlash oynasi — chiroyli ko'rinish */
+
+/* 1) Asosiy tablar: yumshoq ramka, faol tabda yengil soya */
+#rpBody .an-tabs2.qo-4{gap:3px;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid color-mix(in srgb,var(--fg) 7%,transparent);margin-bottom:8px}
+#rpBody .an-tabs2.qo-4 button{height:36px;border-radius:12px;font-size:12.5px;letter-spacing:.1px}
+#rpBody .an-tabs2.qo-4 button:not(.on):hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 5%,transparent)}
+#rpBody .an-tabs2.qo-4 button.on{box-shadow:0 6px 16px -8px rgba(0,0,0,.7),inset 0 -1px 0 rgba(0,0,0,.08)}
+
+/* 2) Ichki bo'lim: tagiga chiziq tortilgan tablar (asosiy tablardan ajralib tursin) */
+.qo-seg{padding:0;border-radius:0;background:none;border:0;border-bottom:1px solid var(--line);margin:2px 2px 4px}
+.qo-seg button{height:36px;font-size:13px;font-weight:800;color:var(--muted)}
+.qo-seg button.on{color:var(--accent)}
+.qo-seg i{top:auto;bottom:-1px;left:18%;width:14%;height:3px;border-radius:3px 3px 0 0;background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 70%,transparent);transform:translateX(calc(var(--x)*357%))}
+
+/* 3) Kategoriya tanlash oynasi */
+.qo-pick{gap:6px;padding:10px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 6%,transparent),color-mix(in srgb,var(--fg) 3%,transparent));border:1px solid color-mix(in srgb,var(--fg) 9%,transparent);box-shadow:0 14px 30px -18px rgba(0,0,0,.8)}
+
+/* Chiqim / Kirim: sirg'anuvchi tugma */
+.qo-tur{position:relative;gap:0;padding:4px;margin-bottom:6px;border-radius:14px;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid var(--line)}
+.qo-tur .qo-turi{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:color-mix(in srgb,#f0705f 16%,var(--chip));border:1px solid color-mix(in srgb,#f0705f 55%,transparent);transform:translateX(calc(var(--x)*100%));transition:transform .3s cubic-bezier(.3,1.3,.4,1),background .3s,border-color .3s}
+.qo-tur[style*="--x:1"] .qo-turi{background:color-mix(in srgb,#35c97e 16%,var(--chip));border-color:color-mix(in srgb,#35c97e 55%,transparent)}
+.qo-tur button,.qo-tur .chiqim.on,.qo-tur .kirim.on{position:relative;z-index:1;height:34px;border:0!important;background:none!important}
+
+/* Kategoriya qatorlari */
+.qo-po{gap:11px;padding:8px 10px 8px 8px;border-radius:13px;border:1px solid transparent;background:color-mix(in srgb,var(--fg) 4%,transparent);transition:background .2s,border-color .2s,transform .12s}
+.qo-po:hover{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.qo-po:active{transform:scale(.985)}
+.qo-pc{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:14px;font-weight:800;color:#f0705f;background:color-mix(in srgb,#f0705f 16%,transparent)}
+.qo-pc.k{color:#35c97e;background:color-mix(in srgb,#35c97e 16%,transparent)}
+.qo-po b{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:13.5px;line-height:1.2}
+.qo-po b small{font-size:10.5px;font-weight:600;color:var(--muted)}
+.qo-ck{width:22px;height:22px;border-radius:50%;border:2px solid color-mix(in srgb,var(--fg) 25%,transparent)}
+.qo-po.on{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.qo-po.on .qo-ck{animation:qoCk .25s ease-out}
+.qo-po.on .qo-ck::after{width:5px;height:9px;border-width:0 2.4px 2.4px 0}
+@keyframes qoCk{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* Tayyor tugmasi */
+.qo-tayyor{margin-top:6px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;box-shadow:0 8px 18px -10px color-mix(in srgb,var(--accent) 80%,transparent)}
+.qo-tayyor em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:color-mix(in srgb,var(--accent-ink,#06301a) 14%,transparent)}
+.qo-tayyor:active{transform:scale(.98)}
+
+/* 4) Ichki bo'lim tugmalari — kichik, ixcham «tabletka» (ikonkali), o'rtada */
+.qo-seg{display:grid;grid-template-columns:1fr 1fr;width:max-content;max-width:100%;margin:0 auto 2px;padding:3px;gap:0;border:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.qo-seg button{display:flex;align-items:center;justify-content:center;gap:5px;height:26px;padding:0 11px;font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;border-radius:999px}
+.qo-seg button svg{width:13px;height:13px;flex:none;opacity:.8}
+.qo-seg button.on{color:var(--fg)}
+.qo-seg button.on svg{opacity:1;color:var(--accent)}
+.qo-seg i{top:3px;bottom:3px;left:3px;height:auto;width:calc(50% - 3px);border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,var(--chip));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 4px 12px -6px color-mix(in srgb,var(--accent) 60%,transparent);transform:translateX(calc(var(--x)*100%))}
+/* oraliqlarni ham kichraytirish */
+#rpBody .an-tabs2.qo-4{margin-bottom:6px}
+#rpBody .an-tabs2.qo-4 button{height:32px;font-size:12px}
+.qo-pane2{gap:8px!important}
+
 /* ---- Sana tugmasi va kalendar (sotib olish / sotish oynalari) ---- */
 .sn-wrap{display:flex;flex-direction:column}
 .sn-btn{font:inherit;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px 8px 8px;border-radius:15px;border:1px solid var(--line);background:var(--chip);color:var(--fg);text-align:left;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
@@ -4572,6 +5057,122 @@ label.oo-k:focus-within{border-color:var(--accent)}
 .sn-cal .cd.today{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent);color:var(--accent);font-weight:800}
 .sn-cal .cd.sel{background:linear-gradient(135deg,#149a6b,#1f7fc4);color:#fff;font-weight:800;box-shadow:0 4px 12px -4px rgba(31,127,196,.6)}
 .sn-cal .cd:not(.empty):not(.sel):active{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+
+/* ---- Klaviatura yonidagi tasmada «✓ Saqlash» tugmasi yo'q: klaviaturaning o'zida «Saqlash» bor ---- */
+#kbDock #dkSave{display:none!important}
+
+/* ---- Zapis sahifasi: tepa qism ixcham ---- */
+#viewJournal #jSum{padding:9px 11px!important;border-radius:16px!important;gap:7px!important;margin-bottom:8px!important}
+#viewJournal #jSum .js-h{min-height:0!important}
+#viewJournal #jSum .ym-btn{padding:3px 10px!important;font-size:13.5px!important;min-height:26px!important}
+#viewJournal #jSum .ym-ar{width:24px!important;height:24px!important;min-width:0!important}
+#viewJournal #jSum .js-h > span:last-child{font-size:11.5px!important}
+#viewJournal #jSum .js-row{gap:7px!important;margin-top:7px!important}
+#viewJournal #jSum .js-c{padding:6px 10px!important;border-radius:11px!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+#viewJournal #jSum .js-c span{font-size:11.5px!important}
+#viewJournal #jSum .js-c b{font-size:16px!important;line-height:1.2!important}
+#viewJournal #jFilters{padding:3px!important;gap:3px!important;border-radius:13px!important;margin-bottom:8px!important;min-height:0!important}
+#viewJournal #jFilters .jf{min-height:0!important;height:28px!important;padding:0 8px!important;font-size:12.5px!important;border-radius:10px!important}
+#viewJournal .j-empty{padding:22px 12px!important;font-size:12.5px!important;border-radius:14px!important}
+
+/* ---- Zapis: kalendar tugmasi va kirim/chiqim kalendari (Hafta / Oy / Yil) ---- */
+.zk-g1{display:inline-flex;align-items:center;gap:8px}
+#zkBtn{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent);cursor:pointer;transition:transform .15s}
+#zkBtn:active{transform:scale(.9)}
+#zkBtn svg{width:16px;height:16px}
+#zkOv{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;padding:10px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#zkOv[hidden]{display:none}
+#zkBox{--zk-k:#35c97e;--zk-c:#f0705f;width:100%;max-width:440px;max-height:calc(100dvh - 20px);overflow:auto;box-sizing:border-box;padding:12px 12px 14px;border-radius:24px;background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),var(--surface);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));box-shadow:0 -12px 44px rgba(0,0,0,.55);color:var(--fg);font-family:var(--font);animation:zkUp .32s cubic-bezier(.2,1,.3,1)}
+@keyframes zkUp{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
+/* tepa: Hafta · Oy · Yil */
+.zk-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.zk-seg{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:13px;background:var(--chip);border:1px solid var(--line)}
+.zk-seg button{position:relative;z-index:1;height:30px;border:0;background:none;font:inherit;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer;transition:color .2s}
+.zk-seg button.on{color:var(--accent-ink,#06301a)}
+.zk-seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:10px;background:var(--accent);box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 70%,transparent);transform:translateX(calc(var(--x)*100%));transition:transform .3s cubic-bezier(.3,1.3,.4,1)}
+.zk-x{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--chip);border:1px solid var(--line);color:var(--muted);font:inherit;font-size:13px;cursor:pointer;flex:none}
+.zk-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.zk-h b{flex:1;text-align:center;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.zk-ar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--chip);border:1px solid var(--line);color:var(--fg);font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.zk-ar:active,.zk-x:active{transform:scale(.92)}
+/* yakun */
+.zk-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.zk-s > div{position:relative;padding:8px 9px 8px 34px;border-radius:14px;background:var(--chip);border:1px solid var(--line);display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.zk-s i{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}
+.zk-s i svg{width:12px;height:12px}
+.zk-s .k i{background:color-mix(in srgb,var(--zk-k) 18%,transparent);color:var(--zk-k)}
+.zk-s .c i{background:color-mix(in srgb,var(--zk-c) 18%,transparent);color:var(--zk-c)}
+.zk-s .f.k i{background:color-mix(in srgb,#6ea8e8 18%,transparent);color:#8ec0f2}
+.zk-s span{font-size:10.5px;font-weight:700;color:var(--muted)}
+.zk-s b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zk-s .k b{color:var(--zk-k)}.zk-s .c b{color:var(--zk-c)}
+/* o'tish animatsiyasi */
+.zk-body.zkan-sl{animation:calL .24s ease-out}.zk-body.zkan-sr{animation:calR .24s ease-out}.zk-body.zkan-fd{animation:zkFd .28s ease-out}
+@keyframes zkFd{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+/* kichik ustunchalar: yashil kirim, qizil chiqim */
+.zk-bar{display:flex;flex-direction:column;gap:2px;width:100%}
+.zk-bar i{display:block;height:3px;border-radius:2px;width:var(--w);min-width:0;transition:width .4s}
+.zk-bar i.k{background:var(--zk-k)}.zk-bar i.c{background:var(--zk-c)}
+/* Oy */
+.zk-wd,.zk-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.zk-wd span{text-align:center;font-size:10px;font-weight:800;color:var(--muted);padding:2px 0}
+.zk-wd .dam{color:#d99a8c}
+.zk-g{margin-top:3px}
+.zk-d{position:relative;min-height:54px;padding:5px 4px 5px;border-radius:12px;border:1px solid transparent;background:color-mix(in srgb,var(--fg) 4%,transparent);color:var(--fg);font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;overflow:hidden;transition:transform .12s,background .2s}
+.zk-d.bo{background:none;pointer-events:none}
+.zk-d.kel{opacity:.55}
+.zk-d.bor{background:color-mix(in srgb,var(--fg) 7%,transparent);border-color:color-mix(in srgb,var(--fg) 8%,transparent)}
+.zk-d .zk-bar{margin-top:auto;padding:0 2px}
+.zk-n{font-size:12.5px;font-weight:700;line-height:1.2}
+.zk-d.dam .zk-n{color:#d99a8c}
+.zk-d em,.zk-ym em,.zk-wv em{font-style:normal;font-size:9px;font-weight:800;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+em.k{color:var(--zk-k)}em.c{color:var(--zk-c)}em.n{color:var(--muted);opacity:.6}
+.zk-d.bugun{border-color:color-mix(in srgb,var(--accent) 75%,transparent)}
+.zk-d.bugun .zk-n{color:var(--accent);font-weight:900}
+.zk-d.on,.zk-wr.on{border-color:#6ea8e8;background:color-mix(in srgb,#6ea8e8 16%,transparent);box-shadow:0 0 0 3px rgba(110,168,232,.18)}
+.zk-d:active,.zk-wr:active,.zk-ym:active{transform:scale(.95)}
+/* Hafta */
+.zk-w{display:flex;flex-direction:column;gap:5px}
+.zk-wr{display:grid;grid-template-columns:62px minmax(0,1fr) 76px;align-items:center;gap:10px;padding:8px 10px;border-radius:13px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;text-align:left;cursor:pointer;transition:transform .12s}
+.zk-wk{display:flex;flex-direction:column;line-height:1.2}
+.zk-wk b{font-size:13.5px;font-weight:800}
+.zk-wk small{font-size:11px;color:var(--muted)}
+.zk-wr.dam .zk-wk b{color:#d99a8c}
+.zk-wr.bugun{border-color:color-mix(in srgb,var(--accent) 70%,transparent)}
+.zk-wr.bugun .zk-wk b{color:var(--accent)}
+.zk-wb .zk-bar{gap:4px}.zk-wb .zk-bar i{height:6px;border-radius:4px}
+.zk-wv{display:flex;flex-direction:column;align-items:flex-end}
+.zk-wv em{font-size:11.5px}
+/* Yil */
+.zk-y{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.zk-ym{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:74px;padding:9px 10px;border-radius:14px;border:1px solid var(--line);background:var(--chip);color:var(--fg);font:inherit;text-align:left;cursor:pointer;transition:transform .12s}
+.zk-ym b{font-size:13.5px;font-weight:800;margin-bottom:1px}
+.zk-ym em{font-size:11px}
+.zk-ym .zk-bar{margin-top:auto;padding-top:5px}.zk-ym .zk-bar i{height:4px}
+.zk-ym.bugun{border-color:color-mix(in srgb,var(--accent) 70%,transparent)}
+.zk-ym.bugun b{color:var(--accent)}
+.zk-ym:not(.bor){opacity:.6}
+/* kun tafsiloti */
+.zk-iz{display:block;margin:9px 2px 0;font-size:10.5px;color:var(--muted)}
+.zk-t{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;animation:zkFd .25s ease-out}
+.zk-th{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:2px}
+.zk-th em{font-style:normal;display:flex;gap:8px;font-size:12.5px}
+.zk-th b.k{color:var(--zk-k)}.zk-th b.c{color:var(--zk-c)}
+.zk-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:13px;background:var(--chip);border:1px solid var(--line);animation:zkFd .3s ease-out backwards;animation-delay:calc(var(--i)*40ms)}
+.zk-r > i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--zk-k) 16%,transparent);color:var(--zk-k)}
+.zk-r.c > i{background:color-mix(in srgb,var(--zk-c) 16%,transparent);color:var(--zk-c)}
+.zk-r > i svg{width:15px;height:15px}
+.zk-r span{flex:1;min-width:0;display:flex;flex-direction:column}
+.zk-r span b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zk-r span small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zk-r strong{font-size:13.5px;font-weight:800;white-space:nowrap;color:var(--zk-k)}
+.zk-r.c strong{color:var(--zk-c)}
+.zk-bosh{font-size:12.5px;color:var(--muted);padding:10px 2px;text-align:center}
+@media (prefers-reduced-motion:reduce){#zkBox,.zk-t,.zk-r,.zk-body{animation:none!important}.zk-seg i{transition:none}}
+/* oyna o'lchami Hafta / Oy / Yil da bir xil: balandlik doimiy, sig'magani ichida aylanadi */
+#zkBox{height:min(680px,calc(100dvh - 20px));max-height:none;display:flex;flex-direction:column}
+#zkBox > *{flex:none}
+#zkBox .zk-body{flex:none}
 </style></head><body class="bz-lock">
 <div id="bzOv" class="gate" role="dialog" aria-modal="true"><div id="bzBox"><div class="bz-spin"></div></div></div><div id="bzBar" role="status" hidden></div>
 <noscript>Ilova ishlashi uchun JavaScript kerak.</noscript>
@@ -7157,6 +7758,559 @@ document.addEventListener("click",e=>{
   else if(e.target.closest("[data-ork]")){ e.stopPropagation(); gKind=e.target.closest("[data-ork]").dataset.ork; gSel=null; renderGraph(); }
 },true);
 
+// ---- Grafika: diagramma turi ro'yxati kartochka ichida qirqilmasin ----
+// Ro'yxat (.cs-menu) ochilganda ekranga nisbatan joylanadi: tugma tagida, joy bo'lmasa tepasida,
+// balandligi ekranga sig'adigan qilib. Ro'yxat o'sha joyida qoladi, shuning uchun tanlash avvalgidek ishlaydi.
+(()=>{
+  function joyla(m){
+    const w=m.closest(".cs-pick-w"), b=w&&w.querySelector(".cs-pick"); if(!b) return;
+    const nv=$("navGraph")?.parentElement?.getBoundingClientRect(), r=b.getBoundingClientRect(), H=nv&&nv.top>innerHeight/2?nv.top:innerHeight, past=H-r.bottom-12, tepa=r.top-12, s=m.style;
+    const tagida=past>=260||past>=tepa;
+    s.setProperty("position","fixed","important");
+    s.setProperty("right",Math.max(8,innerWidth-r.right)+"px","important"); s.setProperty("left","auto","important");
+    if(tagida){ s.setProperty("top",(r.bottom+6)+"px","important"); s.setProperty("bottom","auto","important"); s.setProperty("max-height",Math.max(160,past)+"px","important"); }
+    else { s.setProperty("bottom",(innerHeight-r.top+6)+"px","important"); s.setProperty("top","auto","important"); s.setProperty("max-height",Math.max(160,tepa)+"px","important"); }
+    s.setProperty("z-index","140","important");
+    // ota elementda transform bo'lsa fixed o'sha elementga nisbatan bo'ladi: haqiqiy siljishni o'lchab to'g'rilaymiz
+    const q=m.getBoundingClientRect();
+    const dx=q.right-Math.min(innerWidth-8,r.right);
+    if(Math.abs(dx)>1) s.setProperty("right",(parseFloat(s.right)+dx)+"px","important");
+    if(tagida){ const dy=q.top-(r.bottom+6); if(Math.abs(dy)>1) s.setProperty("top",(parseFloat(s.top)-dy)+"px","important"); }
+    else { const dy=q.bottom-(r.top-6); if(Math.abs(dy)>1) s.setProperty("bottom",(parseFloat(s.bottom)+dy)+"px","important"); }
+    const on=m.querySelector(".cs-opt.on"); if(on&&!m.dataset.kor){ m.dataset.kor=1; on.scrollIntoView({block:"nearest"}); }
+  }
+  // ro'yxat ochiq turganda uni qirqayotgan kartochkalar qirqmaydigan bo'ladi va ustiga chiqadi
+  let ochilgan=[];
+  function ochish(m){
+    for(let el=m.parentElement;el&&el!==document.body;el=el.parentElement){
+      const c=getComputedStyle(el);
+      if(c.overflow!=="visible"||c.overflowX!=="visible"||c.overflowY!=="visible"||c.transform!=="none"||c.contain!=="none"){
+        if(!el.dataset.dmOch){ el.dataset.dmOch=1; ochilgan.push(el); el.style.setProperty("overflow","visible","important"); el.style.setProperty("contain","none","important"); el.style.setProperty("z-index","60","important"); if(c.position==="static") el.style.setProperty("position","relative","important"); }
+      }
+      if(el.id&&el.id.startsWith("view")) break;
+    }
+  }
+  function yopish(){ ochilgan.forEach(el=>{ ["overflow","contain","z-index","position"].forEach(k=>el.style.removeProperty(k)); delete el.dataset.dmOch; }); ochilgan=[]; }
+  new MutationObserver(()=>{
+    const ms=document.querySelectorAll(".cs-menu");
+    if(!ms.length){ if(ochilgan.length) yopish(); return; }
+    ms.forEach(m=>{ ochish(m); joyla(m); });
+  }).observe(document.body,{childList:true,subtree:true});
+  addEventListener("scroll",()=>document.querySelectorAll(".cs-menu").forEach(joyla),true);
+  addEventListener("resize",()=>document.querySelectorAll(".cs-menu").forEach(joyla));
+})();
+
+// ---- + oynasi: son va harf klaviaturasi bitta joyda almashadi, qolgan joyi qimirlamaydi ----
+// Raqam klaviaturasi (#kpad) harf joyida ham ochiq qoladi: uning tepadagi raqam tugmalari yashirinadi
+// (joyi saqlanadi) va aynan o'sha joyga harf klaviaturasi (#tkb) qo'yiladi. Pastki ikki qator
+// (↑ ↓ Keyingi ⌄ / Tozalash Tahrir O'chir Izoh Saqlash) o'lchami ham, joyi ham o'zgarmaydi.
+setTimeout(()=>{
+  const kp=$("kpad"), tk=$("tkb");
+  const HARF=el=>el&&el.closest&&el.closest("#txSheet")&&(el.id==="txSearch"||el.id==="txNote"||(el.matches&&el.matches("[data-ln]")));
+  const RAQAM=el=>el&&el.matches&&el.matches("[data-lq],[data-lp],#lnEditQty,#lnEditSum,#txSum,#txFee,#txGram");
+  const dock=()=>document.body.classList.contains("kbdock");
+  const TK_STIL=["top","left","width","height","bottom","right"];
+  function joyla(){ // harflarni raqamlar turgan joyga aniq qo'yish (animatsiya siljishi hisobga olinmaydi)
+    const up=kp.querySelector('[data-k="up"]'); if(!up||!kp.offsetHeight) return;
+    let top, left;
+    if(!kp.offsetParent){ top=kp.offsetTop; left=kp.offsetLeft; } // position:fixed — transformsiz joyi
+    else { const r=kp.getBoundingClientRect(); top=r.top; left=r.left; }
+    const gap=parseFloat(getComputedStyle(kp).rowGap)||7, s=tk.style;
+    s.setProperty("top",top+"px","important"); s.setProperty("bottom","auto","important");
+    s.setProperty("left",left+"px","important"); s.setProperty("right","auto","important");
+    s.setProperty("width",kp.offsetWidth+"px","important"); s.setProperty("height",Math.max(120,up.offsetTop-gap)+"px","important");
+  }
+  // animatsiya tugagach yana bir marta aniqlash
+  const joylaKeyin=()=>{ joyla(); [60,250,500].forEach(t=>setTimeout(()=>{ if(kp.classList.contains("kp-harf")) joyla(); },t)); };
+  function yoq(on){
+    if(on===kp.classList.contains("kp-harf")&&(!on||!kp.hidden)){ if(on) joylaKeyin(); return; }
+    kp.classList.toggle("kp-harf",on); document.body.classList.toggle("kp-harf-on",on);
+    if(on){
+      if(kp.hidden) _kpShow0(true);
+      const d=kp.querySelector('[data-k="done"]'); if(d) d.textContent="Keyingi →"; const st=$("kpSaveT"); if(st) st.textContent="Saqlash";
+      joylaKeyin();
+    } else TK_STIL.forEach(k=>tk.style.removeProperty(k));
+  }
+  // harf joyiga o'tilganda asl kod raqam klaviaturasini yopardi: yopmasdan, harf rejimiga o'tkazamiz
+  const _kpShow0=kpShow; let yopil=false;
+  const _htClose=closeTx; closeTx=function(){ yopil=true; try{ return _htClose.apply(this,arguments); } finally{ yopil=false; yoq(false); } };
+  kpShow=function(on){
+    if(!on&&!yopil&&dock()&&HARF(document.activeElement)){ yoq(true); return; }
+    if(on&&kp.classList.contains("kp-harf")&&RAQAM(document.activeElement)) yoq(false);
+    return _kpShow0.apply(this,arguments);
+  };
+  document.addEventListener("focusin",e=>{
+    const el=e.target;
+    if(RAQAM(el)&&kp.classList.contains("kp-harf")) yoq(false);
+    setTimeout(()=>{ if(document.activeElement===el&&HARF(el)&&!tk.hidden&&dock()) yoq(true); },0);
+  });
+  document.addEventListener("focusout",e=>{
+    if(!HARF(e.target)) return;
+    setTimeout(()=>{ const a=document.activeElement; if(HARF(a)) return;
+      if(kp.classList.contains("kp-harf")){ yoq(false); if(!RAQAM(a)) _kpShow0(false); } },90);
+  });
+  // harf tugmalari raqam tugmalari bilan bir xil rangda (mavzu qanday bo'lsa ham): ranglar raqam tugmasidan olinadi
+  function rangOl(){
+    const k=kp.querySelector('[data-k="7"]'), f=kp.querySelector('[data-k="bs"]'), o=kp.querySelector('[data-k="ok"]'); if(!k||!f) return;
+    const a=getComputedStyle(k), c=getComputedStyle(f), s=tk.style;
+    s.setProperty("--kk-bg",a.backgroundColor); s.setProperty("--kk-img",a.backgroundImage); s.setProperty("--kk-fg",a.color); s.setProperty("--kk-sh",a.boxShadow); s.setProperty("--kk-r",a.borderRadius);
+    s.setProperty("--kf-bg",c.backgroundColor); s.setProperty("--kf-img",c.backgroundImage); s.setProperty("--kf-fg",c.color); s.setProperty("--kf-sh",c.boxShadow);
+    if(o){ const d=getComputedStyle(o); s.setProperty("--ko-bg",d.backgroundColor); s.setProperty("--ko-img",d.backgroundImage); s.setProperty("--ko-fg",d.color); }
+  }
+  new MutationObserver(()=>{ if(!tk.hidden) rangOl(); }).observe(tk,{attributes:true,attributeFilter:["hidden"]});
+  rangOl();
+  addEventListener("resize",()=>{ if(kp.classList.contains("kp-harf")) joyla(); });
+  // almashganda klaviatura qaytadan «sakrab» chiqmasin: birinchi ochilishdan keyin animatsiya o'chadi
+  let jt=null;
+  new MutationObserver(()=>{
+    const ochiq=!kp.hidden||!tk.hidden;
+    clearTimeout(jt);
+    if(ochiq) jt=setTimeout(()=>document.body.classList.add("kb-jim"),450);
+    else document.body.classList.remove("kb-jim");
+  }).observe(kp,{attributes:true,attributeFilter:["hidden"]});
+  new MutationObserver(()=>{ if(kp.hidden&&tk.hidden){ clearTimeout(jt); document.body.classList.remove("kb-jim"); } }).observe(tk,{attributes:true,attributeFilter:["hidden"]});
+  // pastki qator tugmalari harf joyida ham ishlaydi (asl kod faqat raqam joylarida ishlardi)
+  kp.addEventListener("click",e=>{
+    const b=e.target.closest("[data-k]"), el=document.activeElement;
+    if(!b||!kp.classList.contains("kp-harf")||!HARF(el)) return;
+    e.stopImmediatePropagation();
+    const k=b.dataset.k, enter=()=>el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));
+    if(k==="up"||k==="down"){ syncLines(); txVert(el,k==="up"?-1:1); }
+    else if(k==="clr"){ el.value=""; el.dispatchEvent(new Event("input",{bubbles:true})); }
+    else if(k==="done"){ if(el.id==="txNote"){ el.blur(); txFull(true); } else if(el.id==="txSearch"&&el.value.trim()) enter(); else if(!txVert(el,1)) enter(); }
+    else if(k==="ok"){ el.blur(); txFull(true); }
+    else if(k==="save"){ syncLines(); el.blur(); _kpShow0(false); $("txForm").requestSubmit($("txSave")); }
+  },true);
+},0);
+
+// ---- + oynasi: hisob ro'yxati ixcham, valyuta esa tagidagi «Valyuta» tugmasidan tanlanadi ----
+// Hisob ro'yxatida har hisob bitta qator (valyutalar ochilmaydi). Hisob tanlanganda joriy valyuta
+// o'sha hisobda bo'lsa qoladi, bo'lmasa UZS (yoki birinchisi). «Valyuta» tugmasi tanlangan hisobning valyutalarini ko'rsatadi.
+// + oynasi kodi build'da bu fayldan keyin keladi: skript to'liq ishlab bo'lgach ulanadi
+setTimeout(()=>{
+const _htRender=renderAccDD;
+renderAccDD=function(){
+  accDDOpen=null; const r=_htRender.apply(this,arguments);
+  const cur=+$("txAcc").value;
+  $("txAccDD").querySelectorAll(".ad-opt[data-da]").forEach(b=>{
+    const x=accounts.find(a=>a.id===+b.dataset.da); if(!x) return;
+    b.removeAttribute("aria-expanded"); b.querySelector(".ad-more")?.remove();
+    const c=x.id===cur&&x.curs.includes(txCur)?txCur:(x.curs.includes("UZS")?"UZS":x.curs[0]);
+    const sm=b.querySelector(".ad-t small"); if(sm) sm.textContent=typeName(x.type)+(x.curs.length>1?" · "+x.curs.join(", "):"");
+    if(!b.querySelector(".add-bal")) b.insertAdjacentHTML("beforeend",`<span class="add-bal">${money(x.bals[c]||0,c)}</span><span class="ad-radio${x.id===cur?" on":""}"></span>`);
+  });
+  return r;
+};
+$("txAccDD").addEventListener("click",e=>{
+  const b=e.target.closest("[data-da]"); if(!b) return;
+  const a=accounts.find(x=>x.id===+b.dataset.da); if(!a) return;
+  e.stopImmediatePropagation(); e.stopPropagation();
+  syncLines();
+  $("txAcc").value=a.id; txCur=a.curs.includes(txCur)?txCur:(a.curs.includes("UZS")?"UZS":a.curs[0]);
+  renderTx(); accDD(false);
+  if(!kp.hidden) renderKpAccs();
+},true);
+// «Valyuta» ro'yxati: faqat tanlangan hisobning valyutalari
+$("txCurBtn").addEventListener("click",()=>{
+  requestAnimationFrame(()=>{
+    const dd=$("txCurDD"), a=txSrcAcc(); if(dd.hidden||!a||!(a.curs||[]).length) return;
+    dd.querySelectorAll("[data-vc]").forEach(b=>{ if(!a.curs.includes(b.dataset.vc)) b.remove(); });
+    const h=dd.querySelector(".add-h"); if(h) h.textContent=`${a.name}: valyuta`;
+  });
+});
+},0);
+
+// ---- Hisobot: tablarga to'rtinchi «Qo'shimcha» bo'limi ----
+// Asl tablar kodi yopiq (closure) ichida, shuning uchun tugma va panel sahifaga qo'yiladi:
+// Hisobot qayta chizilganda tugma yana qo'shiladi; «Qo'shimcha» tanlangan bo'lsa, o'sha holat saqlanadi.
+(()=>{
+  let qo=false;
+  const QO_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13.5v6M13.5 16.5h6"/></svg>';
+  // har kun yonidagi son («… kunlik»): shu qurilmada saqlanadi
+  const KS="bz-qo-kun"; let kunSon=(()=>{ try{ return JSON.parse(bzLS.getItem(KS)||"{}"); }catch(_){ return {}; } })();
+  let pY=new Date().getFullYear(), pM=new Date().getMonth(); // Qo'shimcha bo'limida tanlangan oy
+  let qoIch="kat"; // ichki bo'lim: "kat" — Kategoriya uchun, "kc" — Kirim-chiqim uchun
+  const som=t=>{ if(t.cur==="UZS"||!t.cur) return t.amt||0; const k=mKurs(t.cur); return k>0?(t.amt||0)*k:0; };
+  const sf=v=>Math.round(Math.abs(v)).toLocaleString("ru-RU");
+  const PAL2=["#35c97e","#f0705f","#6ea8e8","#e8b04a","#b784f0","#4fd1c5","#f58bb4","#9ccc65"];
+  function oyYozuv(){ const p=`${pY}-${String(pM+1).padStart(2,"0")}-`; return {p,ls:txs.filter(t=>(t.kind==="kirim"||t.kind==="chiqim")&&(t.date||"").startsWith(p)),nom:OY[pM][0].toUpperCase()+OY[pM].slice(1)+" "+pY}; }
+  function katBlok(ls,kind){
+    const m={}; let jami=0;
+    ls.filter(t=>t.kind===kind).forEach(t=>{ const l=(t.lines||[])[0]||{}, k=(l.path||l.name||"Boshqa").split(" › ")[0]||"Boshqa", s=som(t); m[k]=m[k]||{s:0,n:0}; m[k].s+=s; m[k].n++; jami+=s; });
+    const r=Object.entries(m).sort((a,b)=>b[1].s-a[1].s);
+    if(!r.length) return `<div class="qo-bo">Bu oyda ${kind==="chiqim"?"chiqim":"kirim"} yo'q</div>`;
+    return `<div class="qo-kl">${r.map(([k,x],i)=>{ const pc=jami?x.s/jami*100:0; return `<div class="qo-kr" style="--c:${PAL2[i%PAL2.length]};--i:${i}"><span class="qo-kn"><i></i><b>${esc(k)}</b><small>${x.n} ta</small></span><span class="qo-kv"><b>${sf(x.s)}</b><small>${pc.toFixed(pc<10?1:0)}%</small></span><span class="qo-kb"><u style="width:${Math.max(2,pc)}%"></u></span></div>`; }).join("")}</div>`;
+  }
+  // «Kirim-chiqim uchun»: har oy kirimi (so'mda) × % = ajratilgan summa; tanlangan chiqim mahsulotiga sarflangani va qolgani
+  const KC="bz-qo-kc"; let kcS=(()=>{ try{ return JSON.parse(bzLS.getItem(KC)||"{}"); }catch(_){ return {}; } })(); kcS.foiz=kcS.foiz||{};
+  const kcSaqla=()=>{ try{ bzLS.setItem(KC,JSON.stringify(kcS)); }catch(_){} };
+  let kcPick=false, kcQ="";
+  function mahsulotlar(){ const out=[]; const go=(arr,pre)=>arr.forEach(nd=>{ const p=pre?pre+" › "+nd.name:nd.name, k=kids(nd); if(!k.length) out.push(p); else go(k,p); }); go(cats.filter(c=>kindOf(c)==="chiqim"),""); return out; }
+  const ymK=(y,m)=>`${y}-${String(m+1).padStart(2,"0")}`;
+  function oyHisob(y,m){
+    const p=ymK(y,m)+"-", ls=txs.filter(t=>(t.date||"").startsWith(p));
+    const kirim=ls.filter(t=>t.kind==="kirim").reduce((a,t)=>a+som(t),0);
+    const mp=kcS.mahsulot, sarf=mp?ls.filter(t=>t.kind==="chiqim"&&(t.lines||[]).some(l=>l.path===mp||(l.path||"").startsWith(mp+" › "))).reduce((a,t)=>a+som(t),0):0;
+    const fs=kcS.foiz[ymK(y,m)]??"", f=parseSum(fs)||0, ulush=kirim*f/100;
+    return {kirim,sarf,fs,f,ulush,qol:ulush-sarf};
+  }
+  function kcKarta(y,m,tanl){
+    const H=oyHisob(y,m), key=ymK(y,m), c=(l,v,cls="")=>`<div class="kc-c ${cls}"><em>${l}</em><b>${v}</b></div>`;
+    return `<div class="kc-oy${tanl?" tanl":""}" data-kc-oy="${key}"><div class="kc-h"><b>${OY[m][0].toUpperCase()+OY[m].slice(1)}${kcYilH?` <small>${y}</small>`:""}</b></div>
+      <div class="kc-g">${c("Kirim",H.kirim?"+"+sf(H.kirim):"—","ki")}<label class="kc-c kc-f"><em>%</em><span><input data-kc-f="${key}" inputmode="decimal" maxlength="5" value="${esc(kcS.foiz[key]??"")}" placeholder="0"><i>%</i></span></label>${c("Ulush",H.ulush?sf(H.ulush):"—","ul")}${c("Sarflangan",H.sarf?"−"+sf(H.sarf):"—","sa")}${c("Qolgan",H.ulush||H.sarf?(H.qol<0?"−":"")+sf(H.qol):"—",H.qol<0?"mi":"qo")}</div></div>`;
+  }
+  let kcOy=-1, kcYilH=false; // kcOy: -1 = hammasi (12 oy), aks holda 0..11; kcYilH: hamma yillar
+  function kcYillar(){ const d=new Date().getFullYear(), s=new Set([d]); txs.forEach(t=>{ const y=+(t.date||"").slice(0,4); if(y>1990&&y<=d) s.add(y); }); return [...s].sort((a,b)=>b-a); }
+  function kcJuft(){ // ko'rsatiladigan oylar: [[yil,oy],…] yangi → eski
+    const d=new Date(), out=[]; for(const y of (kcYilH?kcYillar():[pY])){ const ox=y<d.getFullYear()?11:y>d.getFullYear()?-1:d.getMonth();
+      for(let m=ox;m>=0;m--) if(kcOy<0||kcOy===m) out.push([y,m]); } return out; }
+  function kcJami(){ // tanlangan oylar bo'yicha umumiy qolgan
+    let q=0,bor=false; kcJuft().forEach(([y,m])=>{ const H=oyHisob(y,m); if(H.ulush||H.sarf){ q+=H.qol; bor=true; } });
+    const oyN=kcOy<0?"":OY[kcOy][0].toUpperCase()+OY[kcOy].slice(1)+" ", yl=kcYilH?"hamma yillar":pY;
+    return `<div class="kc-jami${bor?(q<0?" man":" mus"):""}" data-kc-jami><em>Umumiy qolgan · ${oyN}${yl}</em><b>${bor?(q<0?"−":"")+sf(Math.abs(q)):"—"}</b></div>`;
+  }
+  function kcPopYop(){ const p=document.getElementById("kcPop"); if(p) p.remove(); }
+  function kcPopOch(btn,tur){
+    kcPopYop(); const p=document.createElement("div"); p.id="kcPop"; p.className="ym-pop kc-pop"; p.dataset.tur=tur;
+    const d=new Date();
+    if(tur==="oy") p.innerHTML=`<div class="ym-h kc-ph"><b>Oy</b></div><div class="ym-g">${OY.map((o,m)=>`<button type="button" class="ym-c${kcOy===m?" on":""}${m===d.getMonth()?" now":""}" data-kc-o="${m}">${["Yan","Fev","Mar","Apr","May","Iyun","Iyul","Avg","Sen","Okt","Noy","Dek"][m]}</button>`).join("")}</div><button type="button" class="ym-today${kcOy<0?" on":""}" data-kc-o="-1">Hammasi · 12 oy</button>`;
+    else p.innerHTML=`<div class="ym-h kc-ph"><b>Yil</b></div><div class="ym-g">${kcYillar().map(y=>`<button type="button" class="ym-c${!kcYilH&&y===pY?" on":""}${y===d.getFullYear()?" now":""}" data-kc-y="${y}">${y}</button>`).join("")}</div><button type="button" class="ym-today${kcYilH?" on":""}" data-kc-y="all">Hammasi · barcha yillar</button>`;
+    document.body.appendChild(p);
+    const r=btn.getBoundingClientRect(), W=Math.min(240,innerWidth-24); p.style.width=W+"px";
+    p.style.left=Math.max(12,Math.min(innerWidth-W-12,r.left+r.width/2-W/2))+"px";
+    const h=p.offsetHeight; p.style.top=(r.bottom+6+h>innerHeight-10?Math.max(10,r.top-h-6):r.bottom+6)+"px";
+  }
+  document.addEventListener("click",e=>{
+    const p=document.getElementById("kcPop"); if(!p) return;
+    if(!p.contains(e.target)){ if(!e.target.closest("[data-kc-fil]")) kcPopYop(); return; }
+    e.stopPropagation(); const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.kcO!=null) kcOy=+b.dataset.kcO;
+    else if(b.dataset.kcY!=null){ if(b.dataset.kcY==="all") kcYilH=true; else { kcYilH=false; pY=+b.dataset.kcY; } }
+    else return;
+    kcPopYop(); const pane=document.querySelector("#rpBody .an-pane"); if(pane){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); }
+  },true);
+  addEventListener("scroll",e=>{ if(!(e.target instanceof Element&&e.target.closest&&e.target.closest("#kcPop"))) kcPopYop(); },true);
+  function kcBlok(){
+    const mp=kcS.mahsulot, d=new Date(), oxir=pY<d.getFullYear()?11:pY>d.getFullYear()?-1:d.getMonth();
+    let pick="";
+    if(kcPick){ const q=kcQ.toLowerCase(), l=mahsulotlar().filter(x=>!q||x.toLowerCase().includes(q)).slice(0,60);
+      pick=`<div class="kc-pick"><input data-kc-q placeholder="Mahsulotni qidiring…" value="${esc(kcQ)}" autocomplete="off">${l.length?l.map(x=>{ const a=x.split(" › "); return `<button type="button" class="kc-po${x===mp?" on":""}" data-kc-m="${esc(x)}"><b>${esc(a.pop())}</b><small>${esc(a.join(" › "))}</small></button>`; }).join(""):'<div class="qo-bo">Topilmadi</div>'}</div>`; }
+    const mb=mp?mp.split(" › "):null;
+    const bosh=`<div class="kc-top"><button type="button" class="kc-mah${mp?"":" bosh"}" data-kc-pick><span><em>Chiqim mahsuloti</em><b>${mb?esc(mb[mb.length-1]):"Tanlang"}</b>${mb&&mb.length>1?`<small>${esc(mb.slice(0,-1).join(" › "))}</small>`:""}</span><i>${kcPick?"✕":"›"}</i></button>
+      ${kcJami()}</div>`;
+    const kart=kcJuft().map(([y,m])=>kcKarta(y,m,!kcYilH&&kcOy<0&&m===pM)).join("");
+    return bosh+pick+(kart||'<div class="qo-bo">Bu davrda hali oy yo\'q</div>')+`<small class="kc-iz">Kirim so'mda (dollar va boshqa valyutalar amaldagi kurs bilan). Ulush = kirim × %. Qolgan = ulush − mahsulotga sarflangan.</small>`;
+  }
+  // «Kategoriya uchun»: foydalanuvchi + tugmasi bilan o'zi tanlagan asosiy kategoriyalar (shu qurilmada saqlanadi)
+  const QK="bz-qo-kat"; let qoTanlov=(()=>{ try{ return JSON.parse(bzLS.getItem(QK)||"[]"); }catch(_){ return []; } })(), qoPick=false, qoTur="chiqim", qoOch=null, qY=new Date().getFullYear(), qM=new Date().getMonth(); // qY/qM: kategoriya ichida tanlangan oy // qoOch: ochilgan kategoriya {k,n}
+  const qoSaqla=()=>{ try{ bzLS.setItem(QK,JSON.stringify(qoTanlov)); }catch(_){} };
+  const bormi=(k,n)=>qoTanlov.some(x=>x.k===k&&x.n===n);
+  const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  function tanlanganBlok(ls){
+    const sum={}; ls.forEach(t=>{ const l=(t.lines||[])[0]||{}, k=(l.path||l.name||"").split(" › ")[0], key=t.kind+"|"+k, x=sum[key]=sum[key]||{s:0,n:0}; x.s+=som(t); x.n++; });
+    const r=qoTanlov.filter(x=>cats.some(c=>kindOf(c)===x.k&&c.name===x.n)).map(x=>{ const q=sum[x.k+"|"+x.n]||{s:0,n:0}; return {k:x.k,n:x.n,s:q.s,c:q.n}; });
+    const max=Math.max(1,...r.map(x=>x.s));
+    const bosh=`<div class="qo-kh"><span>${qoPick?"Kategoriya tanlang":"Tanlangan kategoriyalar"}</span><button type="button" class="qo-plus${qoPick?" on":""}" data-qo-plus aria-label="Kategoriya qo'shish">${PLUS}</button></div>`;
+    let pick="";
+    if(qoPick){
+      const guruh=(kind,sarl)=>{ const l=cats.filter(c=>kindOf(c)===kind); return l.length?(sarl?`<div class="qo-pg">${sarl}</div>`:"")+l.map(c=>`<button type="button" class="qo-po${bormi(kind,c.name)?" on":""}" data-qo-k="${kind}" data-qo-n="${esc(c.name)}"><span class="qo-pc ${kind==="kirim"?"k":"c"}">${esc((c.name||"?").replace(/^[^\p{L}\d]+/u,"").slice(0,1).toUpperCase()||"•")}</span><b>${esc(c.name)}<small>${kids(c).length?kids(c).length+" ta ichki":"ichki kategoriyasiz"}</small></b><span class="qo-ck"></span></button>`).join(""):`<div class="qo-bo">Bu turda kategoriya yo'q</div>`; };
+      const son=k=>cats.filter(c=>kindOf(c)===k).length;
+      const tur=`<div class="qo-tur" style="--x:${qoTur==="kirim"?1:0}"><span class="qo-turi"></span>${[["chiqim","Chiqim"],["kirim","Kirim"]].map(([k,n])=>`<button type="button" data-qo-tur="${k}" class="${k} ${qoTur===k?"on":""}"><i></i>${n}<em>${son(k)}</em></button>`).join("")}</div>`;
+      pick=`<div class="qo-pick">${tur}${guruh(qoTur,"")}<button type="button" class="qo-tayyor" data-qo-plus>Tayyor${qoTanlov.length?` <em>${qoTanlov.length} ta tanlandi</em>`:""}</button></div>`;
+    }
+    const ro=r.length?`<div class="qo-kl">${r.map((x,i)=>`<div class="qo-kr qo-och" role="button" tabindex="0" data-qo-och="${x.k}|${esc(x.n)}" style="--c:${x.k==="kirim"?"#35c97e":PAL2[(i+1)%PAL2.length]};--i:${i}"><span class="qo-kn"><i></i><b>${esc(x.n)}</b><small>${x.k==="kirim"?"kirim":"chiqim"} · ${x.c} ta</small></span><span class="qo-kv"><b class="${x.k==="kirim"?"k":""}">${x.k==="kirim"?"+":""}${sf(x.s)}</b><button type="button" class="qo-del" data-qo-del="${x.k}|${esc(x.n)}" aria-label="Olib tashlash">✕</button><span class="qo-chev">›</span></span><span class="qo-kb"><u style="width:${x.s?Math.max(2,x.s/max*100):0}%"></u></span>${statBlok(x.k,x.n,pY,pM,new Date(pY,pM+1,0).getDate(),x.s,true)}</div>`).join("")}</div>`
+      :(qoPick?"":`<div class="qo-bo qo-bo2">«+» tugmasini bosib, kerakli asosiy kategoriyalarni shu yerga qo'shing</div>`);
+    return bosh+pick+ro;
+  }
+  // kategoriya ichi: oyning kunlari tepadan pastga, har kunda shu kategoriya bo'yicha summa va yozuvlar
+  // kategoriyaning shu oydagi byudjeti (Byudjet bo'limidan): o'zida bo'lmasa ichidagilari yig'indisi
+  function byudjet(n,y,m){
+    const ym=`${y}-${String(m+1).padStart(2,"0")}`;
+    try{ if(typeof bCommit==="function") bCommit(); }catch(_){}
+    const src=(typeof bLoadedYm!=="undefined"&&bLoadedYm===ym)?budgets:(budgetsByMonth[ym]||(typeof bInherited==="function"?bInherited(ym):{}))||{};
+    const node=cats.find(c=>kindOf(c)==="chiqim"&&c.name===n); if(!node) return 0;
+    const yig=(nd,key)=>src[key]>0?src[key]:kids(nd).reduce((t,c)=>t+yig(c,key+" › "+c.name),0);
+    return yig(node,n);
+  }
+  // yuqoridagi kataklar: oy kunlari, yozilgan kunlar jami, byudjet, kunlik byudjet, qolgan pul, qolgan kunlik
+  // hisob kataklari: «Avto» yoqiq — o'zi hisoblanadi; o'chiq — qo'lda yoziladi (bo'sh katakda avto qiymat xira turadi)
+  const SK="bz-qo-stat"; let qoStat=(()=>{ try{ return JSON.parse(bzLS.getItem(SK)||"{}"); }catch(_){ return {}; } })();
+  const statSaqla=()=>{ try{ bzLS.setItem(SK,JSON.stringify(qoStat)); }catch(_){} };
+  const sKey=(k,n,y,m)=>`${k}|${n}|${y}-${String(m+1).padStart(2,"0")}`;
+  const MAYD=[["oy","Oy kunlari"],["yoz","Yozilgan kunlar"],["by","Byudjet"],["is","Ishlatilgan pul"],["kb","Kunlik byudjet"],["qp","Qolgan pul"],["qk","Qolgan kunlik"]];
+  // kataklar tartibi (sudrab o'zgartiriladi), shu qurilmada saqlanadi
+  const TK="bz-qo-tartib"; let qoTartib=(()=>{ try{ return JSON.parse(bzLS.getItem(TK)||"null"); }catch(_){ return null; } })();
+  const tartibli=()=>{ const t=Array.isArray(qoTartib)?qoTartib:[]; const l=t.map(f=>MAYD.find(x=>x[0]===f)).filter(Boolean); MAYD.forEach(x=>{ if(!l.includes(x)) l.push(x); }); return l; };
+  function hisobla(k,n,y,m,days,jami){
+    const st=qoStat[sKey(k,n,y,m)]||{}, avto=st.avto!==false, man=avto?{}:(st.v||{}), num=x=>{ const v=parseSum(x); return x!==undefined&&x!==""&&!isNaN(v)?v:null; };
+    const p=`${k}|${n}|${y}-${String(m+1).padStart(2,"0")}-`; let yoz=0; for(const key in kunSon) if(key.startsWith(p)) yoz+=+kunSon[key]||0;
+    const B=k==="chiqim"?byudjet(n,y,m):0;
+    const a={}, e={}; // a: avto (zanjir bo'yicha), e: amaldagi
+    a.oy=days; e.oy=num(man.oy)??a.oy;
+    a.yoz=yoz; e.yoz=num(man.yoz)??a.yoz;
+    a.by=B; e.by=num(man.by)??a.by;
+    a.kb=e.by&&e.oy?e.by/e.oy:0; e.kb=num(man.kb)??a.kb;
+    a.is=jami; e.is=num(man.is)??a.is;
+    a.qp=e.by?e.by-e.is:0; e.qp=num(man.qp)??a.qp;
+    const qk=e.oy-e.yoz; a.qk=e.qp&&qk>0?e.qp/qk:0; e.qk=num(man.qk)??a.qk;
+    return {avto,man,a,e,bor:!!e.by};
+  }
+  const fmtS=(f,v)=>f==="oy"||f==="yoz"?(v?String(Math.round(v)):"—"):(v?(v<0?"−":"")+sf(v):"—");
+  function statBlok(k,n,y,m,days,jami,mini){
+    const H=hisobla(k,n,y,m,days,jami), cls={yoz:"ko",by:"by",is:"is",qp:H.e.qp<0?"minus":"ok",qk:H.e.qk<0?"minus":"asos"};
+    const kat=([f,l])=>{
+      if(H.avto||mini) return `<div class="qo-st ${cls[f]||""}${!H.avto&&H.man[f]!==undefined&&H.man[f]!==""?" qol":""}" data-f="${f}"><em>${l}</em><b>${fmtS(f,H.e[f])}</b>${mini?"":'<i class="qo-grip">⠿</i>'}</div>`;
+      const mv=H.man[f]??"";
+      return `<label class="qo-st ${cls[f]||""} tah" data-f="${f}"><i class="qo-grip">⠿</i><em>${l}</em><input data-qo-sf="${f}" inputmode="numeric" value="${esc(mv===""?"":(f==="oy"||f==="yoz"?String(mv):sf(parseSum(mv))))}" placeholder="${esc(fmtS(f,H.a[f]))}"></label>`;
+    };
+    const l=tartibli();
+    if(mini) return `<div class="qo-stat mini">${l.map(kat).join("")}</div>`;
+    // to'liq ko'rinish: birinchi katak «Hisob» va «Avto» oralig'ida, qolganlari tagida
+    return `<div id="qoStatW"><div class="qo-sth"><span>Hisob</span><div class="qo-slot${H.avto?"":" qolda"}">${kat(l[0])}</div><button type="button" class="qo-avto${H.avto?" on":""}" data-qo-avto role="switch" aria-checked="${H.avto}"><i></i>Avto</button></div><div class="qo-stat${H.avto?"":" qolda"}" id="qoStat">${l.slice(1).map(kat).join("")}</div></div>`;
+  }
+  function kunlarBlok(ls){
+    const {k,n}=qoOch, y=qY, m=qM, days=new Date(y,m+1,0).getDate(), today=todayISO();
+    { const p=`${y}-${String(m+1).padStart(2,"0")}-`; ls=txs.filter(t=>(t.kind==="kirim"||t.kind==="chiqim")&&(t.date||"").startsWith(p)); }
+    const kl=ls.filter(t=>t.kind===k&&(((t.lines||[])[0]||{}).path||((t.lines||[])[0]||{}).name||"").split(" › ")[0]===n);
+    const kun={}; let jami=0; kl.forEach(t=>{ const x=kun[t.date]=kun[t.date]||{s:0,l:[]}; const s=som(t); x.s+=s; x.l.push(t); jami+=s; });
+    const max=Math.max(1,...Object.values(kun).map(x=>x.s)), rang=k==="kirim"?"#35c97e":"#f0705f";
+    const qator=d=>{
+      const v=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`, x=kun[v], wd=new Date(y,m,d).getDay(), kv=kunSon[k+"|"+n+"|"+v]||"";
+      return `<div class="qo-dr${x?" bor":""}${v===today?" bugun":""}${v>today?" kel":""}${wd===0||wd===6?" dam":""}${wd===1&&d>1?" dush":""}" style="--r:${x?Math.max(.06,x.s/max):0}"><span class="qo-dk"><b>${d}</b><small>${HAFTA[(wd+6)%7]}</small></span><span class="qo-dm">${x?`<b class="qo-dv" style="color:${rang}">${k==="kirim"?"+":""}${sf(x.s)}</b><span class="qo-dl">${x.l.map(t=>`${esc(((t.lines||[])[0]||{}).name||"")} <i>${sf(som(t))}</i>`).join(" · ")}</span>`:'<span class="qo-dl n">—</span>'}</span><label class="qo-ks${kv?" bor":""}"><input data-qo-ks="${esc(k+"|"+n+"|"+v)}" inputmode="numeric" maxlength="4" value="${esc(kv)}" placeholder="+" aria-label="${d}-kun uchun son"><em>kunlik</em></label></div>`;
+    };
+    const ustun=(a,b,sarl)=>{ let r=""; for(let d=a;d<=b;d++) r+=qator(d); let sm=0; for(let d=a;d<=b;d++){ const x=kun[`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`]; if(x) sm+=x.s; }
+      return `<div class="qo-col" style="--n:${b-a+1}"><div class="qo-colh"><span>${sarl}</span><b style="${sm?`color:${rang}`:""}">${sm?(k==="kirim"?"+":"")+sf(sm):"—"}</b></div><div class="qo-col-d">${r}</div></div>`; };
+    const rows=`${ustun(1,14,`1–14 · 2 hafta`)}${ustun(15,days,`15–${days} · qolgan kunlar`)}`;
+    return `<div class="qo-oh"><button type="button" class="qo-back" data-qo-back aria-label="Orqaga">‹</button><span><b>${esc(n)}</b><small>${k==="kirim"?"kirim":"chiqim"} · ${kl.length} ta yozuv</small></span><strong style="color:${rang}">${k==="kirim"?"+":""}${sf(jami)}</strong></div>
+      <div class="qo-oyn"><button type="button" data-qo-oy="-1" aria-label="Oldingi oy">‹</button><b>${OY[m][0].toUpperCase()+OY[m].slice(1)} ${y}</b><button type="button" data-qo-oy="1" aria-label="Keyingi oy">›</button></div>
+      ${statBlok(k,n,y,m,days,jami)}<div class="qo-days2">${rows}</div>`;
+  }
+  // kategoriya ichi butun ekranda: kunlar bir ekranga sig'adi (aylantirish shart emas)
+  document.body.insertAdjacentHTML("beforeend",'<div id="qoFull" hidden></div>');
+  function toliqOch(){ const ls=[]; const f=$("qoFull"); f.innerHTML=kunlarBlok(ls); f.hidden=false; document.body.classList.add("qo-full-on"); }
+  function toliqYop(){ const f=$("qoFull"); f.hidden=true; f.innerHTML=""; qoOch=null; document.body.classList.remove("qo-full-on");
+    const pane=document.querySelector("#rpBody .an-pane"); if(pane&&qo){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); } }
+  $("qoFull").addEventListener("click",e=>{ if(e.target.closest("[data-qo-back]")) return toliqYop();
+    const av=e.target.closest("[data-qo-avto]"); if(av&&qoOch){ const key=sKey(qoOch.k,qoOch.n,qY,qM), st=qoStat[key]=qoStat[key]||{}; st.avto=st.avto===false; statSaqla(); toliqOch(); return; }
+    const o=e.target.closest("[data-qo-oy]"); if(o){ qM+= +o.dataset.qoOy; if(qM<0){ qM=11; qY--; } if(qM>11){ qM=0; qY++; } toliqOch(); } });
+  $("qoFull").addEventListener("input",e=>{
+    const sfI=e.target.closest("[data-qo-sf]");
+    if(sfI&&qoOch){ const f=sfI.dataset.qoSf; let v=sfI.value.replace(/[^\d]/g,"");
+      if(f!=="oy"&&f!=="yoz"&&v) sfI.value=(+v).toLocaleString("ru-RU"); else sfI.value=v;
+      const key=sKey(qoOch.k,qoOch.n,qY,qM), st=qoStat[key]=qoStat[key]||{avto:false}; st.v=st.v||{}; if(v) st.v[f]=v; else delete st.v[f]; statSaqla();
+      // boshqa kataklarning xira (avto) qiymatlarini yangilash
+      const days=new Date(qY,qM+1,0).getDate(), p=`${qY}-${String(qM+1).padStart(2,"0")}-`;
+      const jami=txs.filter(t=>t.kind===qoOch.k&&(t.date||"").startsWith(p)&&((((t.lines||[])[0]||{}).path||((t.lines||[])[0]||{}).name||"").split(" › ")[0]===qoOch.n)).reduce((a,t)=>a+som(t),0);
+      const H=hisobla(qoOch.k,qoOch.n,qY,qM,days,jami);
+      $("qoFull").querySelectorAll("[data-qo-sf]").forEach(x=>{ x.placeholder=fmtS(x.dataset.qoSf,H.a[x.dataset.qoSf]); const c=x.closest(".qo-st"); if(x.dataset.qoSf==="qp"||x.dataset.qoSf==="qk"){ c.classList.toggle("minus",H.e[x.dataset.qoSf]<0); } });
+      return; }
+    const i=e.target.closest("[data-qo-ks]"); if(!i) return;
+    i.value=i.value.replace(/\D/g,"").slice(0,4); const key=i.dataset.qoKs;
+    if(i.value) kunSon[key]=i.value; else delete kunSon[key];
+    i.closest(".qo-ks").classList.toggle("bor",!!i.value);
+    try{ bzLS.setItem(KS,JSON.stringify(kunSon)); }catch(_){}
+    // yuqoridagi kataklarni yangilash (yozilayotgan katak qayta chizilmaydi)
+    const st=$("qoStatW"); if(st&&qoOch){ const days=new Date(qY,qM+1,0).getDate(), p=`${qY}-${String(qM+1).padStart(2,"0")}-`;
+      const jami=txs.filter(t=>t.kind===qoOch.k&&(t.date||"").startsWith(p)&&((((t.lines||[])[0]||{}).path||((t.lines||[])[0]||{}).name||"").split(" › ")[0]===qoOch.n)).reduce((a,t)=>a+som(t),0);
+      const w=document.createElement("div"); w.innerHTML=statBlok(qoOch.k,qoOch.n,qY,qM,days,jami); st.replaceWith(w.firstElementChild); } });
+  // kataklarni sudrab joyini almashtirish (sichqoncha va barmoq)
+  let sud=null;
+  $("qoFull").addEventListener("pointerdown",e=>{
+    const c=e.target.closest("#qoStatW .qo-st"); if(!c||e.target.matches("input")) return;
+    sud={c,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+  });
+  addEventListener("pointermove",e=>{
+    if(!sud||e.pointerId!==sud.id) return;
+    if(!sud.on){ if(Math.hypot(e.clientX-sud.x,e.clientY-sud.y)<6) return; sud.on=true; sud.c.classList.add("sud"); document.body.classList.add("qo-sudr"); try{ sud.c.setPointerCapture(e.pointerId); }catch(_){} }
+    e.preventDefault();
+    const t=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest&&x.closest("#qoStatW .qo-st")).find(x=>x&&x!==sud.c);
+    if(t){ const g=$("qoStat"), slot=$("qoStatW").querySelector(".qo-slot");
+      if(t.parentElement===g&&sud.c.parentElement===g){ const l=[...g.children], a=l.indexOf(sud.c), b=l.indexOf(t); if(a<b) t.after(sud.c); else t.before(sud.c); }
+      else { // tepadagi joy bilan almashish
+        const pa=sud.c.parentElement, pb=t.parentElement, nb=t.nextSibling; pa.replaceChild(t,sud.c); if(nb) pb.insertBefore(sud.c,nb); else pb.appendChild(sud.c);
+        if(pb===slot&&!slot.contains(sud.c)) slot.appendChild(sud.c); } }
+  },{passive:false});
+  const tugat=e=>{ if(!sud) return; const on=sud.on; sud.c.classList.remove("sud"); document.body.classList.remove("qo-sudr");
+    if(on){ qoTartib=[...$("qoStatW").querySelectorAll(".qo-st[data-f]")].map(x=>x.dataset.f).filter(Boolean); try{ bzLS.setItem(TK,JSON.stringify(qoTartib)); }catch(_){} const blok=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; addEventListener("click",blok,{capture:true,once:true}); setTimeout(()=>removeEventListener("click",blok,{capture:true}),50); }
+    sud=null; };
+  addEventListener("pointerup",tugat); addEventListener("pointercancel",tugat);
+  $("qoFull").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.matches("[data-qo-ks]")) e.target.blur(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("qoFull").hidden) toliqYop(); });
+  function panel(){
+    const {ls,nom}=oyYozuv();
+    const ich=qoIch==="kat"?tanlanganBlok(ls):kcBlok();
+    return `<div class="qo-pane2"><div class="qo-seg"><button type="button" data-qo-ich="kat" class="${qoIch==="kat"?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>Kategoriya uchun</button><button type="button" data-qo-ich="kc" class="${qoIch==="kc"?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v15M3.5 7.5 7 4l3.5 3.5M17 20V5M13.5 16.5 17 20l3.5-3.5"/></svg>Kirim-chiqim uchun</button><i style="--x:${qoIch==="kat"?0:1}"></i></div>${qoIch==="kc"?`<div class="qo-kalw kc-fw"><button type="button" class="qo-kal" data-kc-fil="oy" aria-label="Oyni tanlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b>${kcOy<0?"Barcha oylar":OY[kcOy][0].toUpperCase()+OY[kcOy].slice(1)}</b><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="qo-kal" data-kc-fil="yil" aria-label="Yilni tanlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b>${kcYilH?"Barcha yillar":pY}</b><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`:`<div class="qo-kalw"><button type="button" class="qo-kal" data-qo-kal data-ym-anchor aria-label="Oyni tanlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b>${esc(nom)}</b><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><small>so'mda</small></div>`}<div class="qo-ich">${ich}</div></div>`;
+  }
+  function qoy(){
+    const tabs=document.querySelector("#rpBody .an-tabs2"); if(!tabs) return;
+    let b=tabs.querySelector("[data-qo-tab]");
+    if(!b){ b=document.createElement("button"); b.type="button"; b.dataset.qoTab="1"; b.textContent="Qo'shimcha"; tabs.append(b); tabs.classList.add("qo-4"); }
+    const sec=tabs.closest(".an-sec"), pane=sec&&sec.querySelector(".an-pane");
+    if(qo){
+      tabs.querySelectorAll("[data-an-tab]").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+      [...sec.children].forEach(c=>{ if(c!==tabs&&!c.classList.contains("an-pane")&&!c.classList.contains("qo-wrap")) c.classList.add("qo-yash"); });
+      if(pane&&!pane.querySelector(".qo-pane2")){ pane.dataset.k="qo"; pane.innerHTML=panel(); }
+      $("rpBody").classList.add("flt-only");
+    } else b.classList.remove("on");
+  }
+  const kuz=new MutationObserver(()=>{ kuz.disconnect(); try{ qoy(); } finally{ const r=$("rpBody"); if(r) kuz.observe(r,{childList:true,subtree:true}); } });
+  const ul=()=>{ const r=$("rpBody"); if(!r) return setTimeout(ul,300); kuz.observe(r,{childList:true,subtree:true}); qoy(); };
+  ul();
+  // % kataklari va qidiruv: yozilayotganda faqat kerakli joylar yangilanadi
+  document.addEventListener("input",e=>{
+    const q=e.target.closest("#rpBody [data-kc-q]");
+    if(q){ kcQ=q.value; const pane=document.querySelector("#rpBody .an-pane"), pos=q.selectionStart; kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); const n=pane.querySelector("[data-kc-q]"); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} return; }
+    const f=e.target.closest("#rpBody [data-kc-f],#rpBody [data-kc-def]"); if(!f) return;
+    f.value=f.value.replace(/[^\d.,]/g,"").replace(",",".");
+    if(f.dataset.kcDef!==undefined){ if(f.value) kcS.def=f.value; else delete kcS.def; } else { if(f.value) kcS.foiz[f.dataset.kcF]=f.value; else delete kcS.foiz[f.dataset.kcF]; }
+    kcSaqla();
+    { const j=document.querySelector("#rpBody [data-kc-jami]"); if(j){ const d=new Date(), w=document.createElement("div"); w.innerHTML=kcJami(); j.replaceWith(w.firstElementChild); } }
+    document.querySelectorAll("#rpBody [data-kc-oy]").forEach(k=>{ const [y,m]=k.dataset.kcOy.split("-").map(Number), w=document.createElement("div"); w.innerHTML=kcKarta(y,m-1,k.classList.contains("tanl"));
+      const inp=k.querySelector("[data-kc-f]"), fo=document.activeElement===inp; if(fo){ // yozilayotgan katakni saqlab, qolganini yangilash
+        k.querySelectorAll(".kc-c:not(.kc-f)").forEach((c,i)=>c.replaceWith(w.querySelectorAll(".kc-c:not(.kc-f)")[i])); }
+      else { const ni=w.firstElementChild.querySelector("[data-kc-f]"); k.replaceWith(w.firstElementChild); } });
+  });
+  document.addEventListener("click",e=>{
+    const oc=!e.target.closest("[data-qo-del]")&&e.target.closest("#rpBody [data-qo-och],#rpBody [data-qo-back]");
+    if(oc){ e.stopPropagation(); const [k,...nn]=oc.dataset.qoOch.split("|"); qoOch={k,n:nn.join("|")}; qY=pY; qM=pM; toliqOch(); return; }
+    const qp=e.target.closest("#rpBody [data-qo-plus],#rpBody [data-qo-k],#rpBody [data-qo-del],#rpBody [data-qo-tur]");
+    if(qp){ e.stopPropagation();
+      if(qp.dataset.qoTur) qoTur=qp.dataset.qoTur;
+      else if(qp.dataset.qoPlus!==undefined) qoPick=!qoPick;
+      else if(qp.dataset.qoK){ const k=qp.dataset.qoK, n=qp.dataset.qoN; if(bormi(k,n)) qoTanlov=qoTanlov.filter(x=>!(x.k===k&&x.n===n)); else qoTanlov.push({k,n}); qoSaqla(); }
+      else { const [k,...nn]=qp.dataset.qoDel.split("|"), n=nn.join("|"); qoTanlov=qoTanlov.filter(x=>!(x.k===k&&x.n===n)); qoSaqla(); }
+      const pane=document.querySelector("#rpBody .an-pane"); if(pane){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); }
+      return; }
+    const kp=e.target.closest("#rpBody [data-kc-pick],#rpBody [data-kc-m]");
+    if(kp){ e.stopPropagation(); if(kp.dataset.kcM){ kcS.mahsulot=kp.dataset.kcM; kcSaqla(); kcPick=false; } else kcPick=!kcPick; kcQ="";
+      const pane=document.querySelector("#rpBody .an-pane"); if(pane){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); const q=pane.querySelector("[data-kc-q]"); if(q) q.focus(); } return; }
+    const kl=e.target.closest("#rpBody [data-qo-kal]");
+    if(kl){ e.stopPropagation(); if(typeof ymState!=="undefined"&&ymState){ ymClose(); return; }
+      ymOpen(kl,pY,pM,false,(y,m)=>{ pY=y; pM=m; ymClose(); const pane=document.querySelector("#rpBody .an-pane"); if(pane){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); } },12); return; }
+    const kf=e.target.closest("#rpBody [data-kc-fil]");
+    if(kf){ e.stopPropagation(); const p=document.getElementById("kcPop"); if(p&&p.dataset.tur===kf.dataset.kcFil){ kcPopYop(); return; } kcPopOch(kf,kf.dataset.kcFil); return; }
+    const ky=e.target.closest("#rpBody [data-qo-kyil]");
+    if(ky){ e.stopPropagation(); if(typeof ymState!=="undefined"&&ymState){ ymClose(); return; }
+      ymOpen(ky,pY,pM,true,(y)=>{ pY=y; const d=new Date(); if(pY===d.getFullYear()&&pM>d.getMonth()) pM=d.getMonth(); ymClose(); const pane=document.querySelector("#rpBody .an-pane"); if(pane){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); } },0); return; }
+    const py=e.target.closest("#rpBody [data-qo-pyil]");
+    if(py){ e.stopPropagation(); pY+= +py.dataset.qoPyil; const d=new Date(); if(pY===d.getFullYear()&&pM>d.getMonth()) pM=d.getMonth();
+      const pane=document.querySelector("#rpBody .an-pane"); if(pane){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); } return; }
+    const pn=e.target.closest("#rpBody [data-qo-poy]");
+    if(pn){ e.stopPropagation(); pM+= +pn.dataset.qoPoy; if(pM<0){ pM=11; pY--; } if(pM>11){ pM=0; pY++; }
+      const pane=document.querySelector("#rpBody .an-pane"); if(pane){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); } return; }
+    const ic=e.target.closest("#rpBody [data-qo-ich]");
+    if(ic){ e.stopPropagation(); qoIch=ic.dataset.qoIch; qoOch=null; const pane=document.querySelector("#rpBody .an-pane"); if(pane){ kuz.disconnect(); pane.innerHTML=panel(); kuz.observe($("rpBody"),{childList:true,subtree:true}); } return; }
+    const q=e.target.closest("#rpBody [data-qo-tab]");
+    if(q){ e.stopPropagation(); if(qo) return; qo=true; kuz.disconnect(); qoy(); kuz.observe($("rpBody"),{childList:true,subtree:true}); return; }
+    const t=e.target.closest("#rpBody [data-an-tab]");
+    if(t&&qo){ qo=false; document.querySelectorAll("#rpBody .qo-yash").forEach(x=>x.classList.remove("qo-yash"));
+      // asl kod shu tabni allaqachon tanlangan deb bilishi mumkin: baribir qayta chizdiramiz
+      const pane=document.querySelector("#rpBody .an-pane"); if(pane&&pane.dataset.k==="qo") pane.innerHTML=""; }
+  },true);
+})();
+
+// ---- + oynasi: kalendar o'z tugmasi («Bugun» / kalendar belgisi) ustida ochiladi ----
+// Klaviatura ochiq bo'lsa: o'ngdagi tugmalar ustida (CSS). Klaviatura yopiq bo'lsa: tugmaning tepasida.
+setTimeout(()=>{
+  const _kiOch=calOpen;
+  calOpen=function(on){
+    const r=_kiOch.apply(this,arguments), c=$("txCal");
+    if(!on||c.hidden) return r;
+    const s=c.style;
+    if(document.body.classList.contains("kbdock")){ ["top","left","right","bottom"].forEach(k=>s.removeProperty(k)); return r; }
+    const b=$("txDateBtn").getBoundingClientRect(), w=c.offsetWidth||244, h=c.offsetHeight||280;
+    const yuqori=b.top-h-8>=8; // tepada joy bo'lsa tepada, bo'lmasa tagida
+    s.setProperty("left",Math.max(8,Math.min(b.left,innerWidth-w-8))+"px","important");
+    s.setProperty("right","auto","important");
+    s.setProperty("top",(yuqori?b.top-h-8:b.bottom+8)+"px","important");
+    s.setProperty("bottom","auto","important");
+    return r;
+  };
+},0);
+
+// ---- Kirim / chiqim chet valyutada: ixtiyoriy «Kurs» katagi va amaldagi kurs bilan farq ----
+// Summa yozilib «✓» bosilganda qator tagida Kurs katagi animatsiya bilan chiqadi (to'ldirish ixtiyoriy).
+// Kurs yozilsa: farq = (yozilgan kurs − amaldagi kurs) × summa, so'mda. Saqlanganda yozuv qatoriga
+// {kurs, rk (o'sha paytdagi amaldagi kurs), kf (farq, so'm)} yoziladi. Hisob sahifasida jami farq ko'rsatiladi.
+setTimeout(()=>{
+  const kp=$("kpad");
+  const chet=()=>txKind!=="tranzit"&&txCur&&txCur!=="UZS";
+  const rasmiy=()=>{ const r=mKurs(txCur); return r>0?r:0; };
+  const sonFmt=v=>Math.round(v).toLocaleString("ru-RU");
+  const farqi=l=>{ const k=parseSum(l.kurs||""), r=rasmiy(), s=lineSum(l); return k>0&&r>0&&s>0?Math.round((k-r)*s):null; };
+  function farqYoz(i){
+    const l=txLines[i], el=$("txLines").querySelector(`[data-lkf="${i}"]`); if(!l||!el) return;
+    const r=rasmiy(), f=farqi(l);
+    el.className="kf-info"+(f>0?" up":f<0?" down":"");
+    el.innerHTML=`<span>Amaldagi: <b>${r?sonFmt(r):"—"}</b></span><span>Farq: <b>${f===null?"—":(f>0?"+":f<0?"−":"")+sonFmt(Math.abs(f))+" so'm"}</b></span>`;
+  }
+  const _kfRender=renderLines;
+  renderLines=function(){
+    const r=_kfRender.apply(this,arguments);
+    if(!chet()) return r;
+    txLines.forEach((l,i)=>{
+      if(!l._k&&!l.kurs) return;
+      const row=$("txLines").querySelector(`[data-lp="${i}"]`)?.closest(".tl"); if(!row) return;
+      row.insertAdjacentHTML("beforeend",`<div class="tl-kurs${l._yangi?" yangi":""}"><span class="tl-in k"><span class="kf-l">Kurs</span><input data-lk="${i}" inputmode="none" placeholder="ixtiyoriy" value="${esc(l.kurs||"")}" aria-label="${esc(l.name)} kursi (1 ${esc(txCur)} = ? so'm)"><em>so'm</em></span><span data-lkf="${i}" class="kf-info"></span></div>`);
+      l._yangi=false; farqYoz(i);
+    });
+    return r;
+  };
+  // kurs katagi ham raqam klaviaturasi bilan yoziladi
+  const _kfShow=kpShow;
+  kpShow=function(on){ if(!on&&document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-lk]")) return; return _kfShow.apply(this,arguments); };
+  $("txLines").addEventListener("focusin",e=>{ if(e.target.matches("[data-lk]")){ const d=kp.querySelector('[data-k="done"]'); if(d) d.textContent="✓"; kpShow(true); } });
+  $("txLines").addEventListener("focusout",e=>{ if(!e.target.matches("[data-lk]")) return;
+    setTimeout(()=>{ const a=document.activeElement; if(!a||!a.matches||!a.matches("[data-lq],[data-lp],[data-lk],#lnEditQty,#lnEditSum,#txSum,#txFee,#txGram")) _kfShow(false); },0); });
+  $("txLines").addEventListener("input",e=>{ const i=e.target.closest("[data-lk]"); if(!i) return; i.value=i.value.replace(/[^\d.,\s]/g,""); const l=txLines[+i.dataset.lk]; if(l){ l.kurs=i.value; farqYoz(+i.dataset.lk); } });
+  const joyla=(el,oxir=true)=>{ if(!el) return; el.focus(); const n=oxir?el.value.length:0; try{ el.setSelectionRange(n,n); }catch(_){} };
+  kp.addEventListener("click",e=>{
+    const b=e.target.closest("[data-k]"), el=document.activeElement; if(!b||!el||!el.matches) return;
+    const k=b.dataset.k;
+    // summadan keyin «✓»: kurs katagini ochish
+    if(el.matches("[data-lp]")&&k==="done"&&chet()){
+      e.stopImmediatePropagation();
+      const i=+el.dataset.lp, l=txLines[i]; if(!l) return;
+      syncLines(); if(!l._k){ l._k=true; l._yangi=true; }
+      renderLines(); joyla($("txLines").querySelector(`[data-lk="${i}"]`));
+      return;
+    }
+    if(!el.matches("[data-lk]")) return;
+    e.stopImmediatePropagation();
+    const i=+el.dataset.lk, l=txLines[i], v=el.value; let a=el.selectionStart??v.length, z=el.selectionEnd??v.length;
+    const put=(nv,c)=>{ el.value=nv; try{ el.setSelectionRange(c,c); }catch(_){} el.dispatchEvent(new Event("input",{bubbles:true})); };
+    if(/^\d+$/.test(k)) put(v.slice(0,a)+k+v.slice(z),a+k.length);
+    else if(k==="."){ if(!v.includes(".")) put(v.slice(0,a)+"."+v.slice(z),a+1); }
+    else if(k==="bs"){ if(a!==z) put(v.slice(0,a)+v.slice(z),a); else if(a>0) put(v.slice(0,a-1)+v.slice(a),a-1); }
+    else if(k==="clr") put("",0);
+    else if(k==="up") joyla($("txLines").querySelector(`[data-lp="${i}"]`));
+    else if(k==="down"){ const nx=$("txLines").querySelector(`[data-lq="${i+1}"],[data-lp="${i+1}"]`); if(nx) joyla(nx); else { el.blur(); _kfShow(false); focusSearch(); } }
+    else if(k==="done"){ el.blur(); _kfShow(false); focusSearch(); }
+    else if(k==="ok"){ syncLines(); el.blur(); txFull(true); _kfShow(false); }
+    else if(k==="save"){ syncLines(); el.blur(); _kfShow(false); $("txForm").requestSubmit($("txSave")); }
+  },true);
+  // saqlash: yangi yozuvlarga kurs va farqni qo'shish
+  let nusxa=null, oldin=0;
+  $("txForm").addEventListener("submit",()=>{ nusxa=chet()?txLines.map(l=>({kurs:parseSum(l.kurs||""),kf:farqi(l)})):null; oldin=txs.length; },true);
+  $("txForm").addEventListener("submit",()=>{
+    if(!nusxa) return; const yangi=txs.slice(oldin), r=rasmiy(); let bor=false;
+    if(yangi.length===nusxa.length) yangi.forEach((t,i)=>{ const n=nusxa[i], ln=t.lines&&t.lines[0]; if(ln&&n.kurs>0){ ln.kurs=n.kurs; if(r) ln.rk=r; if(n.kf!==null) ln.kf=n.kf; bor=true; } });
+    nusxa=null; if(bor){ scheduleSave(); renderAccounts(); }
+  });
+  // hisob sahifasi: shu hisob bo'yicha kurs farqlari jami
+  const _kfAcc=renderAcc;
+  renderAcc=function(){
+    const r=_kfAcc.apply(this,arguments), a=curAcc; $("adKf")?.remove();
+    if(!a||a.type==="metal") return r;
+    const ls=txs.filter(t=>t.acc===a.id&&t.kind!=="tranzit").flatMap(t=>(t.lines||[]).filter(l=>typeof l.kf==="number").map(l=>({...l,kind:t.kind,cur:t.cur,date:t.date})));
+    if(!ls.length) return r;
+    const jami=ls.reduce((s,l)=>s+l.kf,0), cls=jami>0?"up":jami<0?"down":"";
+    const oxirgi=ls.slice(-3).reverse().map(l=>`<li><span>${esc(l.name)} · ${esc(l.date.split("-").reverse().join("."))}</span><em>${sonFmt(l.kurs)} / ${l.rk?sonFmt(l.rk):"—"}</em><b class="${l.kf>0?"up":l.kf<0?"down":""}">${l.kf>0?"+":l.kf<0?"−":""}${sonFmt(Math.abs(l.kf))}</b></li>`).join("");
+    $("adBals").insertAdjacentHTML("afterend",`<div id="adKf" class="ad-kf"><div class="ad-kf-h"><span>Kurs farqi</span><b class="${cls}">${jami>0?"+":jami<0?"−":""}${sonFmt(Math.abs(jami))} so'm</b></div><small>${ls.length} ta yozuvda kurs yozilgan · yozilgan / amaldagi kurs</small><ul>${oxirgi}</ul></div>`);
+    return r;
+  };
+},0);
+
 // ---- Metal hisobini gramm ham, shotlar ham 0 bo'lsa ham ochish mumkin ----
 // metal.js dagi metalYoz «Necha gramm yoki qancha pul» deb to'xtatardi. Gramm va shotlar 0 bo'lsa,
 // tekshiruvdan o'tishi uchun gramm katagiga vaqtincha kichik son qo'yiladi, keyin gramm 0 qilinadi.
@@ -7652,6 +8806,12 @@ revertTx=function(t){
   return _hidRevert.apply(this,arguments);
 };
 
+// ---- + oynasi: «Izoh» joyi yashirin — ↑/↓ va «Keyingi» unga o'tmaydi ----
+setTimeout(()=>{
+  const _qiRows=txFieldRows;
+  txFieldRows=function(){ return _qiRows.apply(this,arguments).filter(r=>!(r.length===1&&r[0]&&r[0].id==="txNote")); };
+},0);
+
 // ---- Sotib olish / sotish oynalarida sana: chiroyli tugma va ilova uslubidagi kalendar ----
 // Telefonning oddiy sana oynasi o'rniga: tugma (kun nomi bilan) bosilsa, tagida kalendar ochiladi.
 // Asl <input type="date"> yashirin qoladi, qiymat o'sha yerda saqlanadi (saqlash kodi o'zgarmaydi).
@@ -7692,6 +8852,97 @@ function sanaQur(id){
 const snOo=sanaQur("ooDate"), snOs=sanaQur("osDate");
 const _snOoOch=ooOch; ooOch=function(){ const r=_snOoOch.apply(this,arguments); snOo.och(false); snOo.yoz(); return r; };
 const _snOsOch=osOch; osOch=function(){ const r=_snOsOch.apply(this,arguments); snOs.och(false); snOs.yoz(); return r; };
+
+// ---- Zapis: kalendar tugmasi — kirim va chiqim Hafta / Oy / Yil ko'rinishida ----
+// Tugma Zapis kartasining tepasida («… ta yozuv» yonida). Oyna: tepada Hafta · Oy · Yil almashtirgichi,
+// davr yakuni (kirim, chiqim, qoldiq), pastda kalendar. Kunni bossangiz o'sha kunning yozuvlari chiqadi;
+// Yil ko'rinishida oyni bossangiz o'sha oyning kalendari ochiladi. Summalar so'mda.
+setTimeout(()=>{
+  const ZK_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor" stroke="none"/></svg>';
+  const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  const DN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+  const EQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>';
+  document.body.insertAdjacentHTML("beforeend",`<div id="zkOv" hidden><div id="zkBox" role="dialog" aria-label="Kirim va chiqim kalendari"></div></div>`);
+  let rej="oy", zY=jY, zM=jM, hBosh=null, zSel=null; // hBosh: hafta dushanbasi (Date)
+  const ISO=d=>iso(d), pad=n=>String(n).padStart(2,"0");
+  const som=t=>{ if(t.cur==="UZS"||!t.cur) return t.amt||0; const k=mKurs(t.cur); return k>0?(t.amt||0)*k:0; };
+  const qisqa=v=>{ v=Math.round(v); const a=Math.abs(v); if(a>=1e9) return (v/1e9).toFixed(a>=1e10?0:1).replace(".0","")+" mlrd"; if(a>=1e6) return (v/1e6).toFixed(a>=1e7?0:1).replace(".0","")+" mln"; if(a>=1e3) return Math.round(v/1e3)+"k"; return String(v); };
+  const sonFmt=v=>Math.round(Math.abs(v)).toLocaleString("ru-RU");
+  const belgi=(v,b)=>Math.round(v)===0?"":b;
+  const dush=d=>{ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
+  const yozuvlar=(a,b)=>txs.filter(t=>(t.kind==="kirim"||t.kind==="chiqim")&&t.date>=a&&t.date<=b);
+  function yig(ls,kalit){ const m={}; let k=0,c=0; ls.forEach(t=>{ const s=som(t), x=m[kalit(t)]=m[kalit(t)]||{k:0,c:0,n:0}; x.n++; if(t.kind==="kirim"){ x.k+=s; k+=s; } else { x.c+=s; c+=s; } }); return {m,k,c}; }
+  const OYQ=["Yan","Fev","Mar","Apr","May","Iyun","Iyul","Avg","Sen","Okt","Noy","Dek"];
+  function davr(){ // [boshi, oxiri, sarlavha]
+    if(rej==="hafta"){ const e=new Date(hBosh); e.setDate(e.getDate()+6); return [ISO(hBosh),ISO(e),`${hBosh.getDate()}-${OY[hBosh.getMonth()].slice(0,3)} – ${e.getDate()}-${OY[e.getMonth()].slice(0,3)} ${e.getFullYear()}`]; }
+    if(rej==="yil") return [`${zY}-01-01`,`${zY}-12-31`,`${zY}-yil`];
+    return [`${zY}-${pad(zM+1)}-01`,`${zY}-${pad(zM+1)}-${pad(new Date(zY,zM+1,0).getDate())}`,`${OY[zM][0].toUpperCase()+OY[zM].slice(1)} ${zY}`];
+  }
+  const bar=(x,max)=>`<span class="zk-bar"><i class="k" style="--w:${x&&max?Math.max(x.k?6:0,x.k/max*100):0}%"></i><i class="c" style="--w:${x&&max?Math.max(x.c?6:0,x.c/max*100):0}%"></i></span>`;
+  function tafsilot(ls){
+    if(!zSel) return "";
+    const kl=ls.filter(t=>t.date===zSel).sort((a,b)=>(b.ts||b.id)-(a.ts||a.id)), d=fromIso(zSel);
+    const {k,c}=yig(kl,t=>t.date);
+    return `<div class="zk-t"><div class="zk-th"><span>${HAFTA_T[d.getDay()]}, ${d.getDate()}-${OY[d.getMonth()]}</span>${kl.length?`<em><b class="k">${belgi(k,"+")}${sonFmt(k)}</b><b class="c">${belgi(c,"−")}${sonFmt(c)}</b></em>`:""}</div>${kl.length?kl.map((t,i)=>{ const l=(t.lines||[])[0]||{}, acc=accounts.find(a=>a.id===t.acc);
+      return `<div class="zk-r ${t.kind==="kirim"?"k":"c"}" style="--i:${i}"><i>${t.kind==="kirim"?UP:DN}</i><span><b>${esc(l.name||t.note||(t.kind==="kirim"?"Kirim":"Chiqim"))}</b><small>${esc(acc?acc.name:"")}${l.qty?` · ${l.qty} ${esc(l.unit||"")}`:""}${(l.path||"").includes(" › ")?` · ${esc(l.path.split(" › ")[0])}`:""}</small></span><strong>${t.kind==="kirim"?"+":"−"}${esc(money(t.amt||0,t.cur||"UZS"))}</strong></div>`; }).join(""):'<div class="zk-bosh">Bu kunda kirim ham, chiqim ham yo\'q</div>'}</div>`;
+  }
+  function chiz(anim){
+    const [a,b,sarl]=davr(), ls=yozuvlar(a,b), today=todayISO();
+    let tana="";
+    if(rej==="oy"){
+      const {m}=yig(ls,t=>t.date), max=Math.max(1,...Object.values(m).map(x=>Math.max(x.k,x.c)));
+      const lead=(new Date(zY,zM,1).getDay()+6)%7, days=new Date(zY,zM+1,0).getDate();
+      let cells=""; for(let i=0;i<lead;i++) cells+='<span class="zk-d bo"></span>';
+      for(let d=1;d<=days;d++){ const v=`${zY}-${pad(zM+1)}-${pad(d)}`, x=m[v], wd=(lead+d-1)%7;
+        cells+=`<button type="button" class="zk-d${x?" bor":""}${v===today?" bugun":""}${v===zSel?" on":""}${wd>=5?" dam":""}${v>today?" kel":""}" data-zkd="${v}"><span class="zk-n">${d}</span>${x&&x.k?`<em class="k">+${qisqa(x.k)}</em>`:""}${x&&x.c?`<em class="c">−${qisqa(x.c)}</em>`:""}${x?bar(x,max):""}</button>`; }
+      tana=`<div class="zk-wd">${HAFTA.map((h,i)=>`<span class="${i>=5?"dam":""}">${h}</span>`).join("")}</div><div class="zk-g">${cells}</div>`;
+    } else if(rej==="hafta"){
+      const {m}=yig(ls,t=>t.date), max=Math.max(1,...Object.values(m).map(x=>Math.max(x.k,x.c)));
+      tana=`<div class="zk-w">${[0,1,2,3,4,5,6].map(i=>{ const d=new Date(hBosh); d.setDate(d.getDate()+i); const v=ISO(d), x=m[v];
+        return `<button type="button" class="zk-wr${v===today?" bugun":""}${v===zSel?" on":""}${i>=5?" dam":""}" data-zkd="${v}"><span class="zk-wk"><b>${HAFTA[i]}</b><small>${d.getDate()}-${OY[d.getMonth()].slice(0,3)}</small></span><span class="zk-wb">${bar(x,max)}</span><span class="zk-wv">${x&&x.k?`<em class="k">+${qisqa(x.k)}</em>`:""}${x&&x.c?`<em class="c">−${qisqa(x.c)}</em>`:""}${!x?'<em class="n">—</em>':""}</span></button>`; }).join("")}</div>`;
+    } else {
+      const {m}=yig(ls,t=>+t.date.slice(5,7)-1), max=Math.max(1,...Object.values(m).map(x=>Math.max(x.k,x.c))), nowM=new Date().getFullYear()===zY?new Date().getMonth():-1;
+      tana=`<div class="zk-y">${OYQ.map((n,i)=>{ const x=m[i];
+        return `<button type="button" class="zk-ym${x?" bor":""}${i===nowM?" bugun":""}" data-zkm="${i}"><b>${n}</b>${x&&x.k?`<em class="k">+${qisqa(x.k)}</em>`:""}${x&&x.c?`<em class="c">−${qisqa(x.c)}</em>`:""}${!x?'<em class="n">—</em>':""}${bar(x,max)}</button>`; }).join("")}</div>`;
+    }
+    const {k,c}=yig(ls,t=>0), q=k-c;
+    $("zkBox").innerHTML=`<div class="zk-top"><div class="zk-seg">${[["hafta","Hafta"],["oy","Oy"],["yil","Yil"]].map(([v,n])=>`<button type="button" data-zkr="${v}" class="${rej===v?"on":""}">${n}</button>`).join("")}<i style="--x:${["hafta","oy","yil"].indexOf(rej)}"></i></div><button type="button" class="zk-x" data-zkx aria-label="Yopish">✕</button></div>
+      <div class="zk-h"><button type="button" class="zk-ar" data-zkn="-1" aria-label="Oldingi">‹</button><b>${sarl}</b><button type="button" class="zk-ar" data-zkn="1" aria-label="Keyingi">›</button></div>
+      <div class="zk-s"><div class="k"><i>${UP}</i><span>Kirim</span><b>${belgi(k,"+")}${sonFmt(k)}</b></div><div class="c"><i>${DN}</i><span>Chiqim</span><b>${belgi(c,"−")}${sonFmt(c)}</b></div><div class="f ${q>0?"k":q<0?"c":""}"><i>${EQ}</i><span>Qoldiq</span><b>${belgi(q,q>0?"+":"−")}${sonFmt(q)}</b></div></div>
+      <div class="zk-body${anim?" "+anim:""}">${tana}</div>
+      ${rej!=="yil"?tafsilot(ls):`<small class="zk-iz">Oyni bossangiz, o'sha oyning kalendari ochiladi.</small>`}
+      <small class="zk-iz">So'mda. Chet valyutadagi yozuvlar amaldagi kurs bilan hisoblangan.</small>`;
+  }
+  function och(on){
+    $("zkOv").hidden=!on; document.body.classList.toggle("zk-open",on);
+    if(on){ zY=jY; zM=jM; const t=new Date(), shu=t.getFullYear()===zY&&t.getMonth()===zM; zSel=shu?todayISO():null; hBosh=dush(shu?t:new Date(zY,zM,1)); chiz(); }
+  }
+  function sur(n){
+    if(rej==="oy"){ zM+=n; if(zM<0){ zM=11; zY--; } if(zM>11){ zM=0; zY++; } }
+    else if(rej==="hafta"){ hBosh=new Date(hBosh); hBosh.setDate(hBosh.getDate()+7*n); zY=hBosh.getFullYear(); zM=hBosh.getMonth(); }
+    else zY+=n;
+    zSel=null; chiz(n>0?"zkan-sl":"zkan-sr");
+  }
+  $("zkOv").addEventListener("click",e=>{
+    if(e.target.id==="zkOv"||e.target.closest("[data-zkx]")) return och(false);
+    const r=e.target.closest("[data-zkr]"); if(r){ const eski=rej; rej=r.dataset.zkr; if(rej===eski) return;
+      if(rej==="hafta") hBosh=dush(zSel?fromIso(zSel):(new Date().getFullYear()===zY&&new Date().getMonth()===zM?new Date():new Date(zY,zM,1)));
+      chiz("zkan-fd"); return; }
+    const n=e.target.closest("[data-zkn]"); if(n) return sur(+n.dataset.zkn);
+    const m=e.target.closest("[data-zkm]"); if(m){ rej="oy"; zM=+m.dataset.zkm; zSel=null; chiz("zkan-fd"); return; }
+    const d=e.target.closest("[data-zkd]"); if(d){ zSel=d.dataset.zkd; chiz(); const t=$("zkBox").querySelector(".zk-t"); if(t) t.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+  });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("zkOv").hidden) och(false); });
+  // Zapis kartasiga tugma (karta har safar qayta chiziladi — tugma ham qayta qo'yiladi)
+  const _zkRJ=renderJournal;
+  renderJournal=function(){
+    const r=_zkRJ.apply(this,arguments), h=$("jSum")?.querySelector(".js-h");
+    if(h&&!h.querySelector("#zkBtn")){ const cnt=h.querySelector(":scope > span:last-child"); const g=document.createElement("span"); g.className="zk-g1"; g.innerHTML=`<button type="button" id="zkBtn" aria-label="Kalendarda ko'rish">${ZK_IC}</button>`; if(cnt){ cnt.before(g); g.append(cnt); } else h.append(g); }
+    return r;
+  };
+  $("jSum").addEventListener("click",e=>{ if(e.target.closest("#zkBtn")){ e.stopPropagation(); och(true); } },true);
+  if(!$("viewJournal").hidden) renderJournal();
+},0);
 
 // --- + tugmasi: Chiqim / Kirim / Tranzit ---
 const txs=[];
@@ -10763,7 +12014,7 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
 // Ilova qatlami: kirish, ruxsat kutish, akkaunt oynasi, eksport/import, o'rnatish, yangilanish, «Orqaga» tugmasi.
 (function () {
   "use strict";
-  const VER = "2027.01.01-6bba5b", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
+  const VER = "2027.01.01-ab57af", ov = $("bzOv"), box = $("bzBox"), bar = $("bzBar");
   const h = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const online = () => navigator.onLine !== false;
   let page = null, onClose = null, started = false;
@@ -11069,6 +12320,10 @@ Foydalanuvchi musulmon (Hanafiy mazhabi): ribo (foizli kredit yoki omonat), qimo
     const a = document.activeElement;
     if (a && a.matches && a.matches("input,textarea") && ((seen($("tkb")) || seen($("kpad"))))) { if (window.__kbTush) window.__kbTush(); a.blur(); return true; }
     if (seen($("fsheet"))) { $("fsDone").click(); return true; }
+    // cloud qo'shgan oynalar: Zapis kalendari, Qo'shimcha bo'limi
+    if (seen($("zkOv"))) { $("zkOv").querySelector("[data-zkx]").click(); return true; }
+    if ($("kcPop")) { $("kcPop").remove(); return true; }
+    if (seen($("qoFull"))) { $("qoFull").querySelector("[data-qo-back]").click(); return true; }
     for (const id of ["scClose", "rcX", "afCancel", "txCancel", "pdX", "pdCancel", "cvClose", "abBekor", "ooBekor", "osBekor"]) if (seen($(id))) { $(id).click(); return true; }
     // sahifa ichidagi qadamlar: har bosishda bittadan yopiladi
     if ((curView === "graph" || curView === "gdet") && (gtEdit || gtDel)) { gtEdit = gtDel = null; gtRerender(); return true; }
